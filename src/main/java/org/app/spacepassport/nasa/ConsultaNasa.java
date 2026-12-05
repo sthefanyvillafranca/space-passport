@@ -8,12 +8,20 @@ import java.util.regex.Pattern;
 // Construye las consultas ADQL que se mandan al servicio TAP de la NASA
 public final class ConsultaNasa {
 
-    // Solo letras, números, espacios, punto, más y guion: así el texto no puede romper la consulta (comillas, %, _)
-    private static final Pattern TEXTO_PERMITIDO = Pattern.compile("[A-Za-z0-9 .+\\-]{3,40}");
+    // Letras, números, espacios, punto, más, guion y apóstrofo ("Teegarden's Star b").
+    // Sin %, _, = ni comillas dobles; el apóstrofo se escapa en cada consulta para que no cierre el texto
+    private static final Pattern TEXTO_PERMITIDO = Pattern.compile("[A-Za-z0-9 .+'\\-]{3,40}");
 
     private static final String COLUMNAS_BUSQUEDA = "pl_name,hostname,disc_year";
-    private static final String COLUMNAS_COMPLETAS =
-            "pl_name,hostname,pl_rade,pl_bmasse,pl_orbper,pl_insol,st_teff,sy_dist,ra,dec,disc_year,discoverymethod";
+    // Lo que necesitan Curiosidades y el orden por cercanía
+    private static final String COLUMNAS_POR_ANIO = COLUMNAS_BUSQUEDA + ",pl_rade,pl_orbper,pl_insol,sy_dist,discoverymethod";
+    // pl_bmassprov y pl_rade_reflink dicen si la masa y el radio son medidos o estimados
+    private static final String COLUMNAS_COMPLETAS = "pl_name,hostname,pl_rade,pl_bmasse,pl_orbper,pl_insol,st_teff,sy_dist,"
+            + "ra,dec,disc_year,discoverymethod,pl_bmassprov,pl_rade_reflink";
+
+    // Los datos que necesita la tarjeta: radio, masa, periodo, energía recibida y distancia
+    private static final String FICHA_COMPLETA = "pl_rade is not null and pl_bmasse is not null"
+            + " and pl_orbper is not null and pl_insol is not null and sy_dist is not null";
 
     private ConsultaNasa() {
     }
@@ -21,19 +29,33 @@ public final class ConsultaNasa {
     // Sin "top": la NASA aplica el límite antes de ordenar y podría dejar fuera el resultado exacto
     public static String buscarPorNombre(String texto) {
         return "select " + COLUMNAS_BUSQUEDA + " from pscomppars where upper(pl_name) like '%"
-                + validar(texto).toUpperCase(Locale.ROOT) + "%'";
+                + escaparApostrofos(validar(texto).toUpperCase(Locale.ROOT)) + "%'";
     }
 
     public static String obtenerPorNombreExacto(String nombre) {
-        return "select " + COLUMNAS_COMPLETAS + " from pscomppars where pl_name = '" + validar(nombre) + "'";
+        return "select " + COLUMNAS_COMPLETAS + " from pscomppars where pl_name = '"
+                + escaparApostrofos(validar(nombre)) + "'";
+    }
+
+    public static String conFichaCompleta() {
+        return "select " + COLUMNAS_BUSQUEDA + " from pscomppars where " + FICHA_COMPLETA;
+    }
+
+    public static String descubiertosEn(int anio) {
+        return "select " + COLUMNAS_POR_ANIO + " from pscomppars where disc_year = " + anio;
     }
 
     static String validar(String texto) {
         String limpio = texto == null ? "" : texto.trim();
         if (!TEXTO_PERMITIDO.matcher(limpio).matches()) {
             throw new BusquedaNoValidaException(
-                    "Escribe entre 3 y 40 caracteres: letras, números, espacios, punto, más o guion");
+                    "Escribe entre 3 y 40 caracteres: letras, números, espacios, punto, más, guion o apóstrofo");
         }
         return limpio;
+    }
+
+    // En ADQL, como en SQL, un apóstrofo dentro de un texto entre comillas se escribe doble
+    private static String escaparApostrofos(String texto) {
+        return texto.replace("'", "''");
     }
 }

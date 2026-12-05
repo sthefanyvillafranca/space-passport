@@ -24,6 +24,20 @@ public class DatosIniciales implements CommandLineRunner {
             new Estrella("Kepler-452", 5757.0, 551.727, 296.0037520, 44.2775861),
             new Estrella("51 Peg", 5761.0, 15.4614, 344.3675399, 20.7690958));
 
+    private record Procedencia(String planeta, boolean masaEstimada, boolean radioEstimado) {
+    }
+
+    // NASA pl_bmassprov y pl_rade_reflink, consultados el 2026-12-05
+    private static final List<Procedencia> PROCEDENCIAS_INICIALES = List.of(
+            // masa medida ("Mass"); radio de Agol et al. 2021
+            new Procedencia("TRAPPIST-1 e", false, false),
+            // masa mínima ("Msini"); radio calculado por la NASA
+            new Procedencia("Proxima Cen b", true, true),
+            // masa sacada del radio ("M-R relationship"); radio de Jenkins et al. 2015
+            new Procedencia("Kepler-452 b", true, false),
+            // masa medida ("Mass"); radio calculado por la NASA
+            new Procedencia("51 Peg b", false, true));
+
     private final EstrellaRepository estrellaRepository;
     private final PlanetaRepository planetaRepository;
     private final ViajeroRepository viajeroRepository;
@@ -40,6 +54,7 @@ public class DatosIniciales implements CommandLineRunner {
     public void run(String... args) {
         cargarEstrellasYPlanetas();
         completarPosicionesIniciales();
+        completarProcedenciasIniciales();
         cargarViajeroDeEjemplo();
     }
 
@@ -69,6 +84,17 @@ public class DatosIniciales implements CommandLineRunner {
                 .ifPresent(estrella -> {
                     estrella.setAscensionRecta(conocida.getAscensionRecta());
                     estrella.setDeclinacion(conocida.getDeclinacion());
+                }));
+    }
+
+    // Solo los 4 planetas iniciales, también en bases de datos creadas antes de guardar la procedencia;
+    // los importados de la NASA la reciben al volver a importarlos (ImportacionNasaServiceImpl)
+    private void completarProcedenciasIniciales() {
+        PROCEDENCIAS_INICIALES.forEach(conocida -> planetaRepository.findByNombreIgnoreCase(conocida.planeta())
+                .filter(planeta -> planeta.getMasaEstimada() == null || planeta.getRadioEstimado() == null)
+                .ifPresent(planeta -> {
+                    planeta.setMasaEstimada(conocida.masaEstimada());
+                    planeta.setRadioEstimado(conocida.radioEstimado());
                 }));
     }
 

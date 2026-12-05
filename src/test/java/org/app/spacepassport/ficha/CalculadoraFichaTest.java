@@ -49,6 +49,7 @@ class CalculadoraFichaTest {
         Ficha ficha = calculadora.calcular(trappist1e, viajera);
 
         assertEquals(TipoPlaneta.ROCOSO, ficha.tipo());
+        assertTrue(ficha.enZonaHabitable());
         assertTrue(ficha.habitable());
     }
 
@@ -57,7 +58,60 @@ class CalculadoraFichaTest {
         Ficha ficha = calculadora.calcular(peg51b, viajera);
 
         assertEquals(TipoPlaneta.GIGANTE_GASEOSO, ficha.tipo());
+        assertFalse(ficha.enZonaHabitable());
         assertFalse(ficha.habitable());
+    }
+
+    @Test
+    void unGiganteGaseosoEnLaZonaHabitableNoEsHabitable() {
+        // HD 20782 b: recibe 0,69 veces la energía de la Tierra, pero mide 13,6 radios terrestres
+        Planeta hd20782b = new Planeta("HD 20782 b", 13.6, 472.83, 597.0643, 0.6863, 2006, "Radial Velocity",
+                new Estrella("HD 20782", 5782.13, 35.9864));
+
+        Ficha ficha = calculadora.calcular(hd20782b, viajera);
+
+        assertTrue(ficha.enZonaHabitable());
+        assertFalse(ficha.habitable());
+    }
+
+    @Test
+    void enLaZonaHabitableSinRadioNoSeSabeSiEsHabitable() {
+        Planeta sinRadio = new Planeta("Sin radio", null, 0.692, 6.101013, 0.646, 2017, "Transit", trappist1);
+
+        Ficha ficha = calculadora.calcular(sinRadio, viajera);
+
+        assertTrue(ficha.enZonaHabitable());
+        assertNull(ficha.habitable());
+    }
+
+    @Test
+    void conMasaYRadioMedidosElPesoNoEsEstimado() {
+        trappist1e.setMasaEstimada(false);
+        trappist1e.setRadioEstimado(false);
+
+        assertFalse(calculadora.calcular(trappist1e, viajera).pesoEstimado());
+    }
+
+    @Test
+    void conLaMasaEstimadaElPesoEsEstimado() {
+        trappist1e.setMasaEstimada(true);
+        trappist1e.setRadioEstimado(false);
+
+        assertTrue(calculadora.calcular(trappist1e, viajera).pesoEstimado());
+    }
+
+    @Test
+    void conElRadioEstimadoElPesoEsEstimadoAunqueNoSeSepaLaMasa() {
+        trappist1e.setRadioEstimado(true);
+
+        assertTrue(calculadora.calcular(trappist1e, viajera).pesoEstimado());
+    }
+
+    @Test
+    void sinSaberDeDondeSalenMasaYRadioNoSeSabeSiElPesoEsEstimado() {
+        trappist1e.setMasaEstimada(false);
+
+        assertNull(calculadora.calcular(trappist1e, viajera).pesoEstimado());
     }
 
     @Test
@@ -86,6 +140,9 @@ class CalculadoraFichaTest {
     void sinEnergiaRecibidaNoSeSabeSiEsHabitable() {
         Planeta planeta = new Planeta("Planeta", 0.92, 0.692, 6.101013, null, 2017, "Transit", trappist1);
 
-        assertNull(calculadora.calcular(planeta, viajera).habitable());
+        Ficha ficha = calculadora.calcular(planeta, viajera);
+
+        assertNull(ficha.enZonaHabitable());
+        assertNull(ficha.habitable());
     }
 }

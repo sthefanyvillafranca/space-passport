@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Objects;
 
 @Service
 @Transactional(readOnly = true)
@@ -57,6 +58,7 @@ public class PlanetaServiceImpl implements PlanetaService {
             throw new NombreDuplicadoException("Ya existe un planeta llamado " + datos.getNombre());
         }
         planeta.setNombre(datos.getNombre());
+        olvidarProcedenciaSiCambia(planeta, datos);
         planeta.setRadio(datos.getRadio());
         planeta.setMasa(datos.getMasa());
         planeta.setPeriodoOrbital(datos.getPeriodoOrbital());
@@ -65,6 +67,16 @@ public class PlanetaServiceImpl implements PlanetaService {
         planeta.setMetodo(datos.getMetodo());
         planeta.setEstrella(estrellaService.obtenerPorId(estrellaId));
         return planetaRepository.save(planeta);
+    }
+
+    // Si alguien escribe a mano la masa o el radio, ya no sabemos si el valor nuevo es medido o estimado
+    private void olvidarProcedenciaSiCambia(Planeta planeta, Planeta datos) {
+        if (!Objects.equals(planeta.getMasa(), datos.getMasa())) {
+            planeta.setMasaEstimada(null);
+        }
+        if (!Objects.equals(planeta.getRadio(), datos.getRadio())) {
+            planeta.setRadioEstimado(null);
+        }
     }
 
     @Override

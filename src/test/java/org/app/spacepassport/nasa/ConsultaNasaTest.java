@@ -20,20 +20,63 @@ class ConsultaNasaTest {
     @Test
     void laConsultaExactaPideTodasLasColumnasDelPlaneta() {
         assertEquals(
-                "select pl_name,hostname,pl_rade,pl_bmasse,pl_orbper,pl_insol,st_teff,sy_dist,ra,dec,disc_year,discoverymethod"
-                        + " from pscomppars where pl_name = 'Kepler-22 b'",
+                "select pl_name,hostname,pl_rade,pl_bmasse,pl_orbper,pl_insol,st_teff,sy_dist,ra,dec,disc_year,discoverymethod,"
+                        + "pl_bmassprov,pl_rade_reflink from pscomppars where pl_name = 'Kepler-22 b'",
                 ConsultaNasa.obtenerPorNombreExacto("Kepler-22 b"));
     }
 
+    @Test
+    void laConsultaExactaDuplicaElApostrofoDelNombre() {
+        assertEquals(
+                "select pl_name,hostname,pl_rade,pl_bmasse,pl_orbper,pl_insol,st_teff,sy_dist,ra,dec,disc_year,discoverymethod,"
+                        + "pl_bmassprov,pl_rade_reflink from pscomppars where pl_name = 'Teegarden''s Star b'",
+                ConsultaNasa.obtenerPorNombreExacto("Teegarden's Star b"));
+    }
+
+    @Test
+    void laBusquedaDuplicaElApostrofoDelTexto() {
+        assertEquals(
+                "select pl_name,hostname,disc_year from pscomppars where upper(pl_name) like '%TEEGARDEN''S%'",
+                ConsultaNasa.buscarPorNombre("Teegarden's"));
+    }
+
+    // Solo con caracteres permitidos: los apóstrofos duplicados quedan dentro de un único texto entre comillas
+    @Test
+    void unIntentoDeCerrarElTextoConApostrofosSeQuedaDentroDelTexto() {
+        assertEquals(
+                "select pl_name,hostname,disc_year from pscomppars where upper(pl_name) like '%KEP'' OR ''A'' LIKE ''A%'",
+                ConsultaNasa.buscarPorNombre("Kep' or 'a' like 'a"));
+        assertEquals(
+                "select pl_name,hostname,pl_rade,pl_bmasse,pl_orbper,pl_insol,st_teff,sy_dist,ra,dec,disc_year,discoverymethod,"
+                        + "pl_bmassprov,pl_rade_reflink from pscomppars where pl_name = 'Kep'' or ''a'' like ''a'",
+                ConsultaNasa.obtenerPorNombreExacto("Kep' or 'a' like 'a"));
+    }
+
+    @Test
+    void elSorteoSoloPideLosPlanetasConTodosLosDatosDeLaTarjeta() {
+        assertEquals(
+                "select pl_name,hostname,disc_year from pscomppars where pl_rade is not null and pl_bmasse is not null"
+                        + " and pl_orbper is not null and pl_insol is not null and sy_dist is not null",
+                ConsultaNasa.conFichaCompleta());
+    }
+
+    @Test
+    void losDescubiertosDeUnAnioIncluyenLosDatosDeLasCuriosidadesYLaDistancia() {
+        assertEquals(
+                "select pl_name,hostname,disc_year,pl_rade,pl_orbper,pl_insol,sy_dist,discoverymethod"
+                        + " from pscomppars where disc_year = 1999",
+                ConsultaNasa.descubiertosEn(1999));
+    }
+
     @ParameterizedTest
-    @ValueSource(strings = {"51 Peg b", "PSR B1257+12 b", "TRAPPIST-1 e", "tau Boo b"})
+    @ValueSource(strings = {"51 Peg b", "PSR B1257+12 b", "TRAPPIST-1 e", "tau Boo b", "Teegarden's Star b"})
     void aceptaNombresRealesDeLaNasa(String nombre) {
         assertEquals(nombre, ConsultaNasa.validar(nombre));
     }
 
-    // Una comilla, un % o un _ cambiarían el significado de la consulta
+    // Un =, un %, un _ o unas comillas dobles cambiarían el significado de la consulta
     @ParameterizedTest
-    @ValueSource(strings = {"Kepler' or '1'='1", "Kepler%", "Kep_er", "ab", "", "   "})
+    @ValueSource(strings = {"Kepler' or '1'='1", "Kepler%", "Kep_er", "Kepler \"22\"", "ab", "", "   "})
     void rechazaTextosQuePodrianRomperLaConsultaODemasiadoCortos(String texto) {
         assertThrows(BusquedaNoValidaException.class, () -> ConsultaNasa.buscarPorNombre(texto));
     }

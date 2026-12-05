@@ -4,7 +4,9 @@ import jakarta.persistence.*;
 
 import java.time.LocalDate;
 
+// Un planeta se sella una sola vez por pasaporte, también si llegan dos peticiones a la vez
 @Entity
+@Table(uniqueConstraints = @UniqueConstraint(columnNames = {"viajero_id", "planeta_id"}))
 public class Sello {
 
     @Id

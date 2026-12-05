@@ -14,6 +14,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.dao.DataIntegrityViolationException;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -59,7 +60,7 @@ class SelloServiceImplTest {
         when(viajeroRepository.findById(1L)).thenReturn(Optional.of(viajera));
         when(planetaService.obtenerPorId(7L)).thenReturn(trappist1e);
         when(selloRepository.existsByViajeroIdAndPlanetaId(1L, 7L)).thenReturn(false);
-        when(selloRepository.save(any(Sello.class))).thenAnswer(invocacion -> invocacion.getArgument(0));
+        when(selloRepository.saveAndFlush(any(Sello.class))).thenAnswer(invocacion -> invocacion.getArgument(0));
 
         Sello sello = selloService.sellar(1L, 7L);
 
@@ -75,7 +76,21 @@ class SelloServiceImplTest {
         when(selloRepository.existsByViajeroIdAndPlanetaId(1L, 7L)).thenReturn(true);
 
         assertThrows(OperacionNoPermitidaException.class, () -> selloService.sellar(1L, 7L));
-        verify(selloRepository, never()).save(any());
+        verify(selloRepository, never()).saveAndFlush(any());
+    }
+
+    // Otra petición selló el mismo planeta entre la comprobación y el INSERT: salta la restricción única de la tabla
+    @Test
+    void sellarALaVezQueOtraPeticionLanzaLaMismaExcepcion() {
+        when(viajeroRepository.findById(1L)).thenReturn(Optional.of(viajera));
+        when(planetaService.obtenerPorId(7L)).thenReturn(trappist1e);
+        when(selloRepository.existsByViajeroIdAndPlanetaId(1L, 7L)).thenReturn(false);
+        when(selloRepository.saveAndFlush(any(Sello.class)))
+                .thenThrow(new DataIntegrityViolationException("Duplicate entry '1-7' for key 'sello'"));
+
+        OperacionNoPermitidaException excepcion =
+                assertThrows(OperacionNoPermitidaException.class, () -> selloService.sellar(1L, 7L));
+        assertEquals("TRAPPIST-1 e ya está sellado en este pasaporte", excepcion.getMessage());
     }
 
     @Test

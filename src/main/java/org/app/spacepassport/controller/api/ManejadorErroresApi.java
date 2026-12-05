@@ -10,6 +10,7 @@ import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import java.util.stream.Collectors;
 
@@ -43,5 +44,12 @@ public class ManejadorErroresApi {
                 .map(FieldError::getDefaultMessage)
                 .collect(Collectors.joining(". "));
         return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, detalle);
+    }
+
+    // Un trozo de la URL que no se puede convertir al tipo del parámetro, como "abc" en /descubiertos/{anio}
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ProblemDetail tipoNoValido(MethodArgumentTypeMismatchException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST,
+                "El valor '" + e.getValue() + "' no es válido para " + e.getName());
     }
 }

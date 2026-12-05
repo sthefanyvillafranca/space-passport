@@ -38,6 +38,12 @@ public class Planeta {
     // NASA: discoverymethod, por ejemplo "Transit"
     private String metodo;
 
+    // true si la masa es un mínimo o sale de la relación masa-radio (NASA: pl_bmassprov); null si no se sabe
+    private Boolean masaEstimada;
+
+    // true si la NASA calculó el radio en vez de medirlo (NASA: pl_rade_reflink); null si no se sabe
+    private Boolean radioEstimado;
+
     @ManyToOne
     @JoinColumn(name = "estrella_id", nullable = false)
     private Estrella estrella;
@@ -119,6 +125,22 @@ public class Planeta {
 
     public void setMetodo(String metodo) {
         this.metodo = metodo;
+    }
+
+    public Boolean getMasaEstimada() {
+        return masaEstimada;
+    }
+
+    public void setMasaEstimada(Boolean masaEstimada) {
+        this.masaEstimada = masaEstimada;
+    }
+
+    public Boolean getRadioEstimado() {
+        return radioEstimado;
+    }
+
+    public void setRadioEstimado(Boolean radioEstimado) {
+        this.radioEstimado = radioEstimado;
     }
 
     public Estrella getEstrella() {

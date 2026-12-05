@@ -7,6 +7,7 @@ public record Pasaporte(
         String viajero,
         // años terrestres cumplidos
         int edad,
+        int anioNacimiento,
         // kilos
         Double peso,
         List<SelloPasaporte> sellos) {

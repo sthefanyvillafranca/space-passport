@@ -7,23 +7,23 @@ import org.springframework.stereotype.Component;
 @Component
 public class CalculadoraFicha {
 
-    // Energía recibida respecto a la Tierra (criterio simplificado de la propuesta)
-    private static final double ENERGIA_HABITABLE_MINIMA = 0.35;
-    private static final double ENERGIA_HABITABLE_MAXIMA = 1.1;
-
     // Cada valor queda en null si a la NASA le falta el dato que necesita
     public Ficha calcular(Planeta planeta, DatosViajero viajero) {
         Estrella estrella = planeta.getEstrella();
+        TipoPlaneta tipo = TipoPlaneta.segunRadio(planeta.getRadio());
+        Boolean enZonaHabitable = enZonaHabitable(planeta.getEnergiaRecibida());
         Double gravedad = gravedad(planeta.getMasa(), planeta.getRadio());
         Double distanciaAniosLuz = distanciaAniosLuz(estrella);
         return new Ficha(
                 planeta.getNombre(),
                 estrella == null ? null : estrella.getNombre(),
-                TipoPlaneta.segunRadio(planeta.getRadio()),
-                habitable(planeta.getEnergiaRecibida()),
+                tipo,
+                habitable(enZonaHabitable, tipo),
+                enZonaHabitable,
                 edadEnElPlaneta(viajero.diasVividos(), planeta.getPeriodoOrbital()),
                 gravedad,
                 pesoEnElPlaneta(viajero.pesoKg(), gravedad),
+                pesoEstimado(planeta.getMasaEstimada(), planeta.getRadioEstimado()),
                 distanciaAniosLuz,
                 duracionViaje(distanciaAniosLuz));
     }
@@ -64,10 +64,35 @@ public class CalculadoraFicha {
         return Espacio.aniosDeViaje(distanciaAniosLuz);
     }
 
-    private Boolean habitable(Double energiaRecibida) {
+    private Boolean enZonaHabitable(Double energiaRecibida) {
         if (energiaRecibida == null) {
             return null;
         }
-        return energiaRecibida >= ENERGIA_HABITABLE_MINIMA && energiaRecibida <= ENERGIA_HABITABLE_MAXIMA;
+        return Espacio.enZonaHabitable(energiaRecibida);
+    }
+
+    // Un gigante gaseoso o un subneptuno en la zona habitable no tiene una superficie sólida donde vivir
+    private Boolean habitable(Boolean enZonaHabitable, TipoPlaneta tipo) {
+        if (enZonaHabitable == null) {
+            return null;
+        }
+        if (!enZonaHabitable) {
+            return false;
+        }
+        if (tipo == null) {
+            return null;
+        }
+        return tipo == TipoPlaneta.ROCOSO;
+    }
+
+    // El peso sale de la masa y del radio: basta con que uno de los dos sea estimado
+    private Boolean pesoEstimado(Boolean masaEstimada, Boolean radioEstimado) {
+        if (Boolean.TRUE.equals(masaEstimada) || Boolean.TRUE.equals(radioEstimado)) {
+            return true;
+        }
+        if (Boolean.FALSE.equals(masaEstimada) && Boolean.FALSE.equals(radioEstimado)) {
+            return false;
+        }
+        return null;
     }
 }

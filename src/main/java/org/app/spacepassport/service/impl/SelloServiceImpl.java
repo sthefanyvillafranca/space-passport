@@ -9,6 +9,7 @@ import org.app.spacepassport.repository.SelloRepository;
 import org.app.spacepassport.repository.ViajeroRepository;
 import org.app.spacepassport.service.PlanetaService;
 import org.app.spacepassport.service.SelloService;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -39,9 +40,23 @@ public class SelloServiceImpl implements SelloService {
                 .orElseThrow(() -> new RecursoNoEncontradoException("No existe el viajero con id " + viajeroId));
         Planeta planeta = planetaService.obtenerPorId(planetaId);
         if (selloRepository.existsByViajeroIdAndPlanetaId(viajeroId, planetaId)) {
-            throw new OperacionNoPermitidaException(planeta.getNombre() + " ya está sellado en este pasaporte");
+            throw yaSellado(planeta);
         }
-        return selloRepository.save(new Sello(LocalDate.now(reloj), viajero, planeta));
+        return guardar(new Sello(LocalDate.now(reloj), viajero, planeta));
+    }
+
+    // Dos peticiones a la vez pueden pasar las dos la comprobación anterior: la restricción única de la tabla
+    // rechaza el INSERT de la segunda. saveAndFlush garantiza que ese rechazo salte dentro de este método
+    private Sello guardar(Sello sello) {
+        try {
+            return selloRepository.saveAndFlush(sello);
+        } catch (DataIntegrityViolationException e) {
+            throw yaSellado(sello.getPlaneta());
+        }
+    }
+
+    private OperacionNoPermitidaException yaSellado(Planeta planeta) {
+        return new OperacionNoPermitidaException(planeta.getNombre() + " ya está sellado en este pasaporte");
     }
 
     @Override

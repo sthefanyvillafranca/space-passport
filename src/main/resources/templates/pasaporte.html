@@ -20,49 +20,134 @@
         </button>
     </div>
 
-    <section class="panel-destino d-print-none mb-4" data-panel-destino>
-        <div class="row g-4">
-            <div class="col-lg-5">
-                <label class="form-label fw-semibold" for="planetaElegido">Elige un planeta de tu catálogo</label>
-                <select class="form-select" id="planetaElegido" data-selector-planeta>
-                    <option value="">Elige un planeta</option>
-                    <option th:each="planeta : ${planetas}" th:value="${planeta.id}" th:text="${planeta.nombre}"></option>
-                </select>
-                <div class="form-text">Verás su tarjeta antes de sellarlo.</div>
-            </div>
-            <div class="col-lg-7">
-                <form data-formulario-nasa>
-                    <label class="form-label fw-semibold" for="busquedaNasa">¿No está? Búscalo en la NASA</label>
-                    <div class="input-group">
-                        <input class="form-control" id="busquedaNasa" type="search" name="nombre"
-                               placeholder="Por ejemplo: Kepler-22" maxlength="40" autocomplete="off">
-                        <button class="btn btn-outline-primary" type="submit" data-boton-buscar>Buscar</button>
-                    </div>
-                </form>
-                <div class="list-group mt-2" data-resultados-nasa></div>
-            </div>
-        </div>
-    </section>
+    <div class="nav nav-tabs mb-4 d-print-none" role="tablist" data-pestanas>
+        <button class="nav-link active" id="pestana-pasaporte" type="button" role="tab" tabindex="0"
+                aria-controls="panel-pasaporte" aria-selected="true" data-pestana="pasaporte">
+            Mi pasaporte <span class="badge rounded-pill text-bg-secondary ms-1" data-contador-sellos></span>
+        </button>
+        <button class="nav-link" id="pestana-destino" type="button" role="tab" tabindex="-1"
+                aria-controls="panel-destino" aria-selected="false" data-pestana="destino">
+            Elegir destino
+        </button>
+    </div>
 
     <div class="d-print-none">
         <div th:replace="~{fragments/layout :: avisos}"></div>
     </div>
-    <div class="alert d-none d-print-none" role="alert" data-aviso></div>
 
-    <section class="d-print-none mb-4" data-vista-previa></section>
-
-    <section class="ruta mb-4 d-none" data-ruta>
-        <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2 mb-3">
-            <h2 class="h5 mb-0">Tu viaje con escalas</h2>
-            <p class="mb-0 fw-semibold" data-ruta-resumen></p>
+    <!-- Está siempre en la página, aunque vacío: los lectores de pantalla solo anuncian
+         los cambios de texto en zonas que ya existían -->
+    <div class="aviso-flotante d-print-none" data-aviso>
+        <div class="aviso-caja alert" data-aviso-caja>
+            <div class="flex-grow-1">
+                <p class="mb-0" role="status" data-aviso-estado></p>
+                <p class="mb-0" role="alert" data-aviso-error></p>
+            </div>
+            <button class="btn-close" type="button" aria-label="Cerrar aviso" data-aviso-cerrar></button>
         </div>
-        <ol class="ruta-tramos" data-ruta-tramos></ol>
-        <p class="text-body-secondary small mb-0" data-ruta-directo></p>
+    </div>
+
+    <section id="panel-pasaporte" role="tabpanel" aria-labelledby="pestana-pasaporte" data-panel="pasaporte">
+        <p class="text-body-secondary d-none" data-sin-sellos>
+            Todavía no has sellado ningún planeta.
+            <button class="btn btn-link p-0 align-baseline" type="button" data-ir-a-destino>Elige tu primer destino</button>
+        </p>
+
+        <div class="d-grid gap-4" data-sellos></div>
+
+        <details class="desplegable ruta mt-4 d-none" data-ruta>
+            <summary>
+                <span class="desplegable-titulo" data-ruta-titulo>Tu viaje con escalas</span>
+                <span class="fw-semibold" data-ruta-resumen></span>
+            </summary>
+            <p class="small text-body-secondary mt-3">
+                Tu ruta sigue el orden en que sellaste los planetas: de la Tierra al primero, del primero al segundo…
+                Cada tramo mide la distancia real entre sus estrellas.
+            </p>
+            <ol class="ruta-tramos" data-ruta-tramos></ol>
+            <p class="text-body-secondary small mb-0" data-ruta-directo></p>
+        </details>
     </section>
 
-    <p class="text-body-secondary d-none" data-sin-sellos>Todavía no has sellado ningún planeta.</p>
+    <section id="panel-destino" class="d-print-none" role="tabpanel" aria-labelledby="pestana-destino"
+             data-panel="destino" hidden>
+        <section class="panel-destino mb-4" data-panel-destino>
+            <div class="row g-4">
+                <div class="col-lg-5">
+                    <label class="form-label fw-semibold" for="planetaElegido">Elige un planeta de tu catálogo</label>
+                    <select class="form-select" id="planetaElegido" data-selector-planeta>
+                        <option value="">Elige un planeta</option>
+                        <option th:each="planeta : ${planetas}" th:value="${planeta.id}" th:text="${planeta.nombre}"
+                                th:attr="data-nombre=${planeta.nombre}"></option>
+                    </select>
+                    <div class="form-text">Verás su tarjeta antes de sellarlo.</div>
+                </div>
+                <div class="col-lg-7">
+                    <!-- novalidate: el aviso de "mínimo 3 letras" lo escribe pasaporte.js en la lista de resultados -->
+                    <form data-formulario-nasa novalidate>
+                        <label class="form-label fw-semibold" for="busquedaNasa">¿No está? Búscalo en la NASA</label>
+                        <div class="input-group">
+                            <input class="form-control" id="busquedaNasa" type="search" name="nombre"
+                                   placeholder="Por ejemplo: Kepler-22" minlength="3" maxlength="40" autocomplete="off">
+                            <button class="btn btn-outline-primary" type="submit" data-boton-buscar>Buscar</button>
+                        </div>
+                        <div class="form-text">Exoplanetas: planetas que giran alrededor de otras estrellas.</div>
+                    </form>
+                    <div class="list-group mt-2" data-resultados-nasa></div>
+                </div>
+            </div>
 
-    <div class="d-grid gap-4" data-sellos></div>
+            <div class="destacados-cabecera">
+                <p class="fw-semibold mb-0">¿No sabes cuál elegir?</p>
+                <button class="btn btn-sm btn-outline-primary" type="button" data-boton-azar>
+                    <span aria-hidden="true">🎲</span> <span data-texto-azar>Sorpréndeme</span>
+                </button>
+            </div>
+            <div class="destacados">
+                <button class="destacado" type="button" data-destacado="Proxima Cen b">
+                    <strong>Proxima Cen b</strong>
+                    <span data-destacado-subtitulo>En la estrella más cercana al Sol</span>
+                    <span class="marca-sellado" data-marca-sellado hidden>✓ en tu pasaporte</span>
+                </button>
+                <button class="destacado" type="button" data-destacado="TRAPPIST-1 e">
+                    <strong>TRAPPIST-1 e</strong>
+                    <span data-destacado-subtitulo>De los más parecidos a la Tierra</span>
+                    <span class="marca-sellado" data-marca-sellado hidden>✓ en tu pasaporte</span>
+                </button>
+                <button class="destacado" type="button" data-destacado="51 Peg b">
+                    <strong>51 Peg b</strong>
+                    <span data-destacado-subtitulo>El primero junto a una estrella como el Sol, en 1995</span>
+                    <span class="marca-sellado" data-marca-sellado hidden>✓ en tu pasaporte</span>
+                </button>
+                <button class="destacado" type="button" data-destacado="PSR B1257+12 c">
+                    <strong>PSR B1257+12 c</strong>
+                    <span data-destacado-subtitulo>De los dos primeros descubiertos, en 1992, junto a un púlsar</span>
+                    <span class="marca-sellado" data-marca-sellado hidden>✓ en tu pasaporte</span>
+                </button>
+                <button class="destacado" type="button" data-destacado="Kepler-16 b">
+                    <strong>Kepler-16 b</strong>
+                    <span data-destacado-subtitulo>Tiene dos soles</span>
+                    <span class="marca-sellado" data-marca-sellado hidden>✓ en tu pasaporte</span>
+                </button>
+                <button class="destacado" type="button" data-destacado="HD 189733 b">
+                    <strong>HD 189733 b</strong>
+                    <span data-destacado-subtitulo>Un mundo azul donde podría llover vidrio</span>
+                    <span class="marca-sellado" data-marca-sellado hidden>✓ en tu pasaporte</span>
+                </button>
+            </div>
+        </section>
+
+        <details class="desplegable descubiertos mb-4 d-none d-print-none" data-descubiertos>
+            <summary>
+                <span class="desplegable-titulo">Planetas descubiertos el año en que naciste</span>
+                <span class="text-body-secondary" data-descubiertos-anio></span>
+            </summary>
+            <p class="text-body-secondary small mt-3 mb-2" data-descubiertos-resumen></p>
+            <div class="list-group descubiertos-lista" data-descubiertos-lista></div>
+        </details>
+
+        <section class="mb-4" data-vista-previa></section>
+    </section>
 </main>
 
 <template id="plantilla-tramo">
@@ -86,6 +171,20 @@
         </div>
         <button class="btn btn-sm btn-outline-primary text-nowrap" type="button" data-resultado="accion"></button>
     </div>
+</template>
+
+<!-- La fila entera es el botón: así cabe en dos líneas y se ven unos 5 planetas sin deslizar -->
+<template id="plantilla-descubierto">
+    <button class="list-group-item list-group-item-action descubierto" type="button">
+        <span class="descubierto-linea">
+            <span class="descubierto-titulo">
+                <span class="fw-semibold" data-descubierto="nombre"></span>
+                <span class="text-body-secondary" data-descubierto="datos"></span>
+            </span>
+            <span class="descubierto-accion" data-descubierto="accion"></span>
+        </span>
+        <span class="curiosidad" data-descubierto="curiosidad"></span>
+    </button>
 </template>
 
 <template id="plantilla-tarjeta">
