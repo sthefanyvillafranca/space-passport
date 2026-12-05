@@ -13,7 +13,7 @@ public final class ConsultaNasa {
 
     private static final String COLUMNAS_BUSQUEDA = "pl_name,hostname,disc_year";
     private static final String COLUMNAS_COMPLETAS =
-            "pl_name,hostname,pl_rade,pl_bmasse,pl_orbper,pl_insol,st_teff,sy_dist,disc_year,discoverymethod";
+            "pl_name,hostname,pl_rade,pl_bmasse,pl_orbper,pl_insol,st_teff,sy_dist,ra,dec,disc_year,discoverymethod";
 
     private ConsultaNasa() {
     }

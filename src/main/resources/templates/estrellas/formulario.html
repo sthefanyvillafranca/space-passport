@@ -20,10 +20,24 @@
             <div class="invalid-feedback" th:errors="*{temperatura}"></div>
         </div>
 
-        <div class="mb-4">
+        <div class="mb-3">
             <label class="form-label" for="distancia">Distancia a la Tierra (pársecs)</label>
             <input class="form-control" type="number" step="any" th:field="*{distancia}" th:errorclass="is-invalid">
             <div class="invalid-feedback" th:errors="*{distancia}"></div>
+        </div>
+
+        <div class="row">
+            <div class="col-sm-6 mb-4">
+                <label class="form-label" for="ascensionRecta">Ascensión recta (grados)</label>
+                <input class="form-control" type="number" step="any" th:field="*{ascensionRecta}" th:errorclass="is-invalid">
+                <div class="invalid-feedback" th:errors="*{ascensionRecta}"></div>
+            </div>
+            <div class="col-sm-6 mb-4">
+                <label class="form-label" for="declinacion">Declinación (grados)</label>
+                <input class="form-control" type="number" step="any" th:field="*{declinacion}" th:errorclass="is-invalid">
+                <div class="invalid-feedback" th:errors="*{declinacion}"></div>
+            </div>
+            <div class="form-text mt-n3 mb-4">Su posición en el cielo; sin ella no se puede calcular un viaje con escala hasta esta estrella.</div>
         </div>
 
         <button class="btn btn-primary" type="submit">Guardar</button>

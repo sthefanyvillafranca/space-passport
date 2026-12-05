@@ -12,6 +12,8 @@ public record PlanetaNasa(
         @JsonProperty("pl_insol") Double energiaRecibida,
         @JsonProperty("st_teff") Double temperaturaEstrella,
         @JsonProperty("sy_dist") Double distancia,
+        @JsonProperty("ra") Double ascensionRecta,
+        @JsonProperty("dec") Double declinacion,
         @JsonProperty("disc_year") Integer anioDescubrimiento,
         @JsonProperty("discoverymethod") String metodo) {
 }

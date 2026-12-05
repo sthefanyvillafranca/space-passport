@@ -31,7 +31,8 @@ class ImportacionNasaServiceImplTest {
 
     // Datos reales de Kepler-22 b en NASA Exoplanet Archive (tabla pscomppars)
     private static final PlanetaNasa KEPLER_22_B = new PlanetaNasa(
-            "Kepler-22 b", "Kepler-22", 2.1, 9.1, 289.863876, 1.013, 5596.0, 194.642, 2011, "Transit");
+            "Kepler-22 b", "Kepler-22", 2.1, 9.1, 289.863876, 1.013, 5596.0, 194.642,
+            289.2172051, 47.8841427, 2011, "Transit");
 
     @Mock
     private ClienteNasa clienteNasa;
@@ -83,6 +84,22 @@ class ImportacionNasaServiceImplTest {
         assertEquals(289.863876, planeta.getPeriodoOrbital());
         assertEquals("Kepler-22", planeta.getEstrella().getNombre());
         assertEquals(194.642, planeta.getEstrella().getDistancia());
+        assertEquals(289.2172051, planeta.getEstrella().getAscensionRecta());
+        assertEquals(47.8841427, planeta.getEstrella().getDeclinacion());
+    }
+
+    @Test
+    void importarCompletaLaPosicionDeUnaEstrellaQueNoLaTenia() {
+        Estrella sinPosicion = new Estrella("Kepler-22", 5596.0, 194.642);
+        when(planetaRepository.findByNombreIgnoreCase("Kepler-22 b")).thenReturn(Optional.empty());
+        when(clienteNasa.consultar(anyString())).thenReturn(List.of(KEPLER_22_B));
+        when(estrellaRepository.findByNombreIgnoreCase("Kepler-22")).thenReturn(Optional.of(sinPosicion));
+        when(planetaRepository.save(any(Planeta.class))).thenAnswer(invocacion -> invocacion.getArgument(0));
+
+        importacionNasaService.importar("Kepler-22 b");
+
+        assertEquals(289.2172051, sinPosicion.getAscensionRecta());
+        assertEquals(47.8841427, sinPosicion.getDeclinacion());
     }
 
     @Test
@@ -117,6 +134,6 @@ class ImportacionNasaServiceImplTest {
     }
 
     private static PlanetaNasa soloNombre(String nombre, String estrella) {
-        return new PlanetaNasa(nombre, estrella, null, null, null, null, null, null, 2014, null);
+        return new PlanetaNasa(nombre, estrella, null, null, null, null, null, null, null, null, 2014, null);
     }
 }

@@ -4,12 +4,15 @@ import org.app.spacepassport.exception.RecursoNoEncontradoException;
 import org.app.spacepassport.ficha.CalculadoraFicha;
 import org.app.spacepassport.ficha.DatosViajero;
 import org.app.spacepassport.model.Planeta;
+import org.app.spacepassport.model.Sello;
 import org.app.spacepassport.model.Viajero;
 import org.app.spacepassport.pasaporte.Pasaporte;
 import org.app.spacepassport.pasaporte.PlanetaResumen;
 import org.app.spacepassport.pasaporte.SelloPasaporte;
 import org.app.spacepassport.pasaporte.VistaPrevia;
 import org.app.spacepassport.repository.SelloRepository;
+import org.app.spacepassport.ruta.CalculadoraRuta;
+import org.app.spacepassport.ruta.Ruta;
 import org.app.spacepassport.repository.ViajeroRepository;
 import org.app.spacepassport.service.PasaporteService;
 import org.app.spacepassport.service.PlanetaService;
@@ -29,14 +32,17 @@ public class PasaporteServiceImpl implements PasaporteService {
     private final SelloRepository selloRepository;
     private final PlanetaService planetaService;
     private final CalculadoraFicha calculadora;
+    private final CalculadoraRuta calculadoraRuta;
     private final Clock reloj;
 
     public PasaporteServiceImpl(ViajeroRepository viajeroRepository, SelloRepository selloRepository,
-                                PlanetaService planetaService, CalculadoraFicha calculadora, Clock reloj) {
+                                PlanetaService planetaService, CalculadoraFicha calculadora,
+                                CalculadoraRuta calculadoraRuta, Clock reloj) {
         this.viajeroRepository = viajeroRepository;
         this.selloRepository = selloRepository;
         this.planetaService = planetaService;
         this.calculadora = calculadora;
+        this.calculadoraRuta = calculadoraRuta;
         this.reloj = reloj;
     }
 
@@ -61,6 +67,15 @@ public class PasaporteServiceImpl implements PasaporteService {
         DatosViajero datos = datosDe(buscarViajero(viajeroId), LocalDate.now(reloj));
         Planeta planeta = planetaService.obtenerPorId(planetaId);
         return new VistaPrevia(PlanetaResumen.desde(planeta), calculadora.calcular(planeta, datos));
+    }
+
+    @Override
+    public Ruta obtenerRuta(Long viajeroId) {
+        buscarViajero(viajeroId);
+        List<Planeta> destinos = selloRepository.findByViajeroIdOrderByFechaAscIdAsc(viajeroId).stream()
+                .map(Sello::getPlaneta)
+                .toList();
+        return calculadoraRuta.calcular(destinos);
     }
 
     @Override

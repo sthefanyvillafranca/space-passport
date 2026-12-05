@@ -54,6 +54,8 @@ public class EstrellaServiceImpl implements EstrellaService {
         estrella.setNombre(datos.getNombre());
         estrella.setTemperatura(datos.getTemperatura());
         estrella.setDistancia(datos.getDistancia());
+        estrella.setAscensionRecta(datos.getAscensionRecta());
+        estrella.setDeclinacion(datos.getDeclinacion());
         return estrellaRepository.save(estrella);
     }
 

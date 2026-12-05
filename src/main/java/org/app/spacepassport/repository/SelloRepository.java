@@ -15,6 +15,10 @@ public interface SelloRepository extends JpaRepository<Sello, Long> {
     @EntityGraph(attributePaths = {"planeta", "planeta.estrella"})
     List<Sello> findByViajeroIdOrderByFechaDescIdDesc(Long viajeroId);
 
+    // En orden de sellado: es el orden del viaje con escalas
+    @EntityGraph(attributePaths = {"planeta", "planeta.estrella"})
+    List<Sello> findByViajeroIdOrderByFechaAscIdAsc(Long viajeroId);
+
     Optional<Sello> findByIdAndViajeroId(Long id, Long viajeroId);
 
     boolean existsByViajeroIdAndPlanetaId(Long viajeroId, Long planetaId);

@@ -75,8 +75,19 @@ public class ImportacionNasaServiceImpl implements ImportacionNasaService {
     // Reutiliza la estrella si ya está en el catálogo (varios planetas comparten estrella)
     private Estrella estrellaDe(PlanetaNasa datos) {
         return estrellaRepository.findByNombreIgnoreCase(datos.estrella())
-                .orElseGet(() -> estrellaRepository.save(
-                        new Estrella(datos.estrella(), datos.temperaturaEstrella(), datos.distancia())));
+                .map(estrella -> completarPosicion(estrella, datos))
+                .orElseGet(() -> estrellaRepository.save(new Estrella(
+                        datos.estrella(), datos.temperaturaEstrella(), datos.distancia(),
+                        datos.ascensionRecta(), datos.declinacion())));
+    }
+
+    // Una estrella creada a mano o antes de guardar posiciones recibe la de la NASA
+    private Estrella completarPosicion(Estrella estrella, PlanetaNasa datos) {
+        if (estrella.getAscensionRecta() == null || estrella.getDeclinacion() == null) {
+            estrella.setAscensionRecta(datos.ascensionRecta());
+            estrella.setDeclinacion(datos.declinacion());
+        }
+        return estrella;
     }
 
     private ResultadoNasa aResultado(PlanetaNasa planeta) {

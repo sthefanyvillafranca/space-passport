@@ -169,6 +169,44 @@
     overflow-y: auto;
 }
 
+/* Itinerario: una línea discontinua dorada une los tramos, como en la tarjeta */
+.ruta {
+    padding: 1.25rem 1.5rem;
+    background: var(--pasaporte-papel);
+    border: 1px solid var(--pasaporte-linea);
+    border-radius: 14px;
+}
+
+.ruta-tramos {
+    list-style: none;
+    margin: 0 0 1rem;
+    padding: 0 0 0 1.5rem;
+    border-left: 2px dashed var(--pasaporte-oro);
+}
+
+.ruta-tramo {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: .6rem 0;
+}
+
+.ruta-tramo + .ruta-tramo {
+    border-top: 1px solid var(--pasaporte-linea);
+}
+
+.ruta-tramo::before {
+    content: "";
+    position: absolute;
+    left: calc(-1.5rem - 6px);
+    top: 1rem;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--pasaporte-oro);
+}
+
 /* La vista previa aún no está sellada: borde discontinuo y sin tinta roja */
 .tarjeta-vista-previa {
     border: 2px dashed var(--pasaporte-oro);
@@ -209,6 +247,12 @@
     .pasaporte {
         max-width: none;
         padding: 0;
+    }
+
+    .ruta {
+        break-inside: avoid;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
     }
 
     .tarjeta {

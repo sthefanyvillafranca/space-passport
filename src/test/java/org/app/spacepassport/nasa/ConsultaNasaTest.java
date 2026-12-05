@@ -20,7 +20,7 @@ class ConsultaNasaTest {
     @Test
     void laConsultaExactaPideTodasLasColumnasDelPlaneta() {
         assertEquals(
-                "select pl_name,hostname,pl_rade,pl_bmasse,pl_orbper,pl_insol,st_teff,sy_dist,disc_year,discoverymethod"
+                "select pl_name,hostname,pl_rade,pl_bmasse,pl_orbper,pl_insol,st_teff,sy_dist,ra,dec,disc_year,discoverymethod"
                         + " from pscomppars where pl_name = 'Kepler-22 b'",
                 ConsultaNasa.obtenerPorNombreExacto("Kepler-22 b"));
     }

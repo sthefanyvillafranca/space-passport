@@ -4,10 +4,16 @@ const pagina = document.querySelector('[data-viajero-id]');
 const urlPasaporte = `/api/viajeros/${pagina.dataset.viajeroId}/pasaporte`;
 const urlSellos = `/api/viajeros/${pagina.dataset.viajeroId}/sellos`;
 const urlFichas = `/api/viajeros/${pagina.dataset.viajeroId}/fichas`;
+const urlRuta = `/api/viajeros/${pagina.dataset.viajeroId}/ruta`;
 const urlNasa = '/api/nasa/planetas';
 
 const plantillaTarjeta = document.getElementById('plantilla-tarjeta');
 const plantillaResultado = document.getElementById('plantilla-resultado-nasa');
+const plantillaTramo = document.getElementById('plantilla-tramo');
+const seccionRuta = pagina.querySelector('[data-ruta]');
+const resumenRuta = pagina.querySelector('[data-ruta-resumen]');
+const tramosRuta = pagina.querySelector('[data-ruta-tramos]');
+const directoRuta = pagina.querySelector('[data-ruta-directo]');
 const contenedorSellos = pagina.querySelector('[data-sellos]');
 const contenedorVistaPrevia = pagina.querySelector('[data-vista-previa]');
 const contenedorResultados = pagina.querySelector('[data-resultados-nasa]');
@@ -159,6 +165,70 @@ function pintarPasaporte(pasaporte) {
     contenedorSellos.replaceChildren(...pasaporte.sellos.map(sello => crearTarjetaSello(sello, pasaporte)));
     mensajeSinSellos.classList.toggle('d-none', pasaporte.sellos.length > 0);
     botonImprimirPasaporte.disabled = pasaporte.sellos.length === 0;
+    cargarRuta();
+}
+
+// ---------- Viaje con escalas ----------
+
+function ponerEnTramo(elemento, campo, texto) {
+    elemento.querySelector(`[data-tramo="${campo}"]`).textContent = texto;
+}
+
+function crearTramo(tramo) {
+    const elemento = plantillaTramo.content.firstElementChild.cloneNode(true);
+    ponerEnTramo(elemento, 'origen', tramo.origen);
+    ponerEnTramo(elemento, 'destino', tramo.destino);
+    ponerEnTramo(elemento, 'sistemas', `${tramo.sistemaOrigen} → ${tramo.sistemaDestino}`);
+
+    if (tramo.mismoSistema) {
+        ponerEnTramo(elemento, 'distancia', 'Mismo sistema estelar');
+        ponerEnTramo(elemento, 'viaje', 'sin viaje entre estrellas');
+    } else if (!hayDato(tramo.distanciaAniosLuz)) {
+        ponerEnTramo(elemento, 'distancia', 'Sin posición en el cielo');
+        ponerEnTramo(elemento, 'viaje', 'no se puede calcular');
+    } else {
+        ponerEnTramo(elemento, 'distancia', formatear(tramo.distanciaAniosLuz, unDecimal, 'años luz'));
+        ponerEnTramo(elemento, 'viaje', `${formatear(tramo.viajeEnAnios, enteros, 'años')} de viaje`);
+    }
+    return elemento;
+}
+
+function textoEscalas(escalas) {
+    return escalas === 1 ? '1 escala' : `${escalas} escalas`;
+}
+
+function textoDirecto(ruta) {
+    const destinoFinal = ruta.tramos.at(-1).destino;
+    if (ruta.escalas === 0) {
+        return `Viaje directo de la Tierra a ${destinoFinal}.`;
+    }
+    if (!hayDato(ruta.distanciaDirectaAniosLuz) || !hayDato(ruta.distanciaTotalAniosLuz)) {
+        return '';
+    }
+    const veces = ruta.distanciaTotalAniosLuz / ruta.distanciaDirectaAniosLuz;
+    return `Directo de la Tierra a ${destinoFinal}: ${formatear(ruta.distanciaDirectaAniosLuz, unDecimal, 'años luz')}. `
+        + `Con escalas recorres ${unDecimal.format(veces)} veces esa distancia.`;
+}
+
+function pintarRuta(ruta) {
+    seccionRuta.classList.toggle('d-none', ruta.tramos.length === 0);
+    if (ruta.tramos.length === 0) {
+        return;
+    }
+    tramosRuta.replaceChildren(...ruta.tramos.map(crearTramo));
+    resumenRuta.textContent = hayDato(ruta.distanciaTotalAniosLuz)
+        ? `${textoEscalas(ruta.escalas)} · ${formatear(ruta.distanciaTotalAniosLuz, unDecimal, 'años luz')}`
+            + ` · ${formatear(ruta.viajeTotalEnAnios, enteros, 'años de viaje')}`
+        : `${textoEscalas(ruta.escalas)} · falta la posición de alguna estrella para el total`;
+    directoRuta.textContent = textoDirecto(ruta);
+}
+
+async function cargarRuta() {
+    try {
+        pintarRuta(await pedir(urlRuta));
+    } catch (error) {
+        seccionRuta.classList.add('d-none');
+    }
 }
 
 // ---------- Avisos y peticiones ----------

@@ -51,10 +51,32 @@
 
     <section class="d-print-none mb-4" data-vista-previa></section>
 
+    <section class="ruta mb-4 d-none" data-ruta>
+        <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2 mb-3">
+            <h2 class="h5 mb-0">Tu viaje con escalas</h2>
+            <p class="mb-0 fw-semibold" data-ruta-resumen></p>
+        </div>
+        <ol class="ruta-tramos" data-ruta-tramos></ol>
+        <p class="text-body-secondary small mb-0" data-ruta-directo></p>
+    </section>
+
     <p class="text-body-secondary d-none" data-sin-sellos>Todavía no has sellado ningún planeta.</p>
 
     <div class="d-grid gap-4" data-sellos></div>
 </main>
+
+<template id="plantilla-tramo">
+    <li class="ruta-tramo">
+        <div>
+            <div class="fw-semibold"><span data-tramo="origen"></span> → <span data-tramo="destino"></span></div>
+            <div class="small text-body-secondary" data-tramo="sistemas"></div>
+        </div>
+        <div class="text-end">
+            <div class="fw-semibold" data-tramo="distancia"></div>
+            <div class="small text-body-secondary" data-tramo="viaje"></div>
+        </div>
+    </li>
+</template>
 
 <template id="plantilla-resultado-nasa">
     <div class="list-group-item d-flex justify-content-between align-items-center gap-3">

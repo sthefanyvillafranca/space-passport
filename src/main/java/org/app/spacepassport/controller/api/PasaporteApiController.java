@@ -3,6 +3,7 @@ package org.app.spacepassport.controller.api;
 import jakarta.validation.Valid;
 import org.app.spacepassport.pasaporte.Pasaporte;
 import org.app.spacepassport.pasaporte.VistaPrevia;
+import org.app.spacepassport.ruta.Ruta;
 import org.app.spacepassport.service.PasaporteService;
 import org.app.spacepassport.service.SelloService;
 import org.springframework.http.HttpStatus;
@@ -30,6 +31,11 @@ public class PasaporteApiController {
     @GetMapping("/pasaporte")
     public Pasaporte obtenerPasaporte(@PathVariable Long viajeroId) {
         return pasaporteService.obtener(viajeroId);
+    }
+
+    @GetMapping("/ruta")
+    public Ruta obtenerRuta(@PathVariable Long viajeroId) {
+        return pasaporteService.obtenerRuta(viajeroId);
     }
 
     @GetMapping("/fichas/{planetaId}")

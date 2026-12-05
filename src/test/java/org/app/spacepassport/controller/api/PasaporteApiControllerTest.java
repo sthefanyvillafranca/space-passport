@@ -7,6 +7,8 @@ import org.app.spacepassport.ficha.TipoPlaneta;
 import org.app.spacepassport.pasaporte.Pasaporte;
 import org.app.spacepassport.pasaporte.PlanetaResumen;
 import org.app.spacepassport.pasaporte.SelloPasaporte;
+import org.app.spacepassport.ruta.Ruta;
+import org.app.spacepassport.ruta.TramoRuta;
 import org.app.spacepassport.service.PasaporteService;
 import org.app.spacepassport.service.SelloService;
 import org.junit.jupiter.api.Test;
@@ -59,6 +61,19 @@ class PasaporteApiControllerTest {
                 .andExpect(jsonPath("$.sellos[0].planeta.nombre").value("TRAPPIST-1 e"))
                 .andExpect(jsonPath("$.sellos[0].ficha.tipo").value("Rocoso"))
                 .andExpect(jsonPath("$.sellos[0].ficha.pesoEnElPlaneta").value(49.05));
+    }
+
+    @Test
+    void devuelveLaRutaEnJson() throws Exception {
+        when(pasaporteService.obtenerRuta(1L)).thenReturn(new Ruta(List.of(
+                new TramoRuta("Tierra", "Sistema solar", "TRAPPIST-1 e", "TRAPPIST-1", 40.54, 714_931.0, false)),
+                0, 40.54, 714_931.0, 40.54));
+
+        mockMvc.perform(get("/api/viajeros/1/ruta"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.tramos[0].origen").value("Tierra"))
+                .andExpect(jsonPath("$.tramos[0].distanciaAniosLuz").value(40.54))
+                .andExpect(jsonPath("$.escalas").value(0));
     }
 
     @Test
