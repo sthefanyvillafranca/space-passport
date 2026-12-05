@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${titulo})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+
+<main class="container" style="max-width: 640px">
+    <h1 class="h3 mb-3" th:text="${titulo}">Estrella</h1>
+
+    <form method="post" th:action="@{${accion}}" th:object="${estrella}" novalidate>
+        <div class="mb-3">
+            <label class="form-label" for="nombre">Nombre</label>
+            <input class="form-control" type="text" th:field="*{nombre}" th:errorclass="is-invalid">
+            <div class="invalid-feedback" th:errors="*{nombre}"></div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label" for="temperatura">Temperatura (K)</label>
+            <input class="form-control" type="number" step="any" th:field="*{temperatura}" th:errorclass="is-invalid">
+            <div class="invalid-feedback" th:errors="*{temperatura}"></div>
+        </div>
+
+        <div class="mb-4">
+            <label class="form-label" for="distancia">Distancia a la Tierra (pársecs)</label>
+            <input class="form-control" type="number" step="any" th:field="*{distancia}" th:errorclass="is-invalid">
+            <div class="invalid-feedback" th:errors="*{distancia}"></div>
+        </div>
+
+        <button class="btn btn-primary" type="submit">Guardar</button>
+        <a class="btn btn-link" th:href="@{/estrellas}">Cancelar</a>
+    </form>
+</main>
+</body>
+</html>

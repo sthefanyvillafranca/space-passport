@@ -1,0 +1,70 @@
+package org.app.spacepassport.service.impl;
+
+import org.app.spacepassport.exception.NombreDuplicadoException;
+import org.app.spacepassport.exception.RecursoNoEncontradoException;
+import org.app.spacepassport.model.Planeta;
+import org.app.spacepassport.repository.PlanetaRepository;
+import org.app.spacepassport.service.EstrellaService;
+import org.app.spacepassport.service.PlanetaService;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+
+@Service
+@Transactional(readOnly = true)
+public class PlanetaServiceImpl implements PlanetaService {
+
+    private final PlanetaRepository planetaRepository;
+    private final EstrellaService estrellaService;
+
+    public PlanetaServiceImpl(PlanetaRepository planetaRepository, EstrellaService estrellaService) {
+        this.planetaRepository = planetaRepository;
+        this.estrellaService = estrellaService;
+    }
+
+    @Override
+    public List<Planeta> obtenerTodos() {
+        return planetaRepository.findAllByOrderByNombreAsc();
+    }
+
+    @Override
+    public Planeta obtenerPorId(Long id) {
+        return planetaRepository.findById(id)
+                .orElseThrow(() -> new RecursoNoEncontradoException("No existe el planeta con id " + id));
+    }
+
+    @Override
+    @Transactional
+    public Planeta crear(Planeta planeta, Long estrellaId) {
+        if (planetaRepository.existsByNombreIgnoreCase(planeta.getNombre())) {
+            throw new NombreDuplicadoException("Ya existe un planeta llamado " + planeta.getNombre());
+        }
+        planeta.setEstrella(estrellaService.obtenerPorId(estrellaId));
+        return planetaRepository.save(planeta);
+    }
+
+    @Override
+    @Transactional
+    public Planeta actualizar(Long id, Planeta datos, Long estrellaId) {
+        Planeta planeta = obtenerPorId(id);
+        if (planetaRepository.existsByNombreIgnoreCaseAndIdNot(datos.getNombre(), id)) {
+            throw new NombreDuplicadoException("Ya existe un planeta llamado " + datos.getNombre());
+        }
+        planeta.setNombre(datos.getNombre());
+        planeta.setRadio(datos.getRadio());
+        planeta.setMasa(datos.getMasa());
+        planeta.setPeriodoOrbital(datos.getPeriodoOrbital());
+        planeta.setEnergiaRecibida(datos.getEnergiaRecibida());
+        planeta.setAnioDescubrimiento(datos.getAnioDescubrimiento());
+        planeta.setMetodo(datos.getMetodo());
+        planeta.setEstrella(estrellaService.obtenerPorId(estrellaId));
+        return planetaRepository.save(planeta);
+    }
+
+    @Override
+    @Transactional
+    public void eliminar(Long id) {
+        planetaRepository.delete(obtenerPorId(id));
+    }
+}

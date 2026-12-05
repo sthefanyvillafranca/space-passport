@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Planetas')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+
+<main class="container">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3 mb-0">Planetas</h1>
+        <a class="btn btn-primary" th:href="@{/planetas/nuevo}">Nuevo planeta</a>
+    </div>
+
+    <div th:replace="~{fragments/layout :: avisos}"></div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+            <tr>
+                <th>Nombre</th>
+                <th>Estrella</th>
+                <th class="text-end">Radio (Tierras)</th>
+                <th class="text-end">Masa (Tierras)</th>
+                <th class="text-end">Año (días)</th>
+                <th class="text-end">Energía recibida</th>
+                <th class="text-end">Descubierto</th>
+                <th>Método</th>
+                <th></th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="planeta : ${planetas}">
+                <td th:text="${planeta.nombre}"></td>
+                <td th:text="${planeta.estrella.nombre}"></td>
+                <td class="text-end"
+                    th:text="${planeta.radio != null} ? ${#numbers.formatDecimal(planeta.radio, 1, 'POINT', 2, 'COMMA')} : '—'"></td>
+                <td class="text-end"
+                    th:text="${planeta.masa != null} ? ${#numbers.formatDecimal(planeta.masa, 1, 'POINT', 2, 'COMMA')} : '—'"></td>
+                <td class="text-end"
+                    th:text="${planeta.periodoOrbital != null} ? ${#numbers.formatDecimal(planeta.periodoOrbital, 1, 'POINT', 2, 'COMMA')} : '—'"></td>
+                <td class="text-end"
+                    th:text="${planeta.energiaRecibida != null} ? ${#numbers.formatDecimal(planeta.energiaRecibida, 1, 'POINT', 2, 'COMMA')} : '—'"></td>
+                <td class="text-end" th:text="${planeta.anioDescubrimiento} ?: '—'"></td>
+                <td th:text="${planeta.metodo} ?: '—'"></td>
+                <td class="text-end text-nowrap">
+                    <a class="btn btn-sm btn-outline-secondary"
+                       th:href="@{/planetas/{id}/editar(id=${planeta.id})}">Editar</a>
+                    <form class="d-inline" method="post"
+                          th:action="@{/planetas/{id}/eliminar(id=${planeta.id})}"
+                          onsubmit="return confirm('¿Eliminar este planeta?')">
+                        <button class="btn btn-sm btn-outline-danger" type="submit">Eliminar</button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(planetas)}">
+                <td colspan="9" class="text-body-secondary">Todavía no hay planetas.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

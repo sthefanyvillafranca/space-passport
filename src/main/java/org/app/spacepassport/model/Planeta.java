@@ -1,6 +1,8 @@
 package org.app.spacepassport.model;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Positive;
 
 @Entity
 public class Planeta {
@@ -9,22 +11,28 @@ public class Planeta {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @NotBlank(message = "El nombre es obligatorio")
     @Column(nullable = false, unique = true)
     private String nombre;
 
     // radios terrestres (NASA: pl_rade)
+    @Positive(message = "El radio debe ser mayor que 0")
     private Double radio;
 
     // masas terrestres (NASA: pl_bmasse)
+    @Positive(message = "La masa debe ser mayor que 0")
     private Double masa;
 
     // días (NASA: pl_orbper)
+    @Positive(message = "El periodo orbital debe ser mayor que 0")
     private Double periodoOrbital;
 
     // proporción respecto a la Tierra, sin unidad: 1.0 = lo que recibe la Tierra (NASA: pl_insol)
+    @Positive(message = "La energía recibida debe ser mayor que 0")
     private Double energiaRecibida;
 
     // NASA: disc_year
+    @Positive(message = "El año debe ser mayor que 0")
     private Integer anioDescubrimiento;
 
     // NASA: discoverymethod, por ejemplo "Transit"

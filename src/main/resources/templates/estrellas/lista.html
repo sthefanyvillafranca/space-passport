@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Estrellas')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+
+<main class="container">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3 mb-0">Estrellas</h1>
+        <a class="btn btn-primary" th:href="@{/estrellas/nueva}">Nueva estrella</a>
+    </div>
+
+    <div th:replace="~{fragments/layout :: avisos}"></div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+            <tr>
+                <th>Nombre</th>
+                <th class="text-end">Temperatura (K)</th>
+                <th class="text-end">Distancia (pársecs)</th>
+                <th></th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="estrella : ${estrellas}">
+                <td th:text="${estrella.nombre}"></td>
+                <td class="text-end"
+                    th:text="${estrella.temperatura != null} ? ${#numbers.formatInteger(estrella.temperatura, 1, 'POINT')} : '—'"></td>
+                <td class="text-end"
+                    th:text="${estrella.distancia != null} ? ${#numbers.formatDecimal(estrella.distancia, 1, 'POINT', 2, 'COMMA')} : '—'"></td>
+                <td class="text-end text-nowrap">
+                    <a class="btn btn-sm btn-outline-secondary"
+                       th:href="@{/estrellas/{id}/editar(id=${estrella.id})}">Editar</a>
+                    <form class="d-inline" method="post"
+                          th:action="@{/estrellas/{id}/eliminar(id=${estrella.id})}"
+                          onsubmit="return confirm('¿Eliminar esta estrella?')">
+                        <button class="btn btn-sm btn-outline-danger" type="submit">Eliminar</button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(estrellas)}">
+                <td colspan="4" class="text-body-secondary">Todavía no hay estrellas.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

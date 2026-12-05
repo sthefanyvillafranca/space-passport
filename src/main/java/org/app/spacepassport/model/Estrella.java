@@ -1,6 +1,8 @@
 package org.app.spacepassport.model;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Positive;
 
 @Entity
 public class Estrella {
@@ -9,13 +11,16 @@ public class Estrella {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @NotBlank(message = "El nombre es obligatorio")
     @Column(nullable = false, unique = true)
     private String nombre;
 
     // kelvin (NASA: st_teff)
+    @Positive(message = "La temperatura debe ser mayor que 0")
     private Double temperatura;
 
     // pársecs desde la Tierra (NASA: sy_dist)
+    @Positive(message = "La distancia debe ser mayor que 0")
     private Double distancia;
 
     public Estrella() {
