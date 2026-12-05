@@ -1,0 +1,105 @@
+package org.app.spacepassport.mcp;
+
+import org.app.spacepassport.nasa.Descubrimientos;
+import org.app.spacepassport.nasa.ResultadoNasa;
+import org.app.spacepassport.pasaporte.Pasaporte;
+import org.app.spacepassport.pasaporte.VistaPrevia;
+import org.app.spacepassport.service.BusquedaNasaService;
+import org.app.spacepassport.service.ImportacionNasaService;
+import org.app.spacepassport.service.PasaporteService;
+import org.app.spacepassport.service.SelloService;
+import org.springframework.ai.mcp.annotation.McpTool;
+import org.springframework.ai.mcp.annotation.McpTool.McpAnnotations;
+import org.springframework.ai.mcp.annotation.McpToolParam;
+import org.springframework.stereotype.Component;
+
+import java.util.List;
+
+// Otra puerta de entrada, como los controladores: cada herramienta llama a los mismos servicios que usa la página.
+// Las descripciones las lee Claude para decidir qué herramienta usar y con qué datos
+@Component
+public class HerramientasMcp {
+
+    private final BusquedaNasaService busquedaNasaService;
+    private final ImportacionNasaService importacionNasaService;
+    private final PasaporteService pasaporteService;
+    private final SelloService selloService;
+
+    public HerramientasMcp(BusquedaNasaService busquedaNasaService, ImportacionNasaService importacionNasaService,
+                           PasaporteService pasaporteService, SelloService selloService) {
+        this.busquedaNasaService = busquedaNasaService;
+        this.importacionNasaService = importacionNasaService;
+        this.pasaporteService = pasaporteService;
+        this.selloService = selloService;
+    }
+
+    @McpTool(name = "buscar_exoplanetas",
+            description = "Busca exoplanetas reales en NASA Exoplanet Archive por parte de su nombre (mínimo 3 letras, "
+                    + "por ejemplo 'Kepler-22' o 'TRAPPIST'). Devuelve hasta 15, con el nombre exacto primero.",
+            annotations = @McpAnnotations(readOnlyHint = true, destructiveHint = false))
+    public List<ResultadoNasa> buscarExoplanetas(
+            @McpToolParam(description = "Texto que contiene el nombre del planeta") String texto) {
+        return busquedaNasaService.buscar(texto);
+    }
+
+    @McpTool(name = "sorprender",
+            description = "Elige al azar un exoplaneta de la NASA que tiene todos los datos para su tarjeta de embarque.",
+            annotations = @McpAnnotations(readOnlyHint = true, destructiveHint = false))
+    public ResultadoNasa sorprender() {
+        return busquedaNasaService.aleatorio();
+    }
+
+    @McpTool(name = "planetas_del_anio",
+            description = "Exoplanetas descubiertos en un año (por ejemplo, el año en que nació el viajero): "
+                    + "el total y los 12 más cercanos, cada uno con una curiosidad. Antes de 1992 no hay ninguno.",
+            annotations = @McpAnnotations(readOnlyHint = true, destructiveHint = false))
+    public Descubrimientos planetasDelAnio(@McpToolParam(description = "Año, por ejemplo 2006") int anio) {
+        return busquedaNasaService.descubiertosEn(anio);
+    }
+
+    @McpTool(name = "listar_viajeros",
+            description = "Lista los viajeros que tienen pasaporte, con su id. Úsala para saber qué viajeroId usar.",
+            annotations = @McpAnnotations(readOnlyHint = true, destructiveHint = false, openWorldHint = false))
+    public List<Titular> listarViajeros() {
+        return pasaporteService.obtenerTitulares().stream()
+                .map(Titular::desde)
+                .toList();
+    }
+
+    @McpTool(name = "ver_pasaporte",
+            description = "Pasaporte de un viajero: sus sellos en orden de viaje y, para cada planeta, su edad y su peso "
+                    + "allí, la distancia, la duración del viaje y si es habitable.",
+            annotations = @McpAnnotations(readOnlyHint = true, destructiveHint = false, openWorldHint = false))
+    public Pasaporte verPasaporte(@McpToolParam(description = "Id del viajero (ver listar_viajeros)") Long viajeroId) {
+        return pasaporteService.obtener(viajeroId);
+    }
+
+    // Igual que en la página: ver un planeta de la NASA lo añade al catálogo, pero no lo sella
+    @McpTool(name = "ver_tarjeta",
+            description = "Tarjeta de embarque de un planeta para un viajero, sin sellarla: su edad y su peso allí, "
+                    + "la distancia y si es habitable. Si el planeta aún no está en el catálogo, lo trae de la NASA.",
+            annotations = @McpAnnotations(readOnlyHint = false, destructiveHint = false, idempotentHint = true))
+    public VistaPrevia verTarjeta(
+            @McpToolParam(description = "Id del viajero (ver listar_viajeros)") Long viajeroId,
+            @McpToolParam(description = "Nombre exacto del planeta en la NASA, por ejemplo 'TRAPPIST-1 e'")
+            String nombrePlaneta) {
+        return pasaporteService.vistaPrevia(viajeroId, idDelPlaneta(nombrePlaneta));
+    }
+
+    @McpTool(name = "sellar_planeta",
+            description = "Sella un planeta en el pasaporte de un viajero y devuelve el pasaporte actualizado. "
+                    + "Un planeta solo se puede sellar una vez por pasaporte.",
+            annotations = @McpAnnotations(readOnlyHint = false, destructiveHint = false, openWorldHint = false))
+    public Pasaporte sellarPlaneta(
+            @McpToolParam(description = "Id del viajero (ver listar_viajeros)") Long viajeroId,
+            @McpToolParam(description = "Nombre exacto del planeta en la NASA, por ejemplo 'TRAPPIST-1 e'")
+            String nombrePlaneta) {
+        selloService.sellar(viajeroId, idDelPlaneta(nombrePlaneta));
+        return pasaporteService.obtener(viajeroId);
+    }
+
+    // Devuelve el planeta del catálogo, o lo trae de la NASA si todavía no está
+    private Long idDelPlaneta(String nombrePlaneta) {
+        return importacionNasaService.importar(nombrePlaneta).getId();
+    }
+}
