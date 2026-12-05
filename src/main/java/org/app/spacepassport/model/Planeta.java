@@ -1,7 +1,8 @@
 package org.app.spacepassport.model;
 
 import jakarta.persistence.*;
-import java.time.Period;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Positive;
 
 @Entity
 public class Planeta {
@@ -10,33 +11,121 @@ public class Planeta {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "nombre", nullable = false)
+    @NotBlank(message = "El nombre es obligatorio")
+    @Column(nullable = false, unique = true)
     private String nombre;
 
-    @Column(name = "radio", nullable = false)
-    private Long radio;
+    // radios terrestres (NASA: pl_rade)
+    @Positive(message = "El radio debe ser mayor que 0")
+    private Double radio;
 
-    @Column(name = "masa", nullable = false)
-    private Long masa;
+    // masas terrestres (NASA: pl_bmasse)
+    @Positive(message = "La masa debe ser mayor que 0")
+    private Double masa;
 
-    // medir en tiempo
-    @Column(name = "periodoOrbital", nullable = false)
-    private Period periodoOrbital;
+    // días (NASA: pl_orbper)
+    @Positive(message = "El periodo orbital debe ser mayor que 0")
+    private Double periodoOrbital;
 
-    //julios (kilovatios-hora)
-    @Column(name = "energiaRecibida", nullable = false)
-    private Long energiaRecibida;
+    // proporción respecto a la Tierra, sin unidad: 1.0 = lo que recibe la Tierra (NASA: pl_insol)
+    @Positive(message = "La energía recibida debe ser mayor que 0")
+    private Double energiaRecibida;
 
-    @Column(name = "anioDescubrimiento", nullable = false)
-    private int anioDescubrimiento;
+    // NASA: disc_year
+    @Positive(message = "El año debe ser mayor que 0")
+    private Integer anioDescubrimiento;
 
-    // todo : metodo(?
-    @Column(name = "metodo", nullable = false)
-    private int metodo;
-
+    // NASA: discoverymethod, por ejemplo "Transit"
+    private String metodo;
 
     @ManyToOne
-    @JoinColumn(name = "idestrella", nullable = false)
+    @JoinColumn(name = "estrella_id", nullable = false)
     private Estrella estrella;
 
+    public Planeta() {
+    }
+
+    public Planeta(String nombre, Double radio, Double masa, Double periodoOrbital,
+                   Double energiaRecibida, Integer anioDescubrimiento, String metodo, Estrella estrella) {
+        this.nombre = nombre;
+        this.radio = radio;
+        this.masa = masa;
+        this.periodoOrbital = periodoOrbital;
+        this.energiaRecibida = energiaRecibida;
+        this.anioDescubrimiento = anioDescubrimiento;
+        this.metodo = metodo;
+        this.estrella = estrella;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getNombre() {
+        return nombre;
+    }
+
+    public void setNombre(String nombre) {
+        this.nombre = nombre;
+    }
+
+    public Double getRadio() {
+        return radio;
+    }
+
+    public void setRadio(Double radio) {
+        this.radio = radio;
+    }
+
+    public Double getMasa() {
+        return masa;
+    }
+
+    public void setMasa(Double masa) {
+        this.masa = masa;
+    }
+
+    public Double getPeriodoOrbital() {
+        return periodoOrbital;
+    }
+
+    public void setPeriodoOrbital(Double periodoOrbital) {
+        this.periodoOrbital = periodoOrbital;
+    }
+
+    public Double getEnergiaRecibida() {
+        return energiaRecibida;
+    }
+
+    public void setEnergiaRecibida(Double energiaRecibida) {
+        this.energiaRecibida = energiaRecibida;
+    }
+
+    public Integer getAnioDescubrimiento() {
+        return anioDescubrimiento;
+    }
+
+    public void setAnioDescubrimiento(Integer anioDescubrimiento) {
+        this.anioDescubrimiento = anioDescubrimiento;
+    }
+
+    public String getMetodo() {
+        return metodo;
+    }
+
+    public void setMetodo(String metodo) {
+        this.metodo = metodo;
+    }
+
+    public Estrella getEstrella() {
+        return estrella;
+    }
+
+    public void setEstrella(Estrella estrella) {
+        this.estrella = estrella;
+    }
 }

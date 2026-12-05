@@ -1,0 +1,285 @@
+/* Tarjeta de embarque del pasaporte (mismo diseño que la propuesta en PDF) */
+:root {
+    --pasaporte-azul: #0b1230;
+    --pasaporte-oro: #c8a24a;
+    --pasaporte-papel: #fffdf8;
+    --pasaporte-talon: #fbf8f0;
+    --pasaporte-tinta: #1a1f36;
+    --pasaporte-gris: #666b82;
+    --pasaporte-linea: #ddd5c2;
+    --pasaporte-sello: #c8452c;
+    --pasaporte-verde: #2f7d5b;
+    --pasaporte-titulos: "Bahnschrift", "Segoe UI", system-ui, sans-serif;
+}
+
+.pasaporte-etiqueta {
+    font-family: var(--pasaporte-titulos);
+    font-size: .75rem;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    color: var(--pasaporte-oro);
+    font-weight: 600;
+}
+
+.tarjeta {
+    display: grid;
+    grid-template-columns: 1fr 190px;
+    background: var(--pasaporte-papel);
+    border: 1px solid var(--pasaporte-linea);
+    border-radius: 18px;
+    overflow: hidden;
+    color: var(--pasaporte-tinta);
+}
+
+.tarjeta-banda {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: .75rem 1.5rem;
+    background: var(--pasaporte-azul);
+    color: var(--pasaporte-oro);
+    font-family: var(--pasaporte-titulos);
+    font-size: .75rem;
+    letter-spacing: .28em;
+    text-transform: uppercase;
+}
+
+.tarjeta-cuerpo {
+    padding: 1.5rem;
+}
+
+.tarjeta .etiqueta {
+    font-family: var(--pasaporte-titulos);
+    font-size: .68rem;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    color: var(--pasaporte-gris);
+}
+
+.tarjeta .detalle {
+    font-size: .8rem;
+    color: var(--pasaporte-gris);
+    line-height: 1.3;
+}
+
+.tarjeta .valor {
+    font-family: var(--pasaporte-titulos);
+    font-weight: 700;
+    font-size: 1.15rem;
+    line-height: 1.2;
+}
+
+.tarjeta .valor.si {
+    color: var(--pasaporte-verde);
+}
+
+.tarjeta-ruta {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1.25rem;
+    padding-bottom: 1.25rem;
+    margin-bottom: 1.25rem;
+    border-bottom: 1px dashed var(--pasaporte-linea);
+}
+
+.tarjeta-ruta .lugar {
+    font-family: var(--pasaporte-titulos);
+    font-weight: 700;
+    font-size: 1.9rem;
+    line-height: 1.05;
+    white-space: nowrap;
+}
+
+.tarjeta-ruta .trayecto {
+    width: 100%;
+    height: 3rem;
+    color: var(--pasaporte-oro);
+}
+
+.tarjeta-ruta .punto-origen {
+    fill: var(--pasaporte-azul);
+}
+
+.tarjeta-ruta .punto-destino {
+    fill: var(--pasaporte-oro);
+}
+
+.tarjeta-campos {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.1rem 1.25rem;
+}
+
+.tarjeta-talon {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1.5rem 1.25rem;
+    background: var(--pasaporte-talon);
+    border-left: 2px dashed var(--pasaporte-linea);
+}
+
+.sello-tinta {
+    align-self: center;
+    width: 110px;
+    height: 110px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    border: 2px solid var(--pasaporte-sello);
+    outline: 1px solid var(--pasaporte-sello);
+    outline-offset: -7px;
+    border-radius: 50%;
+    color: var(--pasaporte-sello);
+    font-family: var(--pasaporte-titulos);
+    font-size: .6rem;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    transform: rotate(-14deg);
+    opacity: .85;
+}
+
+.sello-tinta strong {
+    font-size: .85rem;
+}
+
+.codigo-barras {
+    height: 42px;
+    margin-top: auto;
+    background: repeating-linear-gradient(90deg,
+        var(--pasaporte-azul) 0 1.2px, transparent 1.2px 2.6px,
+        var(--pasaporte-azul) 2.6px 5px, transparent 5px 6.1px,
+        var(--pasaporte-azul) 6.1px 6.9px, transparent 6.9px 9.4px);
+}
+
+.panel-destino {
+    padding: 1.25rem 1.5rem;
+    background: var(--pasaporte-talon);
+    border: 1px solid var(--pasaporte-linea);
+    border-radius: 14px;
+}
+
+.panel-destino [data-resultados-nasa] {
+    max-height: 280px;
+    overflow-y: auto;
+}
+
+/* Itinerario: una línea discontinua dorada une los tramos, como en la tarjeta */
+.ruta {
+    padding: 1.25rem 1.5rem;
+    background: var(--pasaporte-papel);
+    border: 1px solid var(--pasaporte-linea);
+    border-radius: 14px;
+}
+
+.ruta-tramos {
+    list-style: none;
+    margin: 0 0 1rem;
+    padding: 0 0 0 1.5rem;
+    border-left: 2px dashed var(--pasaporte-oro);
+}
+
+.ruta-tramo {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: .6rem 0;
+}
+
+.ruta-tramo + .ruta-tramo {
+    border-top: 1px solid var(--pasaporte-linea);
+}
+
+.ruta-tramo::before {
+    content: "";
+    position: absolute;
+    left: calc(-1.5rem - 6px);
+    top: 1rem;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--pasaporte-oro);
+}
+
+/* La vista previa aún no está sellada: borde discontinuo y sin tinta roja */
+.tarjeta-vista-previa {
+    border: 2px dashed var(--pasaporte-oro);
+}
+
+.tarjeta-vista-previa .tarjeta-banda {
+    background: #3a3f5c;
+}
+
+@media (max-width: 860px) {
+    .tarjeta {
+        grid-template-columns: 1fr;
+    }
+
+    .tarjeta-campos {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .tarjeta-talon {
+        border-left: 0;
+        border-top: 2px dashed var(--pasaporte-linea);
+    }
+
+    .tarjeta-ruta .lugar {
+        font-size: 1.3rem;
+        white-space: normal;
+    }
+}
+
+/* Va al final para mandar sobre el bloque de pantallas estrechas:
+   al imprimir, Chrome puede calcular un ancho menor y la tarjeta se partiría en dos páginas */
+@media print {
+    @page {
+        size: A4 landscape;
+        margin: 12mm;
+    }
+
+    .pasaporte {
+        max-width: none;
+        padding: 0;
+    }
+
+    .ruta {
+        break-inside: avoid;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .tarjeta {
+        grid-template-columns: 1fr 50mm;
+        break-inside: avoid;
+        margin-bottom: 8mm;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .tarjeta-campos {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .tarjeta-talon {
+        border-top: 0;
+        border-left: 2px dashed var(--pasaporte-linea);
+    }
+
+    .tarjeta-ruta .lugar {
+        font-size: 1.6rem;
+        white-space: nowrap;
+    }
+
+    /* Al imprimir una sola tarjeta se ocultan la cabecera y las demás */
+    body.imprimiendo-una .pasaporte > :not([data-sellos]),
+    body.imprimiendo-una .tarjeta:not(.imprimir) {
+        display: none !important;
+    }
+}

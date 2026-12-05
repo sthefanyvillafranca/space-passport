@@ -1,0 +1,39 @@
+package org.app.spacepassport.controller.api;
+
+import jakarta.validation.Valid;
+import org.app.spacepassport.nasa.ResultadoNasa;
+import org.app.spacepassport.pasaporte.PlanetaResumen;
+import org.app.spacepassport.service.ImportacionNasaService;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/nasa/planetas")
+public class NasaApiController {
+
+    private final ImportacionNasaService importacionNasaService;
+
+    public NasaApiController(ImportacionNasaService importacionNasaService) {
+        this.importacionNasaService = importacionNasaService;
+    }
+
+    @GetMapping
+    public List<ResultadoNasa> buscar(@RequestParam String nombre) {
+        return importacionNasaService.buscar(nombre);
+    }
+
+    // Si el planeta ya estaba en el catálogo, devuelve el que había en vez de duplicarlo
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public PlanetaResumen importar(@Valid @RequestBody ImportarPlaneta peticion) {
+        return PlanetaResumen.desde(importacionNasaService.importar(peticion.nombre()));
+    }
+}

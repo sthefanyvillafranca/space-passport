@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${titulo})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+
+<main class="container" style="max-width: 640px">
+    <h1 class="h3 mb-3" th:text="${titulo}">Planeta</h1>
+
+    <div class="alert alert-warning" th:if="${#lists.isEmpty(estrellas)}">
+        Para crear un planeta primero tiene que existir su estrella.
+        <a th:href="@{/estrellas/nueva}">Crear una estrella</a>
+    </div>
+
+    <form method="post" th:action="@{${accion}}" th:object="${planeta}" novalidate>
+        <div class="mb-3">
+            <label class="form-label" for="nombre">Nombre</label>
+            <input class="form-control" type="text" th:field="*{nombre}" th:errorclass="is-invalid">
+            <div class="invalid-feedback" th:errors="*{nombre}"></div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label" for="estrellaId">Estrella</label>
+            <select class="form-select" id="estrellaId" name="estrellaId"
+                    th:classappend="${#fields.hasErrors('estrella')} ? 'is-invalid'">
+                <option value="">Elige una estrella</option>
+                <option th:each="opcion : ${estrellas}" th:value="${opcion.id}" th:text="${opcion.nombre}"
+                        th:selected="${opcion.id == estrellaId}"></option>
+            </select>
+            <div class="invalid-feedback" th:errors="*{estrella}"></div>
+        </div>
+
+        <div class="row">
+            <div class="col-sm-6 mb-3">
+                <label class="form-label" for="radio">Radio (veces el de la Tierra)</label>
+                <input class="form-control" type="number" step="any" th:field="*{radio}" th:errorclass="is-invalid">
+                <div class="invalid-feedback" th:errors="*{radio}"></div>
+            </div>
+            <div class="col-sm-6 mb-3">
+                <label class="form-label" for="masa">Masa (veces la de la Tierra)</label>
+                <input class="form-control" type="number" step="any" th:field="*{masa}" th:errorclass="is-invalid">
+                <div class="invalid-feedback" th:errors="*{masa}"></div>
+            </div>
+            <div class="col-sm-6 mb-3">
+                <label class="form-label" for="periodoOrbital">Periodo orbital (días)</label>
+                <input class="form-control" type="number" step="any" th:field="*{periodoOrbital}" th:errorclass="is-invalid">
+                <div class="invalid-feedback" th:errors="*{periodoOrbital}"></div>
+            </div>
+            <div class="col-sm-6 mb-3">
+                <label class="form-label" for="energiaRecibida">Energía recibida (1 = la de la Tierra)</label>
+                <input class="form-control" type="number" step="any" th:field="*{energiaRecibida}" th:errorclass="is-invalid">
+                <div class="invalid-feedback" th:errors="*{energiaRecibida}"></div>
+            </div>
+            <div class="col-sm-6 mb-3">
+                <label class="form-label" for="anioDescubrimiento">Año de descubrimiento</label>
+                <input class="form-control" type="number" step="1" th:field="*{anioDescubrimiento}" th:errorclass="is-invalid">
+                <div class="invalid-feedback" th:errors="*{anioDescubrimiento}"></div>
+            </div>
+            <div class="col-sm-6 mb-4">
+                <label class="form-label" for="metodo">Método de descubrimiento</label>
+                <input class="form-control" type="text" list="metodos" th:field="*{metodo}">
+                <datalist id="metodos">
+                    <option value="Transit"></option>
+                    <option value="Radial Velocity"></option>
+                    <option value="Imaging"></option>
+                    <option value="Microlensing"></option>
+                </datalist>
+            </div>
+        </div>
+
+        <button class="btn btn-primary" type="submit">Guardar</button>
+        <a class="btn btn-link" th:href="@{/planetas}">Cancelar</a>
+    </form>
+</main>
+</body>
+</html>

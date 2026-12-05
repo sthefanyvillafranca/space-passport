@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('No encontrado')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+
+<main class="container" style="max-width: 640px">
+    <h1 class="h3 mb-3">No encontrado</h1>
+    <p class="text-body-secondary">Lo que buscas no existe o ya se ha eliminado.</p>
+    <a class="btn btn-primary" th:href="@{/planetas}">Volver a los planetas</a>
+</main>
+</body>
+</html>
