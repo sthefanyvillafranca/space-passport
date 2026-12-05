@@ -2,6 +2,7 @@ package org.app.spacepassport.controller.api;
 
 import jakarta.validation.Valid;
 import org.app.spacepassport.pasaporte.Pasaporte;
+import org.app.spacepassport.pasaporte.VistaPrevia;
 import org.app.spacepassport.service.PasaporteService;
 import org.app.spacepassport.service.SelloService;
 import org.springframework.http.HttpStatus;
@@ -29,6 +30,11 @@ public class PasaporteApiController {
     @GetMapping("/pasaporte")
     public Pasaporte obtenerPasaporte(@PathVariable Long viajeroId) {
         return pasaporteService.obtener(viajeroId);
+    }
+
+    @GetMapping("/fichas/{planetaId}")
+    public VistaPrevia vistaPrevia(@PathVariable Long viajeroId, @PathVariable Long planetaId) {
+        return pasaporteService.vistaPrevia(viajeroId, planetaId);
     }
 
     // Devuelve el pasaporte actualizado para que la página lo vuelva a pintar

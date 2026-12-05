@@ -157,6 +157,27 @@
         var(--pasaporte-azul) 6.1px 6.9px, transparent 6.9px 9.4px);
 }
 
+.panel-destino {
+    padding: 1.25rem 1.5rem;
+    background: var(--pasaporte-talon);
+    border: 1px solid var(--pasaporte-linea);
+    border-radius: 14px;
+}
+
+.panel-destino [data-resultados-nasa] {
+    max-height: 280px;
+    overflow-y: auto;
+}
+
+/* La vista previa aún no está sellada: borde discontinuo y sin tinta roja */
+.tarjeta-vista-previa {
+    border: 2px dashed var(--pasaporte-oro);
+}
+
+.tarjeta-vista-previa .tarjeta-banda {
+    background: #3a3f5c;
+}
+
 @media (max-width: 860px) {
     .tarjeta {
         grid-template-columns: 1fr;
@@ -174,5 +195,47 @@
     .tarjeta-ruta .lugar {
         font-size: 1.3rem;
         white-space: normal;
+    }
+}
+
+/* Va al final para mandar sobre el bloque de pantallas estrechas:
+   al imprimir, Chrome puede calcular un ancho menor y la tarjeta se partiría en dos páginas */
+@media print {
+    @page {
+        size: A4 landscape;
+        margin: 12mm;
+    }
+
+    .pasaporte {
+        max-width: none;
+        padding: 0;
+    }
+
+    .tarjeta {
+        grid-template-columns: 1fr 50mm;
+        break-inside: avoid;
+        margin-bottom: 8mm;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .tarjeta-campos {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .tarjeta-talon {
+        border-top: 0;
+        border-left: 2px dashed var(--pasaporte-linea);
+    }
+
+    .tarjeta-ruta .lugar {
+        font-size: 1.6rem;
+        white-space: nowrap;
+    }
+
+    /* Al imprimir una sola tarjeta se ocultan la cabecera y las demás */
+    body.imprimiendo-una .pasaporte > :not([data-sellos]),
+    body.imprimiendo-una .tarjeta:not(.imprimir) {
+        display: none !important;
     }
 }

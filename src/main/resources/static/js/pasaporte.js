@@ -3,12 +3,21 @@
 const pagina = document.querySelector('[data-viajero-id]');
 const urlPasaporte = `/api/viajeros/${pagina.dataset.viajeroId}/pasaporte`;
 const urlSellos = `/api/viajeros/${pagina.dataset.viajeroId}/sellos`;
+const urlFichas = `/api/viajeros/${pagina.dataset.viajeroId}/fichas`;
+const urlNasa = '/api/nasa/planetas';
 
 const plantillaTarjeta = document.getElementById('plantilla-tarjeta');
+const plantillaResultado = document.getElementById('plantilla-resultado-nasa');
 const contenedorSellos = pagina.querySelector('[data-sellos]');
+const contenedorVistaPrevia = pagina.querySelector('[data-vista-previa]');
+const contenedorResultados = pagina.querySelector('[data-resultados-nasa]');
 const mensajeSinSellos = pagina.querySelector('[data-sin-sellos]');
 const aviso = pagina.querySelector('[data-aviso]');
-const formularioSello = pagina.querySelector('[data-formulario-sello]');
+const panelDestino = pagina.querySelector('[data-panel-destino]');
+const selectorPlaneta = pagina.querySelector('[data-selector-planeta]');
+const formularioNasa = pagina.querySelector('[data-formulario-nasa]');
+const botonBuscar = pagina.querySelector('[data-boton-buscar]');
+const botonImprimirPasaporte = pagina.querySelector('[data-imprimir-pasaporte]');
 const nombreViajero = pagina.querySelector('[data-viajero-nombre]');
 const datosViajero = pagina.querySelector('[data-viajero-datos]');
 
@@ -26,6 +35,11 @@ const METODOS = {
     'Imaging': 'imagen directa',
     'Microlensing': 'microlente gravitacional'
 };
+
+// Último pasaporte cargado: la vista previa usa sus datos para el talón
+let pasaporteActual = null;
+
+// ---------- Formato ----------
 
 function hayDato(valor) {
     return valor !== null && valor !== undefined;
@@ -60,16 +74,13 @@ function textoMetodo(metodo) {
     return METODOS[metodo] ?? metodo;
 }
 
+// ---------- Tarjetas ----------
+
 function poner(tarjeta, campo, texto) {
     tarjeta.querySelector(`[data-campo="${campo}"]`).textContent = texto;
 }
 
-function crearTarjeta(sello, pasaporte) {
-    const tarjeta = plantillaTarjeta.content.firstElementChild.cloneNode(true);
-    const { planeta, ficha } = sello;
-    const fecha = leerFecha(sello.fecha);
-
-    poner(tarjeta, 'numero', `Sello n.º ${String(sello.id).padStart(4, '0')}`);
+function rellenarTarjeta(tarjeta, planeta, ficha, pasaporte) {
     poner(tarjeta, 'planeta', planeta.nombre);
     poner(tarjeta, 'estrella', `Estrella ${planeta.estrella}`);
 
@@ -101,24 +112,59 @@ function crearTarjeta(sello, pasaporte) {
 
     poner(tarjeta, 'viajero', pasaporte.viajero);
     poner(tarjeta, 'viajero-detalle', `${pasaporte.edad} años · ${formatear(pasaporte.peso, enteros, 'kg')}`);
+}
+
+function nuevaTarjeta() {
+    return plantillaTarjeta.content.firstElementChild.cloneNode(true);
+}
+
+function mostrarBoton(tarjeta, selector, alPulsar) {
+    const boton = tarjeta.querySelector(selector);
+    boton.hidden = false;
+    boton.addEventListener('click', alPulsar);
+}
+
+function crearTarjetaSello(sello, pasaporte) {
+    const tarjeta = nuevaTarjeta();
+    const fecha = leerFecha(sello.fecha);
+    rellenarTarjeta(tarjeta, sello.planeta, sello.ficha, pasaporte);
+
+    poner(tarjeta, 'numero', `Sello n.º ${String(sello.id).padStart(4, '0')}`);
     poner(tarjeta, 'fecha', fechaLarga.format(fecha).toUpperCase());
-    poner(tarjeta, 'sello-planeta', planeta.nombre);
+    poner(tarjeta, 'sello-planeta', sello.planeta.nombre);
     poner(tarjeta, 'sello-fecha', fechaNumerica.format(fecha).replaceAll('/', '·'));
 
-    tarjeta.querySelector('[data-quitar-sello]')
-        .addEventListener('click', () => quitarSello(sello.id, planeta.nombre));
+    mostrarBoton(tarjeta, '[data-imprimir-tarjeta]', () => imprimirTarjeta(tarjeta));
+    mostrarBoton(tarjeta, '[data-quitar-sello]', () => quitarSello(sello.id, sello.planeta.nombre));
+    return tarjeta;
+}
+
+function crearTarjetaVistaPrevia(vistaPrevia, pasaporte) {
+    const tarjeta = nuevaTarjeta();
+    tarjeta.classList.add('tarjeta-vista-previa');
+    rellenarTarjeta(tarjeta, vistaPrevia.planeta, vistaPrevia.ficha, pasaporte);
+
+    poner(tarjeta, 'numero', 'Vista previa');
+    poner(tarjeta, 'fecha', 'Sin sellar');
+    tarjeta.querySelector('[data-sello-tinta]').hidden = true;
+
+    mostrarBoton(tarjeta, '[data-sellar-vista]', () => sellar(vistaPrevia.planeta.id, vistaPrevia.planeta.nombre));
     return tarjeta;
 }
 
 function pintarPasaporte(pasaporte) {
+    pasaporteActual = pasaporte;
     nombreViajero.textContent = `Pasaporte de ${pasaporte.viajero}`;
     datosViajero.textContent = `${pasaporte.edad} años · ${formatear(pasaporte.peso, enteros, 'kg')}`;
-    contenedorSellos.replaceChildren(...pasaporte.sellos.map(sello => crearTarjeta(sello, pasaporte)));
+    contenedorSellos.replaceChildren(...pasaporte.sellos.map(sello => crearTarjetaSello(sello, pasaporte)));
     mensajeSinSellos.classList.toggle('d-none', pasaporte.sellos.length > 0);
+    botonImprimirPasaporte.disabled = pasaporte.sellos.length === 0;
 }
 
+// ---------- Avisos y peticiones ----------
+
 function mostrarAviso(texto, tipo) {
-    aviso.className = `alert alert-${tipo}`;
+    aviso.className = `alert alert-${tipo} d-print-none`;
     aviso.textContent = texto;
 }
 
@@ -132,28 +178,46 @@ async function pedir(url, opciones) {
     return respuesta.status === 204 ? null : respuesta.json();
 }
 
+function enviarJson(url, cuerpo) {
+    return pedir(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(cuerpo)
+    });
+}
+
+// ---------- Pasaporte, vista previa y sellos ----------
+
 async function cargarPasaporte() {
     try {
         pintarPasaporte(await pedir(urlPasaporte));
     } catch (error) {
         nombreViajero.textContent = 'Pasaporte no disponible';
-        formularioSello.classList.add('d-none');
+        panelDestino.classList.add('d-none');
+        botonImprimirPasaporte.classList.add('d-none');
         mostrarAviso(error.message, 'danger');
     }
 }
 
-async function sellar(evento) {
-    evento.preventDefault();
-    const selector = formularioSello.elements.planetaId;
-    const nombrePlaneta = selector.selectedOptions[0].text;
+async function mostrarVistaPrevia(planetaId) {
+    if (planetaId === '') {
+        contenedorVistaPrevia.replaceChildren();
+        return;
+    }
     try {
-        const pasaporte = await pedir(urlSellos, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ planetaId: selector.value === '' ? null : Number(selector.value) })
-        });
-        pintarPasaporte(pasaporte);
-        formularioSello.reset();
+        const vistaPrevia = await pedir(`${urlFichas}/${planetaId}`);
+        contenedorVistaPrevia.replaceChildren(crearTarjetaVistaPrevia(vistaPrevia, pasaporteActual));
+        contenedorVistaPrevia.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } catch (error) {
+        mostrarAviso(error.message, 'danger');
+    }
+}
+
+async function sellar(planetaId, nombrePlaneta) {
+    try {
+        pintarPasaporte(await enviarJson(urlSellos, { planetaId }));
+        contenedorVistaPrevia.replaceChildren();
+        selectorPlaneta.value = '';
         mostrarAviso(`${nombrePlaneta} sellado en tu pasaporte`, 'success');
     } catch (error) {
         mostrarAviso(error.message, 'danger');
@@ -173,5 +237,102 @@ async function quitarSello(selloId, nombrePlaneta) {
     }
 }
 
-formularioSello.addEventListener('submit', sellar);
+function verPlaneta(planetaId) {
+    selectorPlaneta.value = String(planetaId);
+    mostrarVistaPrevia(selectorPlaneta.value);
+}
+
+// ---------- Búsqueda en la NASA ----------
+
+function anadirAlSelector(planeta) {
+    if (!selectorPlaneta.querySelector(`option[value="${planeta.id}"]`)) {
+        selectorPlaneta.add(new Option(planeta.nombre, planeta.id));
+    }
+}
+
+function prepararBotonResultado(boton, resultado) {
+    if (hayDato(resultado.planetaId)) {
+        boton.textContent = 'Ver tarjeta';
+        boton.onclick = () => {
+            anadirAlSelector({ id: resultado.planetaId, nombre: resultado.nombre });
+            verPlaneta(resultado.planetaId);
+        };
+        return;
+    }
+    boton.textContent = 'Traer de la NASA';
+    boton.onclick = () => traerDeNasa(resultado, boton);
+}
+
+function crearResultado(resultado) {
+    const elemento = plantillaResultado.content.firstElementChild.cloneNode(true);
+    elemento.querySelector('[data-resultado="nombre"]').textContent = resultado.nombre;
+    elemento.querySelector('[data-resultado="detalle"]').textContent =
+        `Estrella ${resultado.estrella} · descubierto en ${resultado.anioDescubrimiento ?? SIN_DATO}`;
+    prepararBotonResultado(elemento.querySelector('[data-resultado="accion"]'), resultado);
+    return elemento;
+}
+
+function pintarResultados(resultados) {
+    if (resultados.length === 0) {
+        const vacio = document.createElement('div');
+        vacio.className = 'list-group-item text-body-secondary';
+        vacio.textContent = 'La NASA no tiene ningún planeta con ese nombre.';
+        contenedorResultados.replaceChildren(vacio);
+        return;
+    }
+    contenedorResultados.replaceChildren(...resultados.map(crearResultado));
+}
+
+async function buscarEnNasa(evento) {
+    evento.preventDefault();
+    const texto = formularioNasa.elements.nombre.value.trim();
+    botonBuscar.disabled = true;
+    botonBuscar.textContent = 'Buscando…';
+    try {
+        pintarResultados(await pedir(`${urlNasa}?nombre=${encodeURIComponent(texto)}`));
+    } catch (error) {
+        contenedorResultados.replaceChildren();
+        mostrarAviso(error.message, 'danger');
+    } finally {
+        botonBuscar.disabled = false;
+        botonBuscar.textContent = 'Buscar';
+    }
+}
+
+async function traerDeNasa(resultado, boton) {
+    boton.disabled = true;
+    boton.textContent = 'Trayendo…';
+    try {
+        const planeta = await enviarJson(urlNasa, { nombre: resultado.nombre });
+        anadirAlSelector(planeta);
+        prepararBotonResultado(boton, { ...resultado, planetaId: planeta.id });
+        verPlaneta(planeta.id);
+        mostrarAviso(`${planeta.nombre} añadido a tu catálogo desde la NASA`, 'success');
+    } catch (error) {
+        prepararBotonResultado(boton, resultado);
+        mostrarAviso(error.message, 'danger');
+    } finally {
+        boton.disabled = false;
+    }
+}
+
+// ---------- Imprimir ----------
+
+function imprimirTarjeta(tarjeta) {
+    document.body.classList.add('imprimiendo-una');
+    tarjeta.classList.add('imprimir');
+    window.print();
+}
+
+function terminarImpresion() {
+    document.body.classList.remove('imprimiendo-una');
+    contenedorSellos.querySelector('.imprimir')?.classList.remove('imprimir');
+}
+
+// ---------- Inicio ----------
+
+selectorPlaneta.addEventListener('change', () => mostrarVistaPrevia(selectorPlaneta.value));
+formularioNasa.addEventListener('submit', buscarEnNasa);
+botonImprimirPasaporte.addEventListener('click', () => window.print());
+window.addEventListener('afterprint', terminarImpresion);
 cargarPasaporte();

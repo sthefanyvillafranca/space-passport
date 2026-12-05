@@ -8,8 +8,10 @@ import org.app.spacepassport.model.Sello;
 import org.app.spacepassport.model.Viajero;
 import org.app.spacepassport.pasaporte.Pasaporte;
 import org.app.spacepassport.pasaporte.SelloPasaporte;
+import org.app.spacepassport.pasaporte.VistaPrevia;
 import org.app.spacepassport.repository.SelloRepository;
 import org.app.spacepassport.repository.ViajeroRepository;
+import org.app.spacepassport.service.PlanetaService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -26,6 +28,8 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -40,11 +44,30 @@ class PasaporteServiceImplTest {
     @Mock
     private SelloRepository selloRepository;
 
+    @Mock
+    private PlanetaService planetaService;
+
     private PasaporteServiceImpl pasaporteService;
 
     @BeforeEach
     void crearServicio() {
-        pasaporteService = new PasaporteServiceImpl(viajeroRepository, selloRepository, new CalculadoraFicha(), RELOJ);
+        pasaporteService = new PasaporteServiceImpl(
+                viajeroRepository, selloRepository, planetaService, new CalculadoraFicha(), RELOJ);
+    }
+
+    @Test
+    void laVistaPreviaCalculaLaFichaSinSellar() {
+        Viajero viajera = new Viajero("Viajera de ejemplo", LocalDate.of(2006, 1, 1), 60.0);
+        Planeta trappist1e = new Planeta("TRAPPIST-1 e", 0.92, 0.692, 6.101013, 0.646, 2017, "Transit",
+                new Estrella("TRAPPIST-1", 2566.0, 12.42988881));
+        when(viajeroRepository.findById(1L)).thenReturn(Optional.of(viajera));
+        when(planetaService.obtenerPorId(7L)).thenReturn(trappist1e);
+
+        VistaPrevia vistaPrevia = pasaporteService.vistaPrevia(1L, 7L);
+
+        assertEquals("TRAPPIST-1 e", vistaPrevia.planeta().nombre());
+        assertEquals(1197.34, vistaPrevia.ficha().edadEnElPlaneta(), 0.01);
+        verify(selloRepository, never()).save(any());
     }
 
     @Test

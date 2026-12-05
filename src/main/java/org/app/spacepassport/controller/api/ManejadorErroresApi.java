@@ -1,7 +1,9 @@
 package org.app.spacepassport.controller.api;
 
+import org.app.spacepassport.exception.BusquedaNoValidaException;
 import org.app.spacepassport.exception.OperacionNoPermitidaException;
 import org.app.spacepassport.exception.RecursoNoEncontradoException;
+import org.app.spacepassport.exception.ServicioExternoException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.validation.FieldError;
@@ -23,6 +25,16 @@ public class ManejadorErroresApi {
     @ExceptionHandler(OperacionNoPermitidaException.class)
     public ProblemDetail noPermitida(OperacionNoPermitidaException e) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, e.getMessage());
+    }
+
+    @ExceptionHandler(BusquedaNoValidaException.class)
+    public ProblemDetail busquedaNoValida(BusquedaNoValidaException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, e.getMessage());
+    }
+
+    @ExceptionHandler(ServicioExternoException.class)
+    public ProblemDetail servicioExterno(ServicioExternoException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE, e.getMessage());
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
