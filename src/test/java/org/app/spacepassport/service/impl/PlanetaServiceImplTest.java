@@ -1,15 +1,19 @@
 package org.app.spacepassport.service.impl;
 
 import org.app.spacepassport.exception.NombreDuplicadoException;
+import org.app.spacepassport.exception.OperacionNoPermitidaException;
 import org.app.spacepassport.model.Estrella;
 import org.app.spacepassport.model.Planeta;
 import org.app.spacepassport.repository.PlanetaRepository;
+import org.app.spacepassport.repository.SelloRepository;
 import org.app.spacepassport.service.EstrellaService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -27,8 +31,21 @@ class PlanetaServiceImplTest {
     @Mock
     private EstrellaService estrellaService;
 
+    @Mock
+    private SelloRepository selloRepository;
+
     @InjectMocks
     private PlanetaServiceImpl planetaService;
+
+    @Test
+    void eliminarUnPlanetaSelladoLanzaExcepcionYNoBorra() {
+        Planeta planeta = new Planeta("TRAPPIST-1 e", 0.92, 0.692, 6.10, 0.646, 2017, "Transit", null);
+        when(planetaRepository.findById(1L)).thenReturn(Optional.of(planeta));
+        when(selloRepository.existsByPlanetaId(1L)).thenReturn(true);
+
+        assertThrows(OperacionNoPermitidaException.class, () -> planetaService.eliminar(1L));
+        verify(planetaRepository, never()).delete(any());
+    }
 
     @Test
     void crearAsignaLaEstrellaElegida() {

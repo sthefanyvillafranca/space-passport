@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Emitir pasaporte')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+
+<main class="container">
+    <div class="row g-5">
+        <section class="col-lg-6">
+            <h1 class="h3 mb-1">Emitir un pasaporte</h1>
+            <p class="text-body-secondary mb-4">Con tu fecha de nacimiento y tu peso, cada planeta que selles te dirá tu edad y tu peso allí.</p>
+
+            <form method="post" th:action="@{/pasaporte}" th:object="${formulario}" novalidate>
+                <div class="mb-3">
+                    <label class="form-label" for="nombre">Nombre</label>
+                    <input class="form-control" type="text" th:field="*{nombre}" th:errorclass="is-invalid">
+                    <div class="invalid-feedback" th:errors="*{nombre}"></div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-7 mb-3">
+                        <label class="form-label" for="fechaNacimiento">Fecha de nacimiento</label>
+                        <input class="form-control" type="date" th:field="*{fechaNacimiento}" th:errorclass="is-invalid">
+                        <div class="invalid-feedback" th:errors="*{fechaNacimiento}"></div>
+                    </div>
+                    <div class="col-sm-5 mb-4">
+                        <label class="form-label" for="peso">Peso (kg)</label>
+                        <input class="form-control" type="number" step="any" th:field="*{peso}" th:errorclass="is-invalid">
+                        <div class="invalid-feedback" th:errors="*{peso}"></div>
+                    </div>
+                </div>
+                <button class="btn btn-primary" type="submit">Emitir pasaporte</button>
+            </form>
+        </section>
+
+        <section class="col-lg-6">
+            <h2 class="h5 mb-3">Pasaportes emitidos</h2>
+            <div class="list-group" th:unless="${#lists.isEmpty(titulares)}">
+                <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center"
+                   th:each="titular : ${titulares}"
+                   th:href="@{/viajeros/{id}/pasaporte(id=${titular.id})}">
+                    <span th:text="${titular.nombre}"></span>
+                    <span class="text-body-secondary small">Abrir pasaporte</span>
+                </a>
+            </div>
+            <p class="text-body-secondary" th:if="${#lists.isEmpty(titulares)}">Todavía no se ha emitido ningún pasaporte.</p>
+        </section>
+    </div>
+</main>
+</body>
+</html>

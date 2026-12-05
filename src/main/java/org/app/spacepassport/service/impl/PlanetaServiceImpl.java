@@ -1,9 +1,11 @@
 package org.app.spacepassport.service.impl;
 
 import org.app.spacepassport.exception.NombreDuplicadoException;
+import org.app.spacepassport.exception.OperacionNoPermitidaException;
 import org.app.spacepassport.exception.RecursoNoEncontradoException;
 import org.app.spacepassport.model.Planeta;
 import org.app.spacepassport.repository.PlanetaRepository;
+import org.app.spacepassport.repository.SelloRepository;
 import org.app.spacepassport.service.EstrellaService;
 import org.app.spacepassport.service.PlanetaService;
 import org.springframework.stereotype.Service;
@@ -17,10 +19,13 @@ public class PlanetaServiceImpl implements PlanetaService {
 
     private final PlanetaRepository planetaRepository;
     private final EstrellaService estrellaService;
+    private final SelloRepository selloRepository;
 
-    public PlanetaServiceImpl(PlanetaRepository planetaRepository, EstrellaService estrellaService) {
+    public PlanetaServiceImpl(PlanetaRepository planetaRepository, EstrellaService estrellaService,
+                              SelloRepository selloRepository) {
         this.planetaRepository = planetaRepository;
         this.estrellaService = estrellaService;
+        this.selloRepository = selloRepository;
     }
 
     @Override
@@ -65,6 +70,11 @@ public class PlanetaServiceImpl implements PlanetaService {
     @Override
     @Transactional
     public void eliminar(Long id) {
-        planetaRepository.delete(obtenerPorId(id));
+        Planeta planeta = obtenerPorId(id);
+        if (selloRepository.existsByPlanetaId(id)) {
+            throw new OperacionNoPermitidaException(
+                    "No se puede eliminar " + planeta.getNombre() + " porque está sellado en algún pasaporte");
+        }
+        planetaRepository.delete(planeta);
     }
 }

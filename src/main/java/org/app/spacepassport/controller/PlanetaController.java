@@ -2,6 +2,7 @@ package org.app.spacepassport.controller;
 
 import jakarta.validation.Valid;
 import org.app.spacepassport.exception.NombreDuplicadoException;
+import org.app.spacepassport.exception.OperacionNoPermitidaException;
 import org.app.spacepassport.model.Planeta;
 import org.app.spacepassport.service.EstrellaService;
 import org.app.spacepassport.service.PlanetaService;
@@ -101,8 +102,12 @@ public class PlanetaController {
 
     @PostMapping("/{id}/eliminar")
     public String eliminar(@PathVariable Long id, RedirectAttributes redireccion) {
-        planetaService.eliminar(id);
-        redireccion.addFlashAttribute("mensaje", "Planeta eliminado");
+        try {
+            planetaService.eliminar(id);
+            redireccion.addFlashAttribute("mensaje", "Planeta eliminado");
+        } catch (OperacionNoPermitidaException e) {
+            redireccion.addFlashAttribute("error", e.getMessage());
+        }
         return REDIRECCION_LISTA;
     }
 

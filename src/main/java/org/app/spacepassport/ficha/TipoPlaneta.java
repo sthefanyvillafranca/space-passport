@@ -1,5 +1,7 @@
 package org.app.spacepassport.ficha;
 
+import com.fasterxml.jackson.annotation.JsonValue;
+
 public enum TipoPlaneta {
 
     ROCOSO("Rocoso"),
@@ -18,6 +20,8 @@ public enum TipoPlaneta {
         this.nombre = nombre;
     }
 
+    // En el JSON de la API sale "Rocoso" en vez de "ROCOSO"
+    @JsonValue
     public String getNombre() {
         return nombre;
     }

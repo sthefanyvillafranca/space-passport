@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/layout :: recursos('Pasaporte')}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/pasaporte.css}">
+    <script th:src="@{/js/pasaporte.js}" defer></script>
+</head>
+<body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+
+<main class="container pasaporte" th:attr="data-viajero-id=${viajeroId}">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+        <div>
+            <p class="pasaporte-etiqueta mb-1">Pasaporte interestelar</p>
+            <h1 class="h3 mb-0" data-viajero-nombre>Cargando pasaporte…</h1>
+            <p class="text-body-secondary mb-0" data-viajero-datos></p>
+        </div>
+
+        <form class="d-flex gap-2" data-formulario-sello>
+            <select class="form-select" name="planetaId" aria-label="Planeta que quieres sellar">
+                <option value="">Elige un planeta</option>
+                <option th:each="planeta : ${planetas}" th:value="${planeta.id}" th:text="${planeta.nombre}"></option>
+            </select>
+            <button class="btn btn-primary text-nowrap" type="submit">Sellar</button>
+        </form>
+    </div>
+
+    <div th:replace="~{fragments/layout :: avisos}"></div>
+    <div class="alert d-none" role="alert" data-aviso></div>
+
+    <p class="text-body-secondary d-none" data-sin-sellos>Todavía no has sellado ningún planeta.</p>
+
+    <div class="d-grid gap-4" data-sellos></div>
+</main>
+
+<template id="plantilla-tarjeta">
+    <article class="tarjeta">
+        <header class="tarjeta-banda">
+            <span>Space-Passport · Tarjeta de embarque interestelar</span>
+            <span data-campo="numero"></span>
+        </header>
+
+        <div class="tarjeta-cuerpo">
+            <div class="tarjeta-ruta">
+                <div>
+                    <div class="etiqueta">Origen</div>
+                    <div class="lugar">TIERRA</div>
+                    <div class="detalle">Sistema solar</div>
+                </div>
+                <svg class="trayecto" viewBox="0 0 300 50" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="M4 40 Q150 -18 296 40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="5 5"/>
+                    <circle cx="4" cy="40" r="3.5" class="punto-origen"/>
+                    <circle cx="296" cy="40" r="3.5" class="punto-destino"/>
+                </svg>
+                <div class="text-end">
+                    <div class="etiqueta">Destino</div>
+                    <div class="lugar" data-campo="planeta"></div>
+                    <div class="detalle" data-campo="estrella"></div>
+                </div>
+            </div>
+
+            <div class="tarjeta-campos">
+                <div class="campo">
+                    <div class="etiqueta">Tu edad allí</div>
+                    <div class="valor" data-campo="edad"></div>
+                    <div class="detalle" data-campo="edad-detalle"></div>
+                </div>
+                <div class="campo">
+                    <div class="etiqueta">Tu peso allí</div>
+                    <div class="valor" data-campo="peso"></div>
+                    <div class="detalle" data-campo="peso-detalle"></div>
+                </div>
+                <div class="campo">
+                    <div class="etiqueta">Distancia</div>
+                    <div class="valor" data-campo="distancia"></div>
+                    <div class="detalle" data-campo="distancia-detalle"></div>
+                </div>
+                <div class="campo">
+                    <div class="etiqueta">Duración</div>
+                    <div class="valor" data-campo="viaje"></div>
+                    <div class="detalle" data-campo="viaje-detalle"></div>
+                </div>
+                <div class="campo">
+                    <div class="etiqueta">Tipo</div>
+                    <div class="valor" data-campo="tipo"></div>
+                    <div class="detalle" data-campo="tipo-detalle"></div>
+                </div>
+                <div class="campo">
+                    <div class="etiqueta">¿Habitable?</div>
+                    <div class="valor" data-campo="habitable"></div>
+                    <div class="detalle" data-campo="habitable-detalle"></div>
+                </div>
+                <div class="campo">
+                    <div class="etiqueta">Descubierto</div>
+                    <div class="valor" data-campo="descubierto"></div>
+                    <div class="detalle" data-campo="descubierto-detalle"></div>
+                </div>
+                <div class="campo">
+                    <div class="etiqueta">Fuente</div>
+                    <div class="valor">NASA</div>
+                    <div class="detalle">Exoplanet Archive</div>
+                </div>
+            </div>
+        </div>
+
+        <aside class="tarjeta-talon">
+            <div class="campo">
+                <div class="etiqueta">Viajero</div>
+                <div class="valor" data-campo="viajero"></div>
+                <div class="detalle" data-campo="viajero-detalle"></div>
+            </div>
+            <div class="campo">
+                <div class="etiqueta">Sellado</div>
+                <div class="valor" data-campo="fecha"></div>
+            </div>
+            <div class="sello-tinta" aria-hidden="true">
+                <strong>Sellado</strong>
+                <span data-campo="sello-planeta"></span>
+                <span data-campo="sello-fecha"></span>
+            </div>
+            <div class="codigo-barras" aria-hidden="true"></div>
+            <button class="btn btn-sm btn-outline-danger quitar-sello" type="button" data-quitar-sello>Quitar sello</button>
+        </aside>
+    </article>
+</template>
+</body>
+</html>
