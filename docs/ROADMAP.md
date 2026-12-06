@@ -5,7 +5,7 @@ Qué hay hecho, dónde está y qué falta. Todo lo que aparece aquí está en Gi
 **Estado (5 de diciembre de 2026)**
 - `main` tiene hasta la fase 7, integrada con el [PR #2](https://github.com/vvillalbamartinez1501-glitch/springboot-space-passport/pull/2).
 - La rama `sthef` tiene además las fases 8 y 9 y el README, en el [PR #9](https://github.com/vvillalbamartinez1501-glitch/springboot-space-passport/pull/9) (abierto).
-- 157 pruebas automáticas en verde.
+- 160 pruebas automáticas en verde.
 
 ## Lo que está hecho
 

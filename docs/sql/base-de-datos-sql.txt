@@ -1,43 +1,58 @@
-CREATE DATABASE UNIVERSO;
+-- Base de datos de Space-Passport.
+--
+-- No hace falta ejecutar este archivo: al arrancar la aplicación, Hibernate crea la base de datos
+-- y las tablas a partir de las clases de model/ (spring.jpa.hibernate.ddl-auto=update).
+-- Este SQL es el equivalente escrito a mano, para ver de un vistazo qué se guarda.
+-- Si cambia una clase de model/, hay que cambiarlo aquí también.
 
-CREATE TABLE PLANETAS(
-    ID INT AUTO_INCREMENT PRIMARY KEY,
-    NOMBRE VARCHAR(30),
-    RADIO
-    MASA
-    PERIODOORBITAL
-    ENERGIARECIBIDA
-    ANIODESCUBRIMIENTO
-    METODO
-    IDESTRELLA
+CREATE DATABASE IF NOT EXISTS space_passport;
+USE space_passport;
 
+-- model/Estrella.java
+CREATE TABLE estrella (
+    id              BIGINT AUTO_INCREMENT PRIMARY KEY,
+    nombre          VARCHAR(255) NOT NULL UNIQUE,
+    temperatura     DOUBLE,     -- kelvin (NASA: st_teff)
+    distancia       DOUBLE,     -- pársecs desde la Tierra (NASA: sy_dist)
+    ascension_recta DOUBLE,     -- grados, de 0 a 360 (NASA: ra)
+    declinacion     DOUBLE      -- grados, de -90 a 90 (NASA: dec)
 );
 
+-- model/Planeta.java
+CREATE TABLE planeta (
+    id                  BIGINT AUTO_INCREMENT PRIMARY KEY,
+    nombre              VARCHAR(255) NOT NULL UNIQUE,
+    radio               DOUBLE,         -- radios terrestres (NASA: pl_rade)
+    masa                DOUBLE,         -- masas terrestres (NASA: pl_bmasse)
+    periodo_orbital     DOUBLE,         -- días (NASA: pl_orbper)
+    energia_recibida    DOUBLE,         -- 1.0 = lo que recibe la Tierra (NASA: pl_insol)
+    anio_descubrimiento INT,            -- NASA: disc_year
+    metodo              VARCHAR(255),   -- NASA: discoverymethod, por ejemplo "Transit"
+    masa_estimada       BIT(1),         -- 1 si la masa es una estimación; NULL si no se sabe
+    radio_estimado      BIT(1),         -- 1 si el radio es una estimación; NULL si no se sabe
+    estrella_id         BIGINT NOT NULL,
 
-
-CREATE TABLE ESTRELLAS(
-    ID INT AUTO_INCREMENT PRIMARY KEY,
-    NOMBRE VARCHAR(40),
-    TEMPERATURA
-
+    FOREIGN KEY (estrella_id) REFERENCES estrella(id)
 );
 
-CREATE TABLE VIAJERO(
-    ID INT AUTO_INCREMENT PRIMARY KEY,
-    NOMBRE VARCHAR(60),
-    FECHANACIMIENTO DATE,
-    PESO TINYINT
+-- model/Viajero.java
+CREATE TABLE viajero (
+    id               BIGINT AUTO_INCREMENT PRIMARY KEY,
+    nombre           VARCHAR(255) NOT NULL,
+    fecha_nacimiento DATE NOT NULL,
+    peso             DOUBLE NOT NULL    -- kilos
 );
 
+-- model/Sello.java
+-- Tabla intermedia de la relación N:M entre viajero y planeta.
+-- La restricción única impide sellar dos veces el mismo planeta en el mismo pasaporte.
+CREATE TABLE sello (
+    id         BIGINT AUTO_INCREMENT PRIMARY KEY,
+    fecha      DATE NOT NULL,
+    viajero_id BIGINT NOT NULL,
+    planeta_id BIGINT NOT NULL,
 
-CREATE TABLE SELLO(
-    ID INT AUTO_INCREMENT PRIMARY KEY,
-    FECHA DATE,
-    IDPLANETA INT,
-    IDVIAJERO INT,
-
-
-    FOREIGN KEY (IDPLANETA) REFERENCES PLANETAS(ID),
-    FOREIGN KEY (IDVIAJERO) REFERENCES VIAJEROS(ID)
+    UNIQUE (viajero_id, planeta_id),
+    FOREIGN KEY (viajero_id) REFERENCES viajero(id),
+    FOREIGN KEY (planeta_id) REFERENCES planeta(id)
 );
-

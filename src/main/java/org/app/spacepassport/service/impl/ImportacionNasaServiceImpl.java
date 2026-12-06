@@ -9,27 +9,33 @@ import org.app.spacepassport.nasa.PlanetaNasa;
 import org.app.spacepassport.repository.EstrellaRepository;
 import org.app.spacepassport.repository.PlanetaRepository;
 import org.app.spacepassport.service.ImportacionNasaService;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.util.Optional;
 
+// Sin @Transactional: no tiene sentido ocupar una conexión a la base de datos mientras se espera a la NASA.
+// Solo el guardado, que ocurre después de recibir su respuesta, va dentro de una transacción
 @Service
 public class ImportacionNasaServiceImpl implements ImportacionNasaService {
 
     private final ClienteNasa clienteNasa;
     private final PlanetaRepository planetaRepository;
     private final EstrellaRepository estrellaRepository;
+    private final TransactionTemplate transaccion;
 
     public ImportacionNasaServiceImpl(ClienteNasa clienteNasa, PlanetaRepository planetaRepository,
-                                      EstrellaRepository estrellaRepository) {
+                                      EstrellaRepository estrellaRepository,
+                                      PlatformTransactionManager gestorTransacciones) {
         this.clienteNasa = clienteNasa;
         this.planetaRepository = planetaRepository;
         this.estrellaRepository = estrellaRepository;
+        this.transaccion = new TransactionTemplate(gestorTransacciones);
     }
 
     @Override
-    @Transactional
     public Planeta importar(String nombre) {
         String consulta = ConsultaNasa.obtenerPorNombreExacto(nombre);
         Optional<Planeta> existente = planetaRepository.findByNombreIgnoreCase(nombre.trim());
@@ -40,7 +46,24 @@ public class ImportacionNasaServiceImpl implements ImportacionNasaService {
                 .findFirst()
                 .orElseThrow(() -> new RecursoNoEncontradoException(
                         "La NASA no tiene ningún planeta llamado " + nombre.trim()));
-        return planetaRepository.save(planetaDe(datos));
+        return guardarSinDuplicar(datos);
+    }
+
+    // Dos peticiones a la vez pueden no encontrar el planeta las dos: la restricción única de la tabla rechaza
+    // el INSERT de la segunda. Si lo repetido era el planeta, se devuelve el que ya se guardó; si era la estrella
+    // (otro planeta del mismo sistema), el segundo intento ya la encuentra y la reutiliza
+    private Planeta guardarSinDuplicar(PlanetaNasa datos) {
+        try {
+            return guardar(datos);
+        } catch (DataIntegrityViolationException e) {
+            return planetaRepository.findByNombreIgnoreCase(datos.nombre())
+                    .orElseGet(() -> guardar(datos));
+        }
+    }
+
+    // La estrella y el planeta se guardan juntos o no se guarda ninguno
+    private Planeta guardar(PlanetaNasa datos) {
+        return transaccion.execute(estado -> planetaRepository.save(planetaDe(datos)));
     }
 
     private Planeta planetaDe(PlanetaNasa datos) {
@@ -57,14 +80,15 @@ public class ImportacionNasaServiceImpl implements ImportacionNasaService {
     }
 
     // Un planeta importado antes de guardar si su masa y su radio son medidos o estimados lo recibe ahora.
-    // Basta con conocer uno: hay planetas sin masa o sin radio en la NASA y no se le vuelve a preguntar cada vez
+    // Basta con conocer uno: hay planetas sin masa o sin radio en la NASA y no se le vuelve a preguntar cada vez.
+    // Fuera de una transacción los cambios no se guardan solos: hay que llamar a save
     private Planeta completarProcedencia(Planeta planeta, String consulta) {
         if (planeta.getMasaEstimada() != null || planeta.getRadioEstimado() != null) {
             return planeta;
         }
         return clienteNasa.consultar(consulta).stream()
                 .findFirst()
-                .map(datos -> copiarProcedencia(planeta, datos))
+                .map(datos -> planetaRepository.save(copiarProcedencia(planeta, datos)))
                 .orElse(planeta);
     }
 
