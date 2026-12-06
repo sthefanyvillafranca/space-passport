@@ -1,14 +1,13 @@
 package org.app.spacepassport.service.impl;
 
 import org.app.spacepassport.exception.OperacionNoPermitidaException;
-import org.app.spacepassport.exception.RecursoNoEncontradoException;
 import org.app.spacepassport.model.Estrella;
 import org.app.spacepassport.model.Planeta;
 import org.app.spacepassport.model.Sello;
 import org.app.spacepassport.model.Viajero;
 import org.app.spacepassport.repository.SelloRepository;
-import org.app.spacepassport.repository.ViajeroRepository;
 import org.app.spacepassport.service.PlanetaService;
+import org.app.spacepassport.service.ViajeroService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -39,7 +38,7 @@ class SelloServiceImplTest {
     private SelloRepository selloRepository;
 
     @Mock
-    private ViajeroRepository viajeroRepository;
+    private ViajeroService viajeroService;
 
     @Mock
     private PlanetaService planetaService;
@@ -52,12 +51,12 @@ class SelloServiceImplTest {
 
     @BeforeEach
     void crearServicio() {
-        selloService = new SelloServiceImpl(selloRepository, viajeroRepository, planetaService, RELOJ);
+        selloService = new SelloServiceImpl(selloRepository, viajeroService, planetaService, RELOJ);
     }
 
     @Test
     void sellarGuardaElSelloConLaFechaDeHoy() {
-        when(viajeroRepository.findById(1L)).thenReturn(Optional.of(viajera));
+        when(viajeroService.obtenerPorId(1L)).thenReturn(viajera);
         when(planetaService.obtenerPorId(7L)).thenReturn(trappist1e);
         when(selloRepository.existsByViajeroIdAndPlanetaId(1L, 7L)).thenReturn(false);
         when(selloRepository.saveAndFlush(any(Sello.class))).thenAnswer(invocacion -> invocacion.getArgument(0));
@@ -71,7 +70,7 @@ class SelloServiceImplTest {
 
     @Test
     void sellarDosVecesElMismoPlanetaLanzaExcepcionYNoGuarda() {
-        when(viajeroRepository.findById(1L)).thenReturn(Optional.of(viajera));
+        when(viajeroService.obtenerPorId(1L)).thenReturn(viajera);
         when(planetaService.obtenerPorId(7L)).thenReturn(trappist1e);
         when(selloRepository.existsByViajeroIdAndPlanetaId(1L, 7L)).thenReturn(true);
 
@@ -82,7 +81,7 @@ class SelloServiceImplTest {
     // Otra petición selló el mismo planeta entre la comprobación y el INSERT: salta la restricción única de la tabla
     @Test
     void sellarALaVezQueOtraPeticionLanzaLaMismaExcepcion() {
-        when(viajeroRepository.findById(1L)).thenReturn(Optional.of(viajera));
+        when(viajeroService.obtenerPorId(1L)).thenReturn(viajera);
         when(planetaService.obtenerPorId(7L)).thenReturn(trappist1e);
         when(selloRepository.existsByViajeroIdAndPlanetaId(1L, 7L)).thenReturn(false);
         when(selloRepository.saveAndFlush(any(Sello.class)))
@@ -95,7 +94,7 @@ class SelloServiceImplTest {
 
     @Test
     void sellarConViajeroInexistenteLanzaExcepcion() {
-        when(viajeroRepository.findById(99L)).thenReturn(Optional.empty());
+        when(viajeroService.obtenerPorId(99L)).thenThrow(new org.app.spacepassport.exception.RecursoNoEncontradoException("No existe"));
 
         assertThrows(RecursoNoEncontradoException.class, () -> selloService.sellar(99L, 7L));
     }

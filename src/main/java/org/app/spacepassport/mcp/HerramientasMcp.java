@@ -8,6 +8,7 @@ import org.app.spacepassport.service.BusquedaNasaService;
 import org.app.spacepassport.service.ImportacionNasaService;
 import org.app.spacepassport.service.PasaporteService;
 import org.app.spacepassport.service.SelloService;
+import org.app.spacepassport.service.ViajeroService;
 import org.springframework.ai.mcp.annotation.McpTool;
 import org.springframework.ai.mcp.annotation.McpTool.McpAnnotations;
 import org.springframework.ai.mcp.annotation.McpToolParam;
@@ -24,13 +25,16 @@ public class HerramientasMcp {
     private final ImportacionNasaService importacionNasaService;
     private final PasaporteService pasaporteService;
     private final SelloService selloService;
+    private final ViajeroService viajeroService;
 
     public HerramientasMcp(BusquedaNasaService busquedaNasaService, ImportacionNasaService importacionNasaService,
-                           PasaporteService pasaporteService, SelloService selloService) {
+                           PasaporteService pasaporteService, SelloService selloService,
+                           ViajeroService viajeroService) {
         this.busquedaNasaService = busquedaNasaService;
         this.importacionNasaService = importacionNasaService;
         this.pasaporteService = pasaporteService;
         this.selloService = selloService;
+        this.viajeroService = viajeroService;
     }
 
     @McpTool(name = "buscar_exoplanetas",
@@ -61,7 +65,7 @@ public class HerramientasMcp {
             description = "Lista los viajeros que tienen pasaporte, con su id. Úsala para saber qué viajeroId usar.",
             annotations = @McpAnnotations(readOnlyHint = true, destructiveHint = false, openWorldHint = false))
     public List<Titular> listarViajeros() {
-        return pasaporteService.obtenerTitulares().stream()
+        return viajeroService.obtenerTodos().stream()
                 .map(Titular::desde)
                 .toList();
     }

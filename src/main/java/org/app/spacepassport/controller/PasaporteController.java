@@ -2,8 +2,8 @@ package org.app.spacepassport.controller;
 
 import jakarta.validation.Valid;
 import org.app.spacepassport.model.Viajero;
-import org.app.spacepassport.service.PasaporteService;
 import org.app.spacepassport.service.PlanetaService;
+import org.app.spacepassport.service.ViajeroService;
 import org.springframework.beans.propertyeditors.StringTrimmerEditor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -21,11 +21,11 @@ public class PasaporteController {
 
     private static final String VISTA_NUEVO = "pasaporte-nuevo";
 
-    private final PasaporteService pasaporteService;
+    private final ViajeroService viajeroService;
     private final PlanetaService planetaService;
 
-    public PasaporteController(PasaporteService pasaporteService, PlanetaService planetaService) {
-        this.pasaporteService = pasaporteService;
+    public PasaporteController(ViajeroService viajeroService, PlanetaService planetaService) {
+        this.viajeroService = viajeroService;
         this.planetaService = planetaService;
     }
 
@@ -45,24 +45,24 @@ public class PasaporteController {
 
     @GetMapping("/pasaporte/nuevo")
     public String nuevo(Model model) {
-        model.addAttribute("formulario", new FormularioPasaporte());
+        model.addAttribute("formulario", new FormularioViajero());
         return mostrarNuevo(model);
     }
 
     @PostMapping("/pasaporte")
-    public String emitir(@Valid @ModelAttribute("formulario") FormularioPasaporte formulario, BindingResult resultado,
+    public String emitir(@Valid @ModelAttribute("formulario") FormularioViajero formulario, BindingResult resultado,
                          Model model, RedirectAttributes redireccion) {
         if (resultado.hasErrors()) {
             return mostrarNuevo(model);
         }
-        Viajero viajero = pasaporteService.emitir(
+        Viajero viajero = viajeroService.crear(
                 formulario.getNombre(), formulario.getFechaNacimiento(), formulario.getPeso());
         redireccion.addFlashAttribute("mensaje", "Pasaporte emitido para " + viajero.getNombre());
         return "redirect:/viajeros/" + viajero.getId() + "/pasaporte";
     }
 
     private String mostrarNuevo(Model model) {
-        model.addAttribute("titulares", pasaporteService.obtenerTitulares());
+        model.addAttribute("titulares", viajeroService.obtenerTodos());
         return VISTA_NUEVO;
     }
 }
