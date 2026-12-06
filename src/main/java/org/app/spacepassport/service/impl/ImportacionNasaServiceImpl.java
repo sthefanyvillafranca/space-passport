@@ -6,62 +6,68 @@ import org.app.spacepassport.model.Planeta;
 import org.app.spacepassport.nasa.ClienteNasa;
 import org.app.spacepassport.nasa.ConsultaNasa;
 import org.app.spacepassport.nasa.PlanetaNasa;
-import org.app.spacepassport.nasa.ResultadoNasa;
 import org.app.spacepassport.repository.EstrellaRepository;
 import org.app.spacepassport.repository.PlanetaRepository;
 import org.app.spacepassport.service.ImportacionNasaService;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
-import java.util.Comparator;
-import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
 
+// Sin @Transactional: no tiene sentido ocupar una conexión a la base de datos mientras se espera a la NASA.
+// Solo el guardado, que ocurre después de recibir su respuesta, va dentro de una transacción
 @Service
-@Transactional(readOnly = true)
 public class ImportacionNasaServiceImpl implements ImportacionNasaService {
-
-    private static final int MAXIMO_RESULTADOS = 15;
 
     private final ClienteNasa clienteNasa;
     private final PlanetaRepository planetaRepository;
     private final EstrellaRepository estrellaRepository;
+    private final TransactionTemplate transaccion;
 
     public ImportacionNasaServiceImpl(ClienteNasa clienteNasa, PlanetaRepository planetaRepository,
-                                      EstrellaRepository estrellaRepository) {
+                                      EstrellaRepository estrellaRepository,
+                                      PlatformTransactionManager gestorTransacciones) {
         this.clienteNasa = clienteNasa;
         this.planetaRepository = planetaRepository;
         this.estrellaRepository = estrellaRepository;
+        this.transaccion = new TransactionTemplate(gestorTransacciones);
     }
 
     @Override
-    public List<ResultadoNasa> buscar(String texto) {
-        String consulta = ConsultaNasa.buscarPorNombre(texto);
-        String buscado = texto.trim().toUpperCase(Locale.ROOT);
-        Comparator<PlanetaNasa> porRelevancia = Comparator
-                .comparingInt((PlanetaNasa planeta) -> relevancia(planeta.nombre(), buscado))
-                .thenComparing(PlanetaNasa::nombre);
-        return clienteNasa.consultar(consulta).stream()
-                .sorted(porRelevancia)
-                .limit(MAXIMO_RESULTADOS)
-                .map(this::aResultado)
-                .toList();
-    }
-
-    @Override
-    @Transactional
     public Planeta importar(String nombre) {
         String consulta = ConsultaNasa.obtenerPorNombreExacto(nombre);
         Optional<Planeta> existente = planetaRepository.findByNombreIgnoreCase(nombre.trim());
         if (existente.isPresent()) {
-            return existente.get();
+            return completarProcedencia(existente.get(), consulta);
         }
         PlanetaNasa datos = clienteNasa.consultar(consulta).stream()
                 .findFirst()
                 .orElseThrow(() -> new RecursoNoEncontradoException(
                         "La NASA no tiene ningún planeta llamado " + nombre.trim()));
-        return planetaRepository.save(new Planeta(
+        return guardarSinDuplicar(datos);
+    }
+
+    // Dos peticiones a la vez pueden no encontrar el planeta las dos: la restricción única de la tabla rechaza
+    // el INSERT de la segunda. Si lo repetido era el planeta, se devuelve el que ya se guardó; si era la estrella
+    // (otro planeta del mismo sistema), el segundo intento ya la encuentra y la reutiliza
+    private Planeta guardarSinDuplicar(PlanetaNasa datos) {
+        try {
+            return guardar(datos);
+        } catch (DataIntegrityViolationException e) {
+            return planetaRepository.findByNombreIgnoreCase(datos.nombre())
+                    .orElseGet(() -> guardar(datos));
+        }
+    }
+
+    // La estrella y el planeta se guardan juntos o no se guarda ninguno
+    private Planeta guardar(PlanetaNasa datos) {
+        return transaccion.execute(estado -> planetaRepository.save(planetaDe(datos)));
+    }
+
+    private Planeta planetaDe(PlanetaNasa datos) {
+        Planeta planeta = new Planeta(
                 datos.nombre(),
                 datos.radio(),
                 datos.masa(),
@@ -69,7 +75,27 @@ public class ImportacionNasaServiceImpl implements ImportacionNasaService {
                 datos.energiaRecibida(),
                 datos.anioDescubrimiento(),
                 datos.metodo(),
-                estrellaDe(datos)));
+                estrellaDe(datos));
+        return copiarProcedencia(planeta, datos);
+    }
+
+    // Un planeta importado antes de guardar si su masa y su radio son medidos o estimados lo recibe ahora.
+    // Basta con conocer uno: hay planetas sin masa o sin radio en la NASA y no se le vuelve a preguntar cada vez.
+    // Fuera de una transacción los cambios no se guardan solos: hay que llamar a save
+    private Planeta completarProcedencia(Planeta planeta, String consulta) {
+        if (planeta.getMasaEstimada() != null || planeta.getRadioEstimado() != null) {
+            return planeta;
+        }
+        return clienteNasa.consultar(consulta).stream()
+                .findFirst()
+                .map(datos -> planetaRepository.save(copiarProcedencia(planeta, datos)))
+                .orElse(planeta);
+    }
+
+    private Planeta copiarProcedencia(Planeta planeta, PlanetaNasa datos) {
+        planeta.setMasaEstimada(datos.masaEstimada());
+        planeta.setRadioEstimado(datos.radioEstimado());
+        return planeta;
     }
 
     // Reutiliza la estrella si ya está en el catálogo (varios planetas comparten estrella)
@@ -88,27 +114,5 @@ public class ImportacionNasaServiceImpl implements ImportacionNasaService {
             estrella.setDeclinacion(datos.declinacion());
         }
         return estrella;
-    }
-
-    private ResultadoNasa aResultado(PlanetaNasa planeta) {
-        Long planetaId = planetaRepository.findByNombreIgnoreCase(planeta.nombre())
-                .map(Planeta::getId)
-                .orElse(null);
-        return new ResultadoNasa(planeta.nombre(), planeta.estrella(), planeta.anioDescubrimiento(), planetaId);
-    }
-
-    // 0: nombre exacto · 1: planeta de ese sistema ("Kepler-22" → "Kepler-22 b") · 2: empieza igual · 3: lo contiene
-    private static int relevancia(String nombre, String buscado) {
-        String nombreMayusculas = nombre.toUpperCase(Locale.ROOT);
-        if (nombreMayusculas.equals(buscado)) {
-            return 0;
-        }
-        if (nombreMayusculas.startsWith(buscado + " ")) {
-            return 1;
-        }
-        if (nombreMayusculas.startsWith(buscado)) {
-            return 2;
-        }
-        return 3;
     }
 }

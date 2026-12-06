@@ -51,13 +51,14 @@ public class PasaporteServiceImpl implements PasaporteService {
         Viajero viajero = buscarViajero(viajeroId);
         LocalDate hoy = LocalDate.now(reloj);
         DatosViajero datos = datosDe(viajero, hoy);
-        List<SelloPasaporte> sellos = selloRepository.findByViajeroIdOrderByFechaDescIdDesc(viajeroId).stream()
+        List<SelloPasaporte> sellos = selloRepository.findByViajeroIdOrderByFechaAscIdAsc(viajeroId).stream()
                 .map(sello -> SelloPasaporte.desde(sello, calculadora.calcular(sello.getPlaneta(), datos)))
                 .toList();
         return new Pasaporte(
                 viajero.getId(),
                 viajero.getNombre(),
                 Period.between(viajero.getFechaNacimiento(), hoy).getYears(),
+                viajero.getFechaNacimiento().getYear(),
                 viajero.getPeso(),
                 sellos);
     }

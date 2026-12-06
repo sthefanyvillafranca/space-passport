@@ -2,6 +2,9 @@
 :root {
     --pasaporte-azul: #0b1230;
     --pasaporte-oro: #c8a24a;
+    /* Oro para texto sobre fondo claro: 5,7:1 sobre blanco y 5,4:1 sobre el talón.
+       El oro normal se queda en 2,4:1 y solo sirve para líneas o sobre el azul oscuro (7,6:1) */
+    --pasaporte-oro-texto: #7d6320;
     --pasaporte-papel: #fffdf8;
     --pasaporte-talon: #fbf8f0;
     --pasaporte-tinta: #1a1f36;
@@ -17,7 +20,7 @@
     font-size: .75rem;
     letter-spacing: .22em;
     text-transform: uppercase;
-    color: var(--pasaporte-oro);
+    color: var(--pasaporte-oro-texto);
     font-weight: 600;
 }
 
@@ -169,14 +172,167 @@
     overflow-y: auto;
 }
 
-/* Itinerario: una línea discontinua dorada une los tramos, como en la tarjeta */
-.ruta {
-    padding: 1.25rem 1.5rem;
+.destacados-cabecera {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: .5rem;
+    margin-top: 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px dashed var(--pasaporte-linea);
+}
+
+/* 6 destacados: 3 columnas en pantallas anchas, 2 en tabletas, 1 en móvil */
+.destacados {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: .5rem;
+    margin-top: .75rem;
+}
+
+@media (min-width: 576px) {
+    .destacados {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 992px) {
+    .destacados {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+.destacado {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: .15rem;
+    padding: .6rem .8rem;
+    text-align: left;
+    background: var(--pasaporte-papel);
+    border: 1px solid var(--pasaporte-linea);
+    border-radius: 10px;
+    color: var(--pasaporte-tinta);
+}
+
+.destacado span {
+    font-size: .85rem;
+    color: var(--pasaporte-gris);
+}
+
+.destacado:hover,
+.destacado:focus-visible {
+    border-color: var(--pasaporte-oro);
+}
+
+.destacado:disabled {
+    opacity: .6;
+}
+
+.destacado .marca-sellado {
+    font-size: .8rem;
+    font-weight: 600;
+    color: var(--pasaporte-verde);
+}
+
+/* Secciones que se abren y se cierran (<details>): el título y el resumen quedan siempre a la vista */
+.desplegable {
+    padding: 1rem 1.5rem;
     background: var(--pasaporte-papel);
     border: 1px solid var(--pasaporte-linea);
     border-radius: 14px;
 }
 
+.desplegable > summary {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: .5rem;
+    cursor: pointer;
+    list-style: none;
+}
+
+.desplegable > summary::-webkit-details-marker {
+    display: none;
+}
+
+.desplegable-titulo {
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+/* En cada "content" decorativo, la segunda línea oculta el símbolo a los lectores de pantalla;
+   un navegador que no entiende "/ ''" la descarta y se queda con la primera */
+.desplegable-titulo::before {
+    content: "▸";
+    content: "▸" / "";
+    display: inline-block;
+    width: 1.1rem;
+    color: var(--pasaporte-oro-texto);
+    transition: transform .15s;
+}
+
+.desplegable[open] .desplegable-titulo::before {
+    transform: rotate(90deg);
+}
+
+@media (max-width: 575.98px) {
+    .desplegable {
+        padding: 1rem;
+    }
+}
+
+/* Unos 5 planetas a la vista; el resto, deslizando */
+.descubiertos-lista {
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.descubierto {
+    padding: .4rem .75rem;
+    font-size: .875rem;
+}
+
+.descubierto-linea {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: .75rem;
+}
+
+/* Si no cabe en una línea se corta con "…": min-width 0 deja que se estreche dentro del flex */
+.descubierto-titulo {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.descubierto-accion {
+    flex-shrink: 0;
+    font-size: .8rem;
+    color: var(--bs-primary-text-emphasis);
+}
+
+.descubierto .curiosidad {
+    display: block;
+    font-size: .8rem;
+    line-height: 1.35;
+}
+
+.curiosidad {
+    color: var(--pasaporte-tinta);
+}
+
+.curiosidad::before {
+    content: "✦ ";
+    content: "✦ " / "";
+    color: var(--pasaporte-oro-texto);
+}
+
+/* Itinerario: una línea discontinua dorada une los tramos, como en la tarjeta */
 .ruta-tramos {
     list-style: none;
     margin: 0 0 1rem;
@@ -212,8 +368,38 @@
     border: 2px dashed var(--pasaporte-oro);
 }
 
+/* Oro sobre este azul: 5,1:1 (el texto necesita al menos 4,5:1) */
 .tarjeta-vista-previa .tarjeta-banda {
-    background: #3a3f5c;
+    background: #30344d;
+}
+
+/* Aviso flotante: abajo y centrado, se ve aunque hayas bajado por la página */
+.aviso-flotante {
+    position: fixed;
+    left: 50%;
+    bottom: 1rem;
+    z-index: 1090;
+    width: calc(100% - 2rem);
+    max-width: 560px;
+    transform: translateX(-50%);
+    transition: opacity .2s;
+}
+
+.aviso-flotante:not(.visible) {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.aviso-flotante:not(.visible) .btn-close {
+    visibility: hidden;
+}
+
+.aviso-caja {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    margin: 0;
+    box-shadow: var(--bs-box-shadow);
 }
 
 @media (max-width: 860px) {
@@ -249,6 +435,11 @@
         padding: 0;
     }
 
+    /* El pasaporte se imprime aunque estés en la pestaña "Elegir destino" */
+    [data-panel="pasaporte"][hidden] {
+        display: block !important;
+    }
+
     .ruta {
         break-inside: avoid;
         -webkit-print-color-adjust: exact;
@@ -278,7 +469,8 @@
     }
 
     /* Al imprimir una sola tarjeta se ocultan la cabecera y las demás */
-    body.imprimiendo-una .pasaporte > :not([data-sellos]),
+    body.imprimiendo-una .pasaporte > :not([data-panel="pasaporte"]),
+    body.imprimiendo-una [data-panel="pasaporte"] > :not([data-sellos]),
     body.imprimiendo-una .tarjeta:not(.imprimir) {
         display: none !important;
     }

@@ -11,11 +11,8 @@ import java.util.Optional;
 @Repository
 public interface SelloRepository extends JpaRepository<Sello, Long> {
 
+    // En orden de sellado: es el orden del viaje con escalas.
     // Trae el planeta y su estrella en la misma consulta
-    @EntityGraph(attributePaths = {"planeta", "planeta.estrella"})
-    List<Sello> findByViajeroIdOrderByFechaDescIdDesc(Long viajeroId);
-
-    // En orden de sellado: es el orden del viaje con escalas
     @EntityGraph(attributePaths = {"planeta", "planeta.estrella"})
     List<Sello> findByViajeroIdOrderByFechaAscIdAsc(Long viajeroId);
 

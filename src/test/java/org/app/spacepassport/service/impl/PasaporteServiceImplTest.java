@@ -99,17 +99,49 @@ class PasaporteServiceImplTest {
                 new Estrella("TRAPPIST-1", 2566.0, 12.42988881));
         Sello sello = new Sello(LocalDate.of(2025, 12, 31), viajera, trappist1e);
         when(viajeroRepository.findById(1L)).thenReturn(Optional.of(viajera));
-        when(selloRepository.findByViajeroIdOrderByFechaDescIdDesc(1L)).thenReturn(List.of(sello));
+        when(selloRepository.findByViajeroIdOrderByFechaAscIdAsc(1L)).thenReturn(List.of(sello));
 
         Pasaporte pasaporte = pasaporteService.obtener(1L);
 
         assertEquals("Viajera de ejemplo", pasaporte.viajero());
         assertEquals(20, pasaporte.edad());
+        assertEquals(2006, pasaporte.anioNacimiento());
         assertEquals(1, pasaporte.sellos().size());
         SelloPasaporte selloPasaporte = pasaporte.sellos().get(0);
         assertEquals("TRAPPIST-1 e", selloPasaporte.planeta().nombre());
         assertEquals(1197.34, selloPasaporte.ficha().edadEnElPlaneta(), 0.01);
         assertEquals(49.05, selloPasaporte.ficha().pesoEnElPlaneta(), 0.01);
+    }
+
+    @Test
+    void losSellosDelPasaporteSalenEnElOrdenDelViaje() {
+        Viajero viajera = new Viajero("Viajera de ejemplo", LocalDate.of(2006, 1, 1), 60.0);
+        Planeta trappist1e = new Planeta("TRAPPIST-1 e", 0.92, 0.692, 6.101013, 0.646, 2017, "Transit",
+                new Estrella("TRAPPIST-1", 2566.0, 12.42988881));
+        Planeta proximaCenB = new Planeta("Proxima Cen b", 1.02, 1.055, 11.18465, 0.641, 2016, "Radial Velocity",
+                new Estrella("Proxima Cen", 2900.0, 1.30119));
+        when(viajeroRepository.findById(1L)).thenReturn(Optional.of(viajera));
+        when(selloRepository.findByViajeroIdOrderByFechaAscIdAsc(1L)).thenReturn(List.of(
+                new Sello(LocalDate.of(2025, 12, 1), viajera, trappist1e),
+                new Sello(LocalDate.of(2025, 12, 3), viajera, proximaCenB)));
+
+        Pasaporte pasaporte = pasaporteService.obtener(1L);
+
+        assertEquals(List.of("TRAPPIST-1 e", "Proxima Cen b"),
+                pasaporte.sellos().stream().map(sello -> sello.planeta().nombre()).toList());
+    }
+
+    // Nacida el 20 de diciembre: el 1 de enero de 2026 aún no ha cumplido los 20
+    @Test
+    void elAnioDeNacimientoNoDependeDeSiYaHaCumplidoAnios() {
+        Viajero nacidaEnDiciembre = new Viajero("Nacida en diciembre", LocalDate.of(2006, 12, 20), 60.0);
+        when(viajeroRepository.findById(2L)).thenReturn(Optional.of(nacidaEnDiciembre));
+        when(selloRepository.findByViajeroIdOrderByFechaAscIdAsc(2L)).thenReturn(List.of());
+
+        Pasaporte pasaporte = pasaporteService.obtener(2L);
+
+        assertEquals(19, pasaporte.edad());
+        assertEquals(2006, pasaporte.anioNacimiento());
     }
 
     @Test

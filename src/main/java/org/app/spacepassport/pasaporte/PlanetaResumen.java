@@ -13,7 +13,9 @@ public record PlanetaResumen(
         // pársecs
         Double distancia,
         Integer anioDescubrimiento,
-        String metodo) {
+        String metodo,
+        Boolean masaEstimada,
+        Boolean radioEstimado) {
 
     public static PlanetaResumen desde(Planeta planeta) {
         Estrella estrella = planeta.getEstrella();
@@ -26,6 +28,8 @@ public record PlanetaResumen(
                 planeta.getEnergiaRecibida(),
                 estrella.getDistancia(),
                 planeta.getAnioDescubrimiento(),
-                planeta.getMetodo());
+                planeta.getMetodo(),
+                planeta.getMasaEstimada(),
+                planeta.getRadioEstimado());
     }
 }

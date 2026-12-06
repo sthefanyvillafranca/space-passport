@@ -6,11 +6,20 @@ const urlSellos = `/api/viajeros/${pagina.dataset.viajeroId}/sellos`;
 const urlFichas = `/api/viajeros/${pagina.dataset.viajeroId}/fichas`;
 const urlRuta = `/api/viajeros/${pagina.dataset.viajeroId}/ruta`;
 const urlNasa = '/api/nasa/planetas';
+const urlAzar = `${urlNasa}/aleatorio`;
+const urlDescubiertos = `${urlNasa}/descubiertos`;
 
 const plantillaTarjeta = document.getElementById('plantilla-tarjeta');
 const plantillaResultado = document.getElementById('plantilla-resultado-nasa');
 const plantillaTramo = document.getElementById('plantilla-tramo');
+const plantillaDescubierto = document.getElementById('plantilla-descubierto');
+const navPestanas = pagina.querySelector('[data-pestanas]');
+const pestanas = pagina.querySelectorAll('[data-pestana]');
+const paneles = pagina.querySelectorAll('[data-panel]');
+const contadorSellos = pagina.querySelector('[data-contador-sellos]');
+const botonIrADestino = pagina.querySelector('[data-ir-a-destino]');
 const seccionRuta = pagina.querySelector('[data-ruta]');
+const tituloRuta = pagina.querySelector('[data-ruta-titulo]');
 const resumenRuta = pagina.querySelector('[data-ruta-resumen]');
 const tramosRuta = pagina.querySelector('[data-ruta-tramos]');
 const directoRuta = pagina.querySelector('[data-ruta-directo]');
@@ -19,6 +28,10 @@ const contenedorVistaPrevia = pagina.querySelector('[data-vista-previa]');
 const contenedorResultados = pagina.querySelector('[data-resultados-nasa]');
 const mensajeSinSellos = pagina.querySelector('[data-sin-sellos]');
 const aviso = pagina.querySelector('[data-aviso]');
+const cajaAviso = pagina.querySelector('[data-aviso-caja]');
+const avisoEstado = pagina.querySelector('[data-aviso-estado]');
+const avisoError = pagina.querySelector('[data-aviso-error]');
+const botonCerrarAviso = pagina.querySelector('[data-aviso-cerrar]');
 const panelDestino = pagina.querySelector('[data-panel-destino]');
 const selectorPlaneta = pagina.querySelector('[data-selector-planeta]');
 const formularioNasa = pagina.querySelector('[data-formulario-nasa]');
@@ -26,6 +39,13 @@ const botonBuscar = pagina.querySelector('[data-boton-buscar]');
 const botonImprimirPasaporte = pagina.querySelector('[data-imprimir-pasaporte]');
 const nombreViajero = pagina.querySelector('[data-viajero-nombre]');
 const datosViajero = pagina.querySelector('[data-viajero-datos]');
+const botonAzar = pagina.querySelector('[data-boton-azar]');
+const textoAzar = pagina.querySelector('[data-texto-azar]');
+const botonesDestacados = pagina.querySelectorAll('[data-destacado]');
+const seccionDescubiertos = pagina.querySelector('[data-descubiertos]');
+const anioDescubiertos = pagina.querySelector('[data-descubiertos-anio]');
+const resumenDescubiertos = pagina.querySelector('[data-descubiertos-resumen]');
+const listaDescubiertos = pagina.querySelector('[data-descubiertos-lista]');
 
 const SIN_DATO = '—';
 const enteros = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 0 });
@@ -34,16 +54,110 @@ const dosDecimales = new Intl.NumberFormat('es-ES', { minimumFractionDigits: 2, 
 const fechaLarga = new Intl.DateTimeFormat('es-ES', { day: '2-digit', month: 'short', year: 'numeric' });
 const fechaNumerica = new Intl.DateTimeFormat('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' });
 
-// La NASA da el método en inglés
+// La NASA da el método en inglés; estos son los 11 que usa
 const METODOS = {
     'Transit': 'tránsito',
     'Radial Velocity': 'velocidad radial',
+    'Microlensing': 'microlente gravitacional',
     'Imaging': 'imagen directa',
-    'Microlensing': 'microlente gravitacional'
+    'Transit Timing Variations': 'variaciones en el tiempo de tránsito',
+    'Eclipse Timing Variations': 'variaciones en el tiempo de los eclipses',
+    'Orbital Brightness Modulation': 'modulación del brillo orbital',
+    'Astrometry': 'astrometría',
+    'Pulsar Timing': 'cronometraje de púlsares',
+    'Pulsation Timing Variations': 'variaciones en el tiempo de pulsación',
+    'Disk Kinematics': 'cinemática del disco'
 };
+
+// Sin tildes, en español y en inglés: la NASA no los tiene porque no son exoplanetas
+const SISTEMA_SOLAR = new Set([
+    'mercurio', 'mercury', 'venus', 'tierra', 'earth', 'marte', 'mars', 'jupiter', 'saturno', 'saturn',
+    'urano', 'uranus', 'neptuno', 'neptune', 'pluton', 'pluto'
+]);
+
+// Los primeros exoplanetas confirmados: PSR B1257+12 c y d
+const PRIMER_ANIO_EXOPLANETAS = 1992;
+
+// El servidor rechaza las búsquedas más cortas
+const MINIMO_BUSQUEDA = 3;
+
+const MARCA_SELLADO = '✓ en tu pasaporte';
+
+const TECLAS_PESTANAS = ['ArrowLeft', 'ArrowRight', 'Home', 'End'];
+
+// Los avisos de éxito e información se cierran solos; los de error esperan a que los cierres
+const DURACION_AVISO_MS = 5000;
 
 // Último pasaporte cargado: la vista previa usa sus datos para el talón
 let pasaporteActual = null;
+
+// Planeta de la última vista previa pedida: si llega después la respuesta de una anterior, se descarta
+let vistaPreviaPedida = '';
+
+// Cada sello o sello quitado vuelve a pedir la ruta: solo se pinta la respuesta de la última petición
+let rutasPedidas = 0;
+
+// Vista previa en pantalla: se vuelve a pintar cuando cambia el pasaporte
+let vistaPreviaActual = null;
+
+let temporizadorAviso = null;
+
+// La NASA solo se consulta la primera vez que se abre la sección del año en que naciste
+let descubiertosCargados = false;
+
+// Al imprimir, la ruta se abre para que salga en el papel; después vuelve a como estaba
+let rutaAbiertaAntesDeImprimir = false;
+
+// ---------- Pestañas ----------
+
+// Solo la pestaña activa entra en el recorrido del tabulador; a la otra se llega con las flechas
+function marcarPestana(pestana, activa) {
+    pestana.classList.toggle('active', activa);
+    pestana.setAttribute('aria-selected', String(activa));
+    pestana.tabIndex = activa ? 0 : -1;
+}
+
+function pestanaLlamada(nombre) {
+    return navPestanas.querySelector(`[data-pestana="${nombre}"]`);
+}
+
+function mostrarPestana(nombre) {
+    const enfocado = document.activeElement;
+    pestanas.forEach(pestana => marcarPestana(pestana, pestana.dataset.pestana === nombre));
+    paneles.forEach(panel => {
+        panel.hidden = panel.dataset.panel !== nombre;
+    });
+    // Un elemento oculto no puede tener el foco: pasa a la pestaña que se acaba de abrir
+    if (enfocado?.closest('[data-panel][hidden]')) {
+        pestanaLlamada(nombre).focus({ preventScroll: true });
+    }
+}
+
+// Desde la última pestaña, → vuelve a la primera; desde la primera, ← va a la última
+function indicePestanaSiguiente(tecla, actual) {
+    const ultima = pestanas.length - 1;
+    if (tecla === 'Home') {
+        return 0;
+    }
+    if (tecla === 'End') {
+        return ultima;
+    }
+    if (tecla === 'ArrowLeft') {
+        return actual === 0 ? ultima : actual - 1;
+    }
+    return actual === ultima ? 0 : actual + 1;
+}
+
+function moverEntrePestanas(evento) {
+    const actual = Array.from(pestanas).indexOf(evento.target.closest('[data-pestana]'));
+    if (actual === -1 || !TECLAS_PESTANAS.includes(evento.key)) {
+        return;
+    }
+    evento.preventDefault();
+    const siguiente = pestanas[indicePestanaSiguiente(evento.key, actual)];
+    mostrarPestana(siguiente.dataset.pestana);
+    siguiente.focus();
+}
 
 // ---------- Formato ----------
 
@@ -63,10 +177,18 @@ function detalle(valor, texto) {
     return hayDato(valor) ? texto : '';
 }
 
+function textoAnios(anios) {
+    return anios === 1 ? '1 año' : `${anios} años`;
+}
+
 // "2026-12-05" → fecha local, sin el desfase de zona horaria de new Date("2026-12-05")
 function leerFecha(texto) {
     const [anio, mes, dia] = texto.split('-').map(Number);
     return new Date(anio, mes - 1, dia);
+}
+
+function textoFechaLarga(fecha) {
+    return fechaLarga.format(fecha).toUpperCase();
 }
 
 function textoHabitable(habitable) {
@@ -74,6 +196,46 @@ function textoHabitable(habitable) {
         return 'Sin datos';
     }
     return habitable ? 'Sí' : 'No';
+}
+
+// Habitable = en la zona habitable y rocoso: un "No" puede venir de cualquiera de las dos cosas
+function detalleHabitable(planeta, ficha) {
+    if (ficha.enZonaHabitable === true && ficha.habitable === false) {
+        return 'en la zona habitable, pero no es rocoso';
+    }
+    return detalle(planeta.energiaRecibida,
+        `recibe ${dosDecimales.format(planeta.energiaRecibida)} veces la energía de la Tierra`);
+}
+
+// pesoEstimado: la NASA estimó la masa o el radio (o de la masa solo conoce el mínimo)
+function textoPeso(ficha) {
+    const peso = formatear(ficha.pesoEnElPlaneta, enteros, 'kg');
+    return ficha.pesoEstimado === true && hayDato(ficha.pesoEnElPlaneta) ? `≈ ${peso}` : peso;
+}
+
+function motivoPesoEstimado(planeta) {
+    if (planeta.masaEstimada === true && planeta.radioEstimado === true) {
+        return 'masa y radio aproximados';
+    }
+    return planeta.masaEstimada === true ? 'masa aproximada' : 'radio estimado';
+}
+
+function detallePeso(planeta, ficha) {
+    if (!hayDato(ficha.gravedad)) {
+        return '';
+    }
+    const gravedad = `${dosDecimales.format(ficha.gravedad)} veces la terrestre`;
+    return ficha.pesoEstimado === true
+        ? `gravedad ≈ ${gravedad} · ${motivoPesoEstimado(planeta)}`
+        : `gravedad ${gravedad}`;
+}
+
+function detalleTipo(planeta) {
+    if (!hayDato(planeta.radio)) {
+        return '';
+    }
+    const radio = `${dosDecimales.format(planeta.radio)} veces el radio de la Tierra`;
+    return planeta.radioEstimado === true ? `≈ ${radio} (estimado)` : radio;
 }
 
 function textoMetodo(metodo) {
@@ -94,9 +256,8 @@ function rellenarTarjeta(tarjeta, planeta, ficha, pasaporte) {
     poner(tarjeta, 'edad-detalle',
         detalle(planeta.periodoOrbital, `su año dura ${formatear(planeta.periodoOrbital, unDecimal, 'días')}`));
 
-    poner(tarjeta, 'peso', formatear(ficha.pesoEnElPlaneta, enteros, 'kg'));
-    poner(tarjeta, 'peso-detalle',
-        detalle(ficha.gravedad, `gravedad ${dosDecimales.format(ficha.gravedad)} veces la terrestre`));
+    poner(tarjeta, 'peso', textoPeso(ficha));
+    poner(tarjeta, 'peso-detalle', detallePeso(planeta, ficha));
 
     poner(tarjeta, 'distancia', formatear(ficha.distanciaAniosLuz, unDecimal, 'años luz'));
     poner(tarjeta, 'distancia-detalle', detalle(planeta.distancia, formatear(planeta.distancia, dosDecimales, 'pársecs')));
@@ -105,12 +266,10 @@ function rellenarTarjeta(tarjeta, planeta, ficha, pasaporte) {
     poner(tarjeta, 'viaje-detalle', detalle(ficha.viajeEnAnios, 'a la velocidad de la Voyager 1'));
 
     poner(tarjeta, 'tipo', ficha.tipo ?? SIN_DATO);
-    poner(tarjeta, 'tipo-detalle',
-        detalle(planeta.radio, `${dosDecimales.format(planeta.radio)} veces el radio de la Tierra`));
+    poner(tarjeta, 'tipo-detalle', detalleTipo(planeta));
 
     poner(tarjeta, 'habitable', textoHabitable(ficha.habitable));
-    poner(tarjeta, 'habitable-detalle',
-        detalle(planeta.energiaRecibida, `recibe ${dosDecimales.format(planeta.energiaRecibida)} veces la energía de la Tierra`));
+    poner(tarjeta, 'habitable-detalle', detalleHabitable(planeta, ficha));
     tarjeta.querySelector('[data-campo="habitable"]').classList.toggle('si', ficha.habitable === true);
 
     poner(tarjeta, 'descubierto', planeta.anioDescubrimiento ?? SIN_DATO);
@@ -124,37 +283,53 @@ function nuevaTarjeta() {
     return plantillaTarjeta.content.firstElementChild.cloneNode(true);
 }
 
+// alPulsar recibe el botón para poder desactivarlo mientras dura la petición
 function mostrarBoton(tarjeta, selector, alPulsar) {
     const boton = tarjeta.querySelector(selector);
     boton.hidden = false;
-    boton.addEventListener('click', alPulsar);
+    boton.addEventListener('click', () => alPulsar(boton));
 }
 
-function crearTarjetaSello(sello, pasaporte) {
+// numero: posición del sello en el viaje, empezando por 1
+function crearTarjetaSello(sello, numero, pasaporte) {
     const tarjeta = nuevaTarjeta();
     const fecha = leerFecha(sello.fecha);
     rellenarTarjeta(tarjeta, sello.planeta, sello.ficha, pasaporte);
 
-    poner(tarjeta, 'numero', `Sello n.º ${String(sello.id).padStart(4, '0')}`);
-    poner(tarjeta, 'fecha', fechaLarga.format(fecha).toUpperCase());
+    poner(tarjeta, 'numero', `Sello n.º ${numero}`);
+    poner(tarjeta, 'fecha', textoFechaLarga(fecha));
     poner(tarjeta, 'sello-planeta', sello.planeta.nombre);
     poner(tarjeta, 'sello-fecha', fechaNumerica.format(fecha).replaceAll('/', '·'));
 
     mostrarBoton(tarjeta, '[data-imprimir-tarjeta]', () => imprimirTarjeta(tarjeta));
-    mostrarBoton(tarjeta, '[data-quitar-sello]', () => quitarSello(sello.id, sello.planeta.nombre));
+    mostrarBoton(tarjeta, '[data-quitar-sello]', boton => quitarSello(sello.id, sello.planeta.nombre, boton));
     return tarjeta;
+}
+
+function prepararParaSellar(tarjeta, planeta) {
+    poner(tarjeta, 'numero', 'Vista previa');
+    poner(tarjeta, 'fecha', 'Sin sellar');
+    mostrarBoton(tarjeta, '[data-sellar-vista]', boton => sellar(planeta.id, planeta.nombre, boton));
+}
+
+// El servidor no deja sellar dos veces el mismo planeta
+function marcarYaSellada(tarjeta, sello) {
+    poner(tarjeta, 'numero', 'Ya en tu pasaporte');
+    poner(tarjeta, 'fecha', textoFechaLarga(leerFecha(sello.fecha)));
 }
 
 function crearTarjetaVistaPrevia(vistaPrevia, pasaporte) {
     const tarjeta = nuevaTarjeta();
+    const sello = buscarSello(pasaporte, vistaPrevia.planeta.id);
     tarjeta.classList.add('tarjeta-vista-previa');
     rellenarTarjeta(tarjeta, vistaPrevia.planeta, vistaPrevia.ficha, pasaporte);
-
-    poner(tarjeta, 'numero', 'Vista previa');
-    poner(tarjeta, 'fecha', 'Sin sellar');
     tarjeta.querySelector('[data-sello-tinta]').hidden = true;
 
-    mostrarBoton(tarjeta, '[data-sellar-vista]', () => sellar(vistaPrevia.planeta.id, vistaPrevia.planeta.nombre));
+    if (sello === undefined) {
+        prepararParaSellar(tarjeta, vistaPrevia.planeta);
+    } else {
+        marcarYaSellada(tarjeta, sello);
+    }
     return tarjeta;
 }
 
@@ -162,10 +337,46 @@ function pintarPasaporte(pasaporte) {
     pasaporteActual = pasaporte;
     nombreViajero.textContent = `Pasaporte de ${pasaporte.viajero}`;
     datosViajero.textContent = `${pasaporte.edad} años · ${formatear(pasaporte.peso, enteros, 'kg')}`;
-    contenedorSellos.replaceChildren(...pasaporte.sellos.map(sello => crearTarjetaSello(sello, pasaporte)));
+    // Los sellos llegan en el orden del viaje, el mismo de la ruta
+    contenedorSellos.replaceChildren(
+        ...pasaporte.sellos.map((sello, indice) => crearTarjetaSello(sello, indice + 1, pasaporte)));
     mensajeSinSellos.classList.toggle('d-none', pasaporte.sellos.length > 0);
+    contadorSellos.textContent = pasaporte.sellos.length;
     botonImprimirPasaporte.disabled = pasaporte.sellos.length === 0;
+    marcarSellados();
+    repintarVistaPrevia();
     cargarRuta();
+}
+
+// Los sellos van en orden de viaje: el recién sellado es el último
+function mostrarUltimoSello() {
+    contenedorSellos.lastElementChild?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ---------- Planetas ya sellados ----------
+
+function buscarSello(pasaporte, planetaId) {
+    return pasaporte.sellos.find(sello => sello.planeta.id === planetaId);
+}
+
+// Los destacados solo conocen el nombre del planeta, no su id
+function selladoPorNombre(nombre) {
+    const buscado = nombre.toLowerCase();
+    return pasaporteActual.sellos.some(sello => sello.planeta.nombre.toLowerCase() === buscado);
+}
+
+function marcarOpcion(opcion) {
+    const sellado = buscarSello(pasaporteActual, Number(opcion.value)) !== undefined;
+    opcion.textContent = sellado ? `${opcion.dataset.nombre} · ${MARCA_SELLADO}` : opcion.dataset.nombre;
+}
+
+function marcarDestacado(boton) {
+    boton.querySelector('[data-marca-sellado]').hidden = !selladoPorNombre(boton.dataset.destacado);
+}
+
+function marcarSellados() {
+    selectorPlaneta.querySelectorAll('option[data-nombre]').forEach(marcarOpcion);
+    botonesDestacados.forEach(marcarDestacado);
 }
 
 // ---------- Viaje con escalas ----------
@@ -194,6 +405,9 @@ function crearTramo(tramo) {
 }
 
 function textoEscalas(escalas) {
+    if (escalas === 0) {
+        return 'Viaje directo';
+    }
     return escalas === 1 ? '1 escala' : `${escalas} escalas`;
 }
 
@@ -216,6 +430,7 @@ function pintarRuta(ruta) {
         return;
     }
     tramosRuta.replaceChildren(...ruta.tramos.map(crearTramo));
+    tituloRuta.textContent = ruta.escalas === 0 ? 'Tu viaje' : 'Tu viaje con escalas';
     resumenRuta.textContent = hayDato(ruta.distanciaTotalAniosLuz)
         ? `${textoEscalas(ruta.escalas)} · ${formatear(ruta.distanciaTotalAniosLuz, unDecimal, 'años luz')}`
             + ` · ${formatear(ruta.viajeTotalEnAnios, enteros, 'años de viaje')}`
@@ -224,18 +439,41 @@ function pintarRuta(ruta) {
 }
 
 async function cargarRuta() {
+    rutasPedidas += 1;
+    const pedida = rutasPedidas;
     try {
-        pintarRuta(await pedir(urlRuta));
+        const ruta = await pedir(urlRuta);
+        if (pedida === rutasPedidas) {
+            pintarRuta(ruta);
+        }
     } catch (error) {
-        seccionRuta.classList.add('d-none');
+        if (pedida === rutasPedidas) {
+            seccionRuta.classList.add('d-none');
+        }
     }
 }
 
 // ---------- Avisos y peticiones ----------
 
+// Cada tipo de aviso va a su zona: role="status" se lee al terminar de hablar, role="alert" interrumpe
 function mostrarAviso(texto, tipo) {
-    aviso.className = `alert alert-${tipo} d-print-none`;
-    aviso.textContent = texto;
+    const esError = tipo === 'danger';
+    clearTimeout(temporizadorAviso);
+    cajaAviso.className = `aviso-caja alert alert-${tipo}`;
+    avisoEstado.textContent = esError ? '' : texto;
+    avisoError.textContent = esError ? texto : '';
+    aviso.classList.add('visible');
+    if (!esError) {
+        temporizadorAviso = setTimeout(ocultarAviso, DURACION_AVISO_MS);
+    }
+}
+
+// Al empezar otra acción, para que un error anterior no parezca suyo
+function ocultarAviso() {
+    clearTimeout(temporizadorAviso);
+    aviso.classList.remove('visible');
+    avisoEstado.textContent = '';
+    avisoError.textContent = '';
 }
 
 // Los errores de la API llegan en formato ProblemDetail: el mensaje está en "detail"
@@ -258,52 +496,125 @@ function enviarJson(url, cuerpo) {
 
 // ---------- Pasaporte, vista previa y sellos ----------
 
+// Devuelve si se pudo cargar: quien llama decide qué hacer si falla
 async function cargarPasaporte() {
     try {
         pintarPasaporte(await pedir(urlPasaporte));
+        return true;
     } catch (error) {
-        nombreViajero.textContent = 'Pasaporte no disponible';
-        panelDestino.classList.add('d-none');
-        botonImprimirPasaporte.classList.add('d-none');
         mostrarAviso(error.message, 'danger');
+        return false;
     }
+}
+
+function mostrarPasaporteNoDisponible() {
+    nombreViajero.textContent = 'Pasaporte no disponible';
+    navPestanas.classList.add('d-none');
+    panelDestino.classList.add('d-none');
+    botonImprimirPasaporte.classList.add('d-none');
+}
+
+function esLaUltimaPedida(planetaId) {
+    return planetaId === vistaPreviaPedida;
+}
+
+function pintarVistaPrevia(vistaPrevia) {
+    vistaPreviaActual = vistaPrevia;
+    contenedorVistaPrevia.replaceChildren(crearTarjetaVistaPrevia(vistaPrevia, pasaporteActual));
+}
+
+// Al quitar un sello, la vista previa de ese planeta vuelve a ofrecer "Sellar este planeta"
+function repintarVistaPrevia() {
+    if (vistaPreviaActual !== null) {
+        pintarVistaPrevia(vistaPreviaActual);
+    }
+}
+
+function cerrarVistaPrevia() {
+    vistaPreviaPedida = '';
+    vistaPreviaActual = null;
+    selectorPlaneta.value = '';
+    contenedorVistaPrevia.replaceChildren();
 }
 
 async function mostrarVistaPrevia(planetaId) {
+    ocultarAviso();
     if (planetaId === '') {
-        contenedorVistaPrevia.replaceChildren();
+        cerrarVistaPrevia();
         return;
     }
+    vistaPreviaPedida = planetaId;
     try {
         const vistaPrevia = await pedir(`${urlFichas}/${planetaId}`);
-        contenedorVistaPrevia.replaceChildren(crearTarjetaVistaPrevia(vistaPrevia, pasaporteActual));
-        contenedorVistaPrevia.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        if (esLaUltimaPedida(planetaId)) {
+            mostrarPestana('destino');
+            pintarVistaPrevia(vistaPrevia);
+            contenedorVistaPrevia.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
     } catch (error) {
-        mostrarAviso(error.message, 'danger');
+        if (esLaUltimaPedida(planetaId)) {
+            mostrarAviso(error.message, 'danger');
+        }
     }
 }
 
-async function sellar(planetaId, nombrePlaneta) {
+// ---------- Botones ocupados ----------
+
+// Al desactivar un botón el navegador le quita el foco: se recuerda para devolvérselo al terminar
+function ocupar(boton) {
+    const teniaFoco = document.activeElement === boton;
+    boton.disabled = true;
+    return teniaFoco;
+}
+
+function liberar(boton, teniaFoco) {
+    boton.disabled = false;
+    if (teniaFoco && boton.isConnected && !boton.closest('[hidden]')) {
+        boton.focus({ preventScroll: true });
+    }
+}
+
+// Para cuando el botón ya no existe (vista previa cerrada, tarjeta repintada)
+function enfocarPestana(nombre, teniaFoco) {
+    if (teniaFoco) {
+        pestanaLlamada(nombre).focus({ preventScroll: true });
+    }
+}
+
+async function sellar(planetaId, nombrePlaneta, boton) {
+    ocultarAviso();
+    const teniaFoco = ocupar(boton);
     try {
-        pintarPasaporte(await enviarJson(urlSellos, { planetaId }));
-        contenedorVistaPrevia.replaceChildren();
-        selectorPlaneta.value = '';
+        const pasaporte = await enviarJson(urlSellos, { planetaId });
+        mostrarPestana('pasaporte');
+        cerrarVistaPrevia();
+        pintarPasaporte(pasaporte);
+        enfocarPestana('pasaporte', teniaFoco);
         mostrarAviso(`${nombrePlaneta} sellado en tu pasaporte`, 'success');
+        mostrarUltimoSello();
     } catch (error) {
         mostrarAviso(error.message, 'danger');
+    } finally {
+        liberar(boton, teniaFoco);
     }
 }
 
-async function quitarSello(selloId, nombrePlaneta) {
+async function quitarSello(selloId, nombrePlaneta, boton) {
     if (!confirm(`¿Quitar el sello de ${nombrePlaneta}?`)) {
         return;
     }
+    ocultarAviso();
+    const teniaFoco = ocupar(boton);
     try {
         await pedir(`${urlSellos}/${selloId}`, { method: 'DELETE' });
-        await cargarPasaporte();
-        mostrarAviso(`Sello de ${nombrePlaneta} quitado`, 'success');
+        if (await cargarPasaporte()) {
+            enfocarPestana('pasaporte', teniaFoco);
+            mostrarAviso(`Sello de ${nombrePlaneta} quitado`, 'success');
+        }
     } catch (error) {
         mostrarAviso(error.message, 'danger');
+    } finally {
+        liberar(boton, teniaFoco);
     }
 }
 
@@ -315,22 +626,27 @@ function verPlaneta(planetaId) {
 // ---------- Búsqueda en la NASA ----------
 
 function anadirAlSelector(planeta) {
-    if (!selectorPlaneta.querySelector(`option[value="${planeta.id}"]`)) {
-        selectorPlaneta.add(new Option(planeta.nombre, planeta.id));
+    if (selectorPlaneta.querySelector(`option[value="${planeta.id}"]`)) {
+        return;
     }
+    const opcion = new Option(planeta.nombre, planeta.id);
+    opcion.dataset.nombre = planeta.nombre;
+    selectorPlaneta.add(opcion);
+    marcarOpcion(opcion);
 }
 
-function prepararBotonResultado(boton, resultado) {
+// En la lista de descubiertos el botón es la fila entera: el texto de la acción va en "etiqueta"
+function prepararBotonResultado(boton, resultado, etiqueta = boton) {
     if (hayDato(resultado.planetaId)) {
-        boton.textContent = 'Ver tarjeta';
+        etiqueta.textContent = 'Ver tarjeta';
         boton.onclick = () => {
             anadirAlSelector({ id: resultado.planetaId, nombre: resultado.nombre });
             verPlaneta(resultado.planetaId);
         };
         return;
     }
-    boton.textContent = 'Traer de la NASA';
-    boton.onclick = () => traerDeNasa(resultado, boton);
+    etiqueta.textContent = 'Traer de la NASA';
+    boton.onclick = () => traerDeNasa(resultado, boton, etiqueta);
 }
 
 function crearResultado(resultado) {
@@ -342,12 +658,28 @@ function crearResultado(resultado) {
     return elemento;
 }
 
+function sinTildes(texto) {
+    return texto.normalize('NFD').replace(/[̀-ͯ]/g, '');
+}
+
+function esDelSistemaSolar(texto) {
+    return SISTEMA_SOLAR.has(sinTildes(texto).toLowerCase());
+}
+
+function conMayuscula(texto) {
+    return texto.charAt(0).toUpperCase() + texto.slice(1);
+}
+
+function mostrarMensajeResultados(texto) {
+    const mensaje = document.createElement('div');
+    mensaje.className = 'list-group-item text-body-secondary';
+    mensaje.textContent = texto;
+    contenedorResultados.replaceChildren(mensaje);
+}
+
 function pintarResultados(resultados) {
     if (resultados.length === 0) {
-        const vacio = document.createElement('div');
-        vacio.className = 'list-group-item text-body-secondary';
-        vacio.textContent = 'La NASA no tiene ningún planeta con ese nombre.';
-        contenedorResultados.replaceChildren(vacio);
+        mostrarMensajeResultados('La NASA no tiene ningún exoplaneta con ese nombre.');
         return;
     }
     contenedorResultados.replaceChildren(...resultados.map(crearResultado));
@@ -356,7 +688,17 @@ function pintarResultados(resultados) {
 async function buscarEnNasa(evento) {
     evento.preventDefault();
     const texto = formularioNasa.elements.nombre.value.trim();
-    botonBuscar.disabled = true;
+    ocultarAviso();
+    if (texto.length < MINIMO_BUSQUEDA) {
+        mostrarMensajeResultados(`Escribe al menos ${MINIMO_BUSQUEDA} letras.`);
+        return;
+    }
+    if (esDelSistemaSolar(texto)) {
+        mostrarMensajeResultados(`${conMayuscula(texto)} es del sistema solar. Aquí solo hay exoplanetas: `
+            + 'planetas que giran alrededor de otras estrellas. Prueba con uno de los destacados de abajo.');
+        return;
+    }
+    const teniaFoco = ocupar(botonBuscar);
     botonBuscar.textContent = 'Buscando…';
     try {
         pintarResultados(await pedir(`${urlNasa}?nombre=${encodeURIComponent(texto)}`));
@@ -364,25 +706,131 @@ async function buscarEnNasa(evento) {
         contenedorResultados.replaceChildren();
         mostrarAviso(error.message, 'danger');
     } finally {
-        botonBuscar.disabled = false;
         botonBuscar.textContent = 'Buscar';
+        liberar(botonBuscar, teniaFoco);
     }
 }
 
-async function traerDeNasa(resultado, boton) {
-    boton.disabled = true;
-    boton.textContent = 'Trayendo…';
+// Si el planeta ya está en el catálogo, la API lo devuelve sin volver a pedirlo a la NASA
+async function abrirDesdeNasa(nombre) {
+    ocultarAviso();
+    const planeta = await enviarJson(urlNasa, { nombre });
+    anadirAlSelector(planeta);
+    verPlaneta(planeta.id);
+    return planeta;
+}
+
+async function traerDeNasa(resultado, boton, etiqueta) {
+    const teniaFoco = ocupar(boton);
+    etiqueta.textContent = 'Trayendo…';
     try {
-        const planeta = await enviarJson(urlNasa, { nombre: resultado.nombre });
-        anadirAlSelector(planeta);
-        prepararBotonResultado(boton, { ...resultado, planetaId: planeta.id });
-        verPlaneta(planeta.id);
+        const planeta = await abrirDesdeNasa(resultado.nombre);
+        prepararBotonResultado(boton, { ...resultado, planetaId: planeta.id }, etiqueta);
         mostrarAviso(`${planeta.nombre} añadido a tu catálogo desde la NASA`, 'success');
     } catch (error) {
-        prepararBotonResultado(boton, resultado);
+        prepararBotonResultado(boton, resultado, etiqueta);
         mostrarAviso(error.message, 'danger');
     } finally {
-        boton.disabled = false;
+        liberar(boton, teniaFoco);
+    }
+}
+
+// ---------- Destacados y sorteo ----------
+
+async function abrirDestacado(boton) {
+    const subtitulo = boton.querySelector('[data-destacado-subtitulo]');
+    const textoOriginal = subtitulo.textContent;
+    const teniaFoco = ocupar(boton);
+    subtitulo.textContent = 'Trayendo de la NASA…';
+    try {
+        await abrirDesdeNasa(boton.dataset.destacado);
+    } catch (error) {
+        mostrarAviso(error.message, 'danger');
+    } finally {
+        subtitulo.textContent = textoOriginal;
+        liberar(boton, teniaFoco);
+    }
+}
+
+async function sorprender() {
+    ocultarAviso();
+    const teniaFoco = ocupar(botonAzar);
+    textoAzar.textContent = 'Sorteando…';
+    try {
+        const sorteado = await pedir(urlAzar);
+        const planeta = await abrirDesdeNasa(sorteado.nombre);
+        mostrarAviso(`Te ha tocado ${planeta.nombre}`, 'info');
+    } catch (error) {
+        mostrarAviso(error.message, 'danger');
+    } finally {
+        textoAzar.textContent = 'Sorpréndeme';
+        liberar(botonAzar, teniaFoco);
+    }
+}
+
+// ---------- Descubiertos el año en que naciste ----------
+
+function textoDescubiertos(descubrimientos) {
+    const { anio, total, planetas } = descubrimientos;
+    if (total === 0 && anio < PRIMER_ANIO_EXOPLANETAS) {
+        return `Naciste en ${anio}: todavía no se conocía ningún planeta fuera del sistema solar. `
+            + `Los primeros se descubrieron en ${PRIMER_ANIO_EXOPLANETAS}, `
+            + `${textoAnios(PRIMER_ANIO_EXOPLANETAS - anio)} después.`;
+    }
+    if (total === 0) {
+        return `En ${anio}, el año en que naciste, no se descubrió ningún exoplaneta.`;
+    }
+    const descubiertos = total === 1 ? 'se descubrió 1 exoplaneta' : `se descubrieron ${enteros.format(total)} exoplanetas`;
+    const masCercanos = planetas.length < total ? ` Estos son los ${planetas.length} más cercanos:` : '';
+    return `En ${anio}, el año en que naciste, ${descubiertos}.${masCercanos}`;
+}
+
+function ponerEnDescubierto(elemento, campo, texto) {
+    elemento.querySelector(`[data-descubierto="${campo}"]`).textContent = texto;
+}
+
+// La distancia va antes que la estrella: si la línea no cabe, lo que se corta es la estrella
+function datosDescubierto(descubierto) {
+    const estrella = `· estrella ${descubierto.estrella}`;
+    if (!hayDato(descubierto.distanciaAniosLuz)) {
+        return estrella;
+    }
+    return `· ${formatear(descubierto.distanciaAniosLuz, unDecimal, 'años luz')} ${estrella}`;
+}
+
+// La curiosidad la calcula el servidor con los datos de la NASA
+function crearDescubierto(descubierto) {
+    const fila = plantillaDescubierto.content.firstElementChild.cloneNode(true);
+    ponerEnDescubierto(fila, 'nombre', descubierto.nombre);
+    ponerEnDescubierto(fila, 'datos', datosDescubierto(descubierto));
+    ponerEnDescubierto(fila, 'curiosidad', descubierto.curiosidad ?? '');
+    fila.querySelector('[data-descubierto="curiosidad"]').hidden = !hayDato(descubierto.curiosidad);
+    prepararBotonResultado(fila, descubierto, fila.querySelector('[data-descubierto="accion"]'));
+    return fila;
+}
+
+function pintarDescubiertos(descubrimientos) {
+    resumenDescubiertos.textContent = textoDescubiertos(descubrimientos);
+    listaDescubiertos.replaceChildren(...descubrimientos.planetas.map(crearDescubierto));
+}
+
+function prepararDescubiertos() {
+    anioDescubiertos.textContent = pasaporteActual.anioNacimiento;
+    seccionDescubiertos.classList.remove('d-none');
+}
+
+async function cargarDescubiertos() {
+    if (!seccionDescubiertos.open || descubiertosCargados) {
+        return;
+    }
+    descubiertosCargados = true;
+    resumenDescubiertos.textContent = 'Consultando la NASA…';
+    try {
+        pintarDescubiertos(await pedir(`${urlDescubiertos}/${pasaporteActual.anioNacimiento}`));
+    } catch (error) {
+        // Si la NASA falla, se vuelve a intentar al cerrar y abrir la sección
+        descubiertosCargados = false;
+        resumenDescubiertos.textContent = error.message;
     }
 }
 
@@ -394,15 +842,45 @@ function imprimirTarjeta(tarjeta) {
     window.print();
 }
 
+function prepararImpresion() {
+    rutaAbiertaAntesDeImprimir = seccionRuta.open;
+    seccionRuta.open = true;
+}
+
 function terminarImpresion() {
     document.body.classList.remove('imprimiendo-una');
     contenedorSellos.querySelector('.imprimir')?.classList.remove('imprimir');
+    seccionRuta.open = rutaAbiertaAntesDeImprimir;
 }
 
 // ---------- Inicio ----------
 
+// Sin sellos todavía, la página empieza en "Elegir destino"
+function elegirPestanaInicial() {
+    if (pasaporteActual.sellos.length === 0) {
+        mostrarPestana('destino');
+    }
+}
+
+async function iniciar() {
+    if (!await cargarPasaporte()) {
+        mostrarPasaporteNoDisponible();
+        return;
+    }
+    elegirPestanaInicial();
+    prepararDescubiertos();
+}
+
+pestanas.forEach(pestana => pestana.addEventListener('click', () => mostrarPestana(pestana.dataset.pestana)));
+navPestanas.addEventListener('keydown', moverEntrePestanas);
+botonIrADestino.addEventListener('click', () => mostrarPestana('destino'));
 selectorPlaneta.addEventListener('change', () => mostrarVistaPrevia(selectorPlaneta.value));
 formularioNasa.addEventListener('submit', buscarEnNasa);
+botonAzar.addEventListener('click', sorprender);
+botonesDestacados.forEach(boton => boton.addEventListener('click', () => abrirDestacado(boton)));
+seccionDescubiertos.addEventListener('toggle', cargarDescubiertos);
+botonCerrarAviso.addEventListener('click', ocultarAviso);
 botonImprimirPasaporte.addEventListener('click', () => window.print());
+window.addEventListener('beforeprint', prepararImpresion);
 window.addEventListener('afterprint', terminarImpresion);
-cargarPasaporte();
+iniciar();

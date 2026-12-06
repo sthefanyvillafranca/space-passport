@@ -15,6 +15,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.Optional;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
@@ -67,5 +69,35 @@ class PlanetaServiceImplTest {
 
         assertThrows(NombreDuplicadoException.class, () -> planetaService.crear(planeta, 1L));
         verify(planetaRepository, never()).save(any());
+    }
+
+    @Test
+    void cambiarLaMasaAManoOlvidaSiEraEstimadaPeroNoTocaElRadio() {
+        Planeta guardado = new Planeta("Proxima Cen b", 1.02, 1.055, 11.18, 0.641, 2016, "Radial Velocity", null);
+        guardado.setMasaEstimada(true);
+        guardado.setRadioEstimado(true);
+        Planeta editado = new Planeta("Proxima Cen b", 1.02, 1.3, 11.18, 0.641, 2016, "Radial Velocity", null);
+        when(planetaRepository.findById(2L)).thenReturn(Optional.of(guardado));
+        when(planetaRepository.save(guardado)).thenReturn(guardado);
+
+        planetaService.actualizar(2L, editado, 1L);
+
+        assertNull(guardado.getMasaEstimada());
+        assertEquals(true, guardado.getRadioEstimado());
+    }
+
+    @Test
+    void cambiarElRadioAManoOlvidaSiEraEstimado() {
+        Planeta guardado = new Planeta("51 Peg b", 14.1, 150.0, 4.23, 506.2, 1995, "Radial Velocity", null);
+        guardado.setMasaEstimada(false);
+        guardado.setRadioEstimado(true);
+        Planeta editado = new Planeta("51 Peg b", 13.0, 150.0, 4.23, 506.2, 1995, "Radial Velocity", null);
+        when(planetaRepository.findById(4L)).thenReturn(Optional.of(guardado));
+        when(planetaRepository.save(guardado)).thenReturn(guardado);
+
+        planetaService.actualizar(4L, editado, 1L);
+
+        assertEquals(false, guardado.getMasaEstimada());
+        assertNull(guardado.getRadioEstimado());
     }
 }
