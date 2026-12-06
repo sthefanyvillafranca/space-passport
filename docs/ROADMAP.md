@@ -2,9 +2,8 @@
 
 Qué hay hecho, dónde está y qué falta. Todo lo que aparece aquí está en GitHub: cada fase tiene su commit y las grandes, su issue y su pull request. Para arrancar el proyecto, mira el [README](../README.md).
 
-**Estado (5 de diciembre de 2026)**
-- `main` tiene hasta la fase 7, integrada con el [PR #2](https://github.com/vvillalbamartinez1501-glitch/springboot-space-passport/pull/2).
-- La rama `sthef` tiene además las fases 8 y 9 y el README, en el [PR #9](https://github.com/vvillalbamartinez1501-glitch/springboot-space-passport/pull/9) (abierto).
+**Estado (6 de diciembre de 2026)**
+- `main` tiene todo lo hecho: las fases 0 a 7, integradas con el [PR #2](https://github.com/vvillalbamartinez1501-glitch/springboot-space-passport/pull/2), y las fases 8 y 9 y el README, integrados con el [PR #9](https://github.com/vvillalbamartinez1501-glitch/springboot-space-passport/pull/9).
 - 160 pruebas automáticas en verde.
 
 ## Lo que está hecho
@@ -99,20 +98,30 @@ Cómo arrancar el proyecto, cómo está organizado, qué se guarda y qué se cal
 
 ## Lo que falta
 
-1. **Gestión de viajeros**
+**Reparto acordado:** Sthef, el pasaporte y la importación de la NASA (hecho); Virginia, el Viajero, el gráfico y la API de los listados con su colección de Postman; el README (hecho) y la presentación, entre las dos.
+
+Las fechas son una propuesta, contando con entregar hacia el 21 de diciembre. Los puntos 1 a 3 forman parte de la versión mínima de la propuesta.
+
+1. **Gestión de viajeros** · Virginia · hacia el 12 de diciembre
    - Servicio, controlador y páginas: lista, alta, edición y baja, con un enlace "Ver pasaporte" en la lista.
+   - `POST /api/viajeros` para dar de alta un viajero en JSON, como dice la propuesta.
    - Decidir qué pasa al borrar un viajero que tiene sellos.
    - Cuando exista `ViajeroService`, el alta provisional (`PasaporteServiceImpl.emitir` y `obtenerTitulares`) y los `buscarViajero` de `SelloServiceImpl` y `PasaporteServiceImpl` deberían usarlo.
-2. **Gráfico** con Chart.js y su endpoint de estadísticas.
-3. **Postman:** probar la API y guardar la colección.
-4. **Revisar e integrar el [PR #9](https://github.com/vvillalbamartinez1501-glitch/springboot-space-passport/pull/9).**
-5. **Confirmar con el profesor** si el MCP entra en la entrega.
-6. **Preparar la demo.**
+2. **API de los listados** · Virginia · hacia el 14 de diciembre
+   - `GET /api/estrellas`, `GET /api/estrellas/{id}/planetas`, `GET /api/planetas` y `GET /api/planetas/habitables`, en JSON. Ahora solo existen las páginas `/estrellas` y `/planetas`.
+   - Para los habitables, usar el criterio que ya existe (`Espacio.enZonaHabitable`) en vez de escribir otro.
+3. **Gráfico de descubrimientos por año** · Virginia · hacia el 16 de diciembre
+   - `GET /api/estadisticas/por-anio` y el gráfico con Chart.js.
+4. **Postman** · Virginia · hacia el 17 de diciembre
+   - Probar la API y guardar la colección en el repositorio.
+5. **Confirmar con el profesor** si el MCP entra en la entrega · Sthef · hacia el 11 de diciembre
+   - Cuanto antes: de la respuesta depende si se enseña en la demo.
+6. **Presentación y demo** · las dos · presentación hacia el 18 de diciembre
+   - La demo de la propuesta: importar un planeta, sellarlo y ver el gráfico.
 
 ## Fechas
 
 - **Entrega:** hacia el 21 de diciembre (sin fecha oficial todavía).
-- **Propuesta de calendario:**
-  - gestión de viajeros hacia el 12, para integrarla con calma;
-  - código congelado el 18 (solo arreglos);
-  - ensayo de la demo el 19 y el 20.
+- **Código congelado** el 18 (solo arreglos).
+- **Ensayo de la demo** el 19 y el 20.
+- Cada parte llega a `main` con un pull request que revisa la otra, así que conviene abrirlo uno o dos días antes de su fecha.
