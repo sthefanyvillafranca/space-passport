@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${titulo})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+
+<main class="container" style="max-width: 720px">
+    <h1 class="h3 mb-4" th:text="${titulo}"></h1>
+    <form method="post" th:action="${accion}" th:object="${viajero}" novalidate>
+        <div class="mb-3">
+            <label class="form-label" for="nombre">Nombre</label>
+            <input class="form-control" type="text" th:field="*{nombre}" th:errorclass="is-invalid">
+            <div class="invalid-feedback" th:errors="*{nombre}"></div>
+        </div>
+        <div class="row">
+            <div class="col-sm-7 mb-3">
+                <label class="form-label" for="fechaNacimiento">Fecha de nacimiento</label>
+                <input class="form-control" type="date" th:field="*{fechaNacimiento}" th:errorclass="is-invalid">
+                <div class="invalid-feedback" th:errors="*{fechaNacimiento}"></div>
+            </div>
+            <div class="col-sm-5 mb-4">
+                <label class="form-label" for="peso">Peso (kg)</label>
+                <input class="form-control" type="number" step="any" th:field="*{peso}" th:errorclass="is-invalid">
+                <div class="invalid-feedback" th:errors="*{peso}"></div>
+            </div>
+        </div>
+        <button class="btn btn-primary" type="submit">Guardar</button>
+        <a class="btn btn-outline-secondary" th:href="@{/viajeros}">Cancelar</a>
+    </form>
+</main>
+</body>
+</html>
