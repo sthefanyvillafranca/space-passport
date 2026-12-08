@@ -98,15 +98,15 @@ Cómo arrancar el proyecto, cómo está organizado, qué se guarda y qué se cal
 
 ## Lo que falta
 
-**Reparto acordado:** Sthef, el pasaporte y la importación de la NASA (hecho); Virginia, el Viajero, el gráfico y la API de los listados con su colección de Postman; el README (hecho) y la presentación, entre las dos.
+**Reparto acordado inicialmente:** Sthef, el pasaporte y la importación de la NASA (hecho); Virginia, el Viajero (integrado), el gráfico y la API de los listados con su colección de Postman; el README (hecho) y la presentación, entre las dos.
 
 Las fechas son una propuesta, contando con entregar hacia el 21 de diciembre. Los puntos 1 a 3 forman parte de la versión mínima de la propuesta.
 
-1. **Gestión de viajeros** · Virginia · hacia el 12 de diciembre
+1. **Gestión de viajeros** · integrada el 6 de diciembre
    - Servicio, controlador y páginas: lista, alta, edición y baja, con un enlace "Ver pasaporte" en la lista.
    - `POST /api/viajeros` para dar de alta un viajero en JSON, como dice la propuesta.
-   - Decidir qué pasa al borrar un viajero que tiene sellos.
-   - Cuando exista `ViajeroService`, el alta provisional (`PasaporteServiceImpl.emitir` y `obtenerTitulares`) y los `buscarViajero` de `SelloServiceImpl` y `PasaporteServiceImpl` deberían usarlo.
+   - Al confirmar el borrado, se eliminan primero todos sus sellos y después el viajero, dentro de una transacción.
+   - El alta desde `/pasaporte/nuevo`, el pasaporte, los sellos y MCP usan `ViajeroService`.
 2. **API de los listados** · Virginia · hacia el 14 de diciembre
    - `GET /api/estrellas`, `GET /api/estrellas/{id}/planetas`, `GET /api/planetas` y `GET /api/planetas/habitables`, en JSON. Ahora solo existen las páginas `/estrellas` y `/planetas`.
    - Para los habitables, usar el criterio que ya existe (`Espacio.enZonaHabitable`) en vez de escribir otro.

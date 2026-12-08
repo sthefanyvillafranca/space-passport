@@ -20,5 +20,9 @@ public interface SelloRepository extends JpaRepository<Sello, Long> {
 
     boolean existsByViajeroIdAndPlanetaId(Long viajeroId, Long planetaId);
 
+    boolean existsByViajeroId(Long viajeroId);
+
+    void deleteByViajeroId(Long viajeroId);
+
     boolean existsByPlanetaId(Long planetaId);
 }

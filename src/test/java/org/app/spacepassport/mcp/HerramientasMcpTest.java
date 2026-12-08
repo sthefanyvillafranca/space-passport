@@ -8,6 +8,7 @@ import org.app.spacepassport.service.BusquedaNasaService;
 import org.app.spacepassport.service.ImportacionNasaService;
 import org.app.spacepassport.service.PasaporteService;
 import org.app.spacepassport.service.SelloService;
+import org.app.spacepassport.service.ViajeroService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -46,6 +47,9 @@ class HerramientasMcpTest {
 
     @Mock
     private SelloService selloService;
+
+    @Mock
+    private ViajeroService viajeroService;
 
     @InjectMocks
     private HerramientasMcp herramientas;
@@ -99,7 +103,7 @@ class HerramientasMcpTest {
     void listarViajerosDevuelveSoloSuIdYSuNombre() {
         Viajero viajera = new Viajero("Viajera de prueba", LocalDate.of(2000, 1, 1), 60.0);
         viajera.setId(3L);
-        when(pasaporteService.obtenerTitulares()).thenReturn(List.of(viajera));
+        when(viajeroService.obtenerTodos()).thenReturn(List.of(viajera));
 
         assertEquals(List.of(new Titular(3L, "Viajera de prueba")), herramientas.listarViajeros());
     }

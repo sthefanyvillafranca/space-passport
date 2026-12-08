@@ -10,7 +10,7 @@ import org.app.spacepassport.pasaporte.Pasaporte;
 import org.app.spacepassport.pasaporte.SelloPasaporte;
 import org.app.spacepassport.pasaporte.VistaPrevia;
 import org.app.spacepassport.repository.SelloRepository;
-import org.app.spacepassport.repository.ViajeroRepository;
+import org.app.spacepassport.service.ViajeroService;
 import org.app.spacepassport.ruta.CalculadoraRuta;
 import org.app.spacepassport.ruta.Ruta;
 import org.app.spacepassport.service.PlanetaService;
@@ -41,7 +41,7 @@ class PasaporteServiceImplTest {
     private static final Clock RELOJ = Clock.fixed(Instant.parse("2026-01-01T10:00:00Z"), ZoneOffset.UTC);
 
     @Mock
-    private ViajeroRepository viajeroRepository;
+    private ViajeroService viajeroService;
 
     @Mock
     private SelloRepository selloRepository;
@@ -54,7 +54,7 @@ class PasaporteServiceImplTest {
     @BeforeEach
     void crearServicio() {
         pasaporteService = new PasaporteServiceImpl(
-                viajeroRepository, selloRepository, planetaService, new CalculadoraFicha(), new CalculadoraRuta(), RELOJ);
+                viajeroService, selloRepository, planetaService, new CalculadoraFicha(), new CalculadoraRuta(), RELOJ);
     }
 
     @Test
@@ -64,7 +64,7 @@ class PasaporteServiceImplTest {
                 new Estrella("TRAPPIST-1", 2566.0, 12.42988881, 346.6263919, -5.0434618));
         Planeta proximaCenB = new Planeta("Proxima Cen b", 1.02, 1.055, 11.18465, 0.641, 2016, "Radial Velocity",
                 new Estrella("Proxima Cen", 2900.0, 1.30119, 217.3934657, -62.6761821));
-        when(viajeroRepository.findById(1L)).thenReturn(Optional.of(viajera));
+        when(viajeroService.obtenerPorId(1L)).thenReturn(viajera);
         when(selloRepository.findByViajeroIdOrderByFechaAscIdAsc(1L)).thenReturn(List.of(
                 new Sello(LocalDate.of(2026, 12, 1), viajera, trappist1e),
                 new Sello(LocalDate.of(2026, 12, 3), viajera, proximaCenB)));
@@ -81,7 +81,7 @@ class PasaporteServiceImplTest {
         Viajero viajera = new Viajero("Viajera de ejemplo", LocalDate.of(2006, 1, 1), 60.0);
         Planeta trappist1e = new Planeta("TRAPPIST-1 e", 0.92, 0.692, 6.101013, 0.646, 2017, "Transit",
                 new Estrella("TRAPPIST-1", 2566.0, 12.42988881));
-        when(viajeroRepository.findById(1L)).thenReturn(Optional.of(viajera));
+        when(viajeroService.obtenerPorId(1L)).thenReturn(viajera);
         when(planetaService.obtenerPorId(7L)).thenReturn(trappist1e);
 
         VistaPrevia vistaPrevia = pasaporteService.vistaPrevia(1L, 7L);
@@ -98,7 +98,7 @@ class PasaporteServiceImplTest {
         Planeta trappist1e = new Planeta("TRAPPIST-1 e", 0.92, 0.692, 6.101013, 0.646, 2017, "Transit",
                 new Estrella("TRAPPIST-1", 2566.0, 12.42988881));
         Sello sello = new Sello(LocalDate.of(2025, 12, 31), viajera, trappist1e);
-        when(viajeroRepository.findById(1L)).thenReturn(Optional.of(viajera));
+        when(viajeroService.obtenerPorId(1L)).thenReturn(viajera);
         when(selloRepository.findByViajeroIdOrderByFechaAscIdAsc(1L)).thenReturn(List.of(sello));
 
         Pasaporte pasaporte = pasaporteService.obtener(1L);
@@ -120,7 +120,7 @@ class PasaporteServiceImplTest {
                 new Estrella("TRAPPIST-1", 2566.0, 12.42988881));
         Planeta proximaCenB = new Planeta("Proxima Cen b", 1.02, 1.055, 11.18465, 0.641, 2016, "Radial Velocity",
                 new Estrella("Proxima Cen", 2900.0, 1.30119));
-        when(viajeroRepository.findById(1L)).thenReturn(Optional.of(viajera));
+        when(viajeroService.obtenerPorId(1L)).thenReturn(viajera);
         when(selloRepository.findByViajeroIdOrderByFechaAscIdAsc(1L)).thenReturn(List.of(
                 new Sello(LocalDate.of(2025, 12, 1), viajera, trappist1e),
                 new Sello(LocalDate.of(2025, 12, 3), viajera, proximaCenB)));
@@ -135,7 +135,7 @@ class PasaporteServiceImplTest {
     @Test
     void elAnioDeNacimientoNoDependeDeSiYaHaCumplidoAnios() {
         Viajero nacidaEnDiciembre = new Viajero("Nacida en diciembre", LocalDate.of(2006, 12, 20), 60.0);
-        when(viajeroRepository.findById(2L)).thenReturn(Optional.of(nacidaEnDiciembre));
+        when(viajeroService.obtenerPorId(2L)).thenReturn(nacidaEnDiciembre);
         when(selloRepository.findByViajeroIdOrderByFechaAscIdAsc(2L)).thenReturn(List.of());
 
         Pasaporte pasaporte = pasaporteService.obtener(2L);
@@ -145,19 +145,8 @@ class PasaporteServiceImplTest {
     }
 
     @Test
-    void emitirGuardaUnViajeroConSusDatos() {
-        when(viajeroRepository.save(any(Viajero.class))).thenAnswer(invocacion -> invocacion.getArgument(0));
-
-        Viajero viajero = pasaporteService.emitir("Viajera de prueba", LocalDate.of(2004, 3, 14), 58.0);
-
-        assertEquals("Viajera de prueba", viajero.getNombre());
-        assertEquals(LocalDate.of(2004, 3, 14), viajero.getFechaNacimiento());
-        assertEquals(58.0, viajero.getPeso());
-    }
-
-    @Test
     void pasaporteDeViajeroInexistenteLanzaExcepcion() {
-        when(viajeroRepository.findById(99L)).thenReturn(Optional.empty());
+        when(viajeroService.obtenerPorId(99L)).thenThrow(new RecursoNoEncontradoException("No existe"));
 
         assertThrows(RecursoNoEncontradoException.class, () -> pasaporteService.obtener(99L));
     }

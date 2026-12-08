@@ -6,9 +6,9 @@ import org.app.spacepassport.model.Planeta;
 import org.app.spacepassport.model.Sello;
 import org.app.spacepassport.model.Viajero;
 import org.app.spacepassport.repository.SelloRepository;
-import org.app.spacepassport.repository.ViajeroRepository;
 import org.app.spacepassport.service.PlanetaService;
 import org.app.spacepassport.service.SelloService;
+import org.app.spacepassport.service.ViajeroService;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,14 +21,14 @@ import java.time.LocalDate;
 public class SelloServiceImpl implements SelloService {
 
     private final SelloRepository selloRepository;
-    private final ViajeroRepository viajeroRepository;
+    private final ViajeroService viajeroService;
     private final PlanetaService planetaService;
     private final Clock reloj;
 
-    public SelloServiceImpl(SelloRepository selloRepository, ViajeroRepository viajeroRepository,
+    public SelloServiceImpl(SelloRepository selloRepository, ViajeroService viajeroService,
                             PlanetaService planetaService, Clock reloj) {
         this.selloRepository = selloRepository;
-        this.viajeroRepository = viajeroRepository;
+        this.viajeroService = viajeroService;
         this.planetaService = planetaService;
         this.reloj = reloj;
     }
@@ -36,8 +36,7 @@ public class SelloServiceImpl implements SelloService {
     @Override
     @Transactional
     public Sello sellar(Long viajeroId, Long planetaId) {
-        Viajero viajero = viajeroRepository.findById(viajeroId)
-                .orElseThrow(() -> new RecursoNoEncontradoException("No existe el viajero con id " + viajeroId));
+        Viajero viajero = viajeroService.obtenerPorId(viajeroId);
         Planeta planeta = planetaService.obtenerPorId(planetaId);
         if (selloRepository.existsByViajeroIdAndPlanetaId(viajeroId, planetaId)) {
             throw yaSellado(planeta);

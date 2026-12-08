@@ -8,8 +8,8 @@ import org.springframework.format.annotation.DateTimeFormat;
 
 import java.time.LocalDate;
 
-// Datos del formulario "Emitir pasaporte"; las validaciones van aquí para no tocar la entidad Viajero
-public class FormularioPasaporte {
+// Datos de los formularios de alta y edición de viajero; las validaciones van aquí para no tocar la entidad Viajero
+public class FormularioViajero {
 
     @NotBlank(message = "El nombre es obligatorio")
     private String nombre;
