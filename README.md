@@ -23,6 +23,7 @@ La base de datos `space_passport` se crea sola, y la primera vez se cargan 4 pla
 | `/viajeros/{id}/pasaporte` | El pasaporte, con dos pestañas: **Mi pasaporte** (tarjetas y ruta) y **Elegir destino** (catálogo, buscador de la NASA, destacados, planeta al azar y planetas del año en que naciste) |
 | `/viajeros` | Gestionar viajeros: listar, crear, editar, borrar (con todos sus sellos, tras confirmar) y abrir su pasaporte |
 | `/planetas`, `/estrellas` | Ver, crear, editar y borrar planetas y estrellas |
+| `/estadisticas` | Gráfico de planetas descubiertos por año, con datos agrupados de NASA Exoplanet Archive |
 
 El alta desde `/pasaporte/nuevo` y la gestión de viajeros usan el mismo `ViajeroService`, igual que el pasaporte, los sellos y el MCP.
 
@@ -79,6 +80,11 @@ Claude    ──▶ mcp/             (herramientas para una IA)
 | POST | `/api/nasa/planetas` | Traer un planeta al catálogo: `{"nombre": "Kepler-22 b"}` |
 | GET | `/api/nasa/planetas/aleatorio` | Un planeta al azar |
 | GET | `/api/nasa/planetas/descubiertos/{anio}` | Planetas descubiertos ese año |
+| GET | `/api/nasa/planetas/estadisticas/descubrimientos` | Total de planetas descubiertos por año (`disc_year`) |
+
+## Colección Postman
+
+Importa `docs/postman/Space-Passport.postman_collection.json` en Postman. Usa la variable `baseUrl` (por defecto `http://localhost:8080`) y ejecuta las peticiones en orden; las pruebas guardan automáticamente los identificadores de viajero, planeta y sello para las llamadas siguientes. Las peticiones que llaman a NASA requieren conexión a Internet.
 
 Los errores llegan como JSON con un campo `detail`: 404 (no existe), 409 (ya está sellado), 400 (datos no válidos) y 503 (la NASA no responde).
 

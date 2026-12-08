@@ -25,4 +25,9 @@ public class CatalogoNasa {
     public List<PlanetaNasa> descubiertosEn(int anio) {
         return clienteNasa.consultar(ConsultaNasa.descubiertosEn(anio));
     }
+
+    @Cacheable(cacheNames = "estadisticasDescubrimientos")
+    public List<EstadisticaDescubrimientos> estadisticasDescubrimientos() {
+        return clienteNasa.consultarEstadisticas(ConsultaNasa.estadisticasDescubrimientos());
+    }
 }

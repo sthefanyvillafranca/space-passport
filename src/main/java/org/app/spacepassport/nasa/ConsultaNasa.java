@@ -45,6 +45,11 @@ public final class ConsultaNasa {
         return "select " + COLUMNAS_POR_ANIO + " from pscomppars where disc_year = " + anio;
     }
 
+    public static String estadisticasDescubrimientos() {
+        return "select disc_year, count(pl_name) as total from pscomppars "
+                + "where disc_year is not null group by disc_year order by disc_year";
+    }
+
     static String validar(String texto) {
         String limpio = texto == null ? "" : texto.trim();
         if (!TEXTO_PERMITIDO.matcher(limpio).matches()) {

@@ -35,6 +35,12 @@ public class PlanetaServiceImpl implements PlanetaService {
     }
 
     @Override
+    public List<Planeta> obtenerPorEstrella(Long estrellaId) {
+        estrellaService.obtenerPorId(estrellaId);
+        return planetaRepository.findAllByEstrellaIdOrderByNombreAsc(estrellaId);
+    }
+
+    @Override
     public Planeta obtenerPorId(Long id) {
         return planetaRepository.findById(id)
                 .orElseThrow(() -> new RecursoNoEncontradoException("No existe el planeta con id " + id));

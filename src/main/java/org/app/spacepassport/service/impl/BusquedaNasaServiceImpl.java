@@ -9,6 +9,7 @@ import org.app.spacepassport.nasa.ConsultaNasa;
 import org.app.spacepassport.nasa.Curiosidades;
 import org.app.spacepassport.nasa.Descubierto;
 import org.app.spacepassport.nasa.Descubrimientos;
+import org.app.spacepassport.nasa.EstadisticaDescubrimientos;
 import org.app.spacepassport.nasa.PlanetaNasa;
 import org.app.spacepassport.nasa.ResultadoNasa;
 import org.app.spacepassport.repository.PlanetaRepository;
@@ -86,6 +87,11 @@ public class BusquedaNasaServiceImpl implements BusquedaNasaService {
                 .map(this::aDescubierto)
                 .toList();
         return new Descubrimientos(anio, descubiertos.size(), masCercanos);
+    }
+
+    @Override
+    public List<EstadisticaDescubrimientos> estadisticasDescubrimientos() {
+        return catalogoNasa.estadisticasDescubrimientos();
     }
 
     private ResultadoNasa aResultado(PlanetaNasa planeta) {

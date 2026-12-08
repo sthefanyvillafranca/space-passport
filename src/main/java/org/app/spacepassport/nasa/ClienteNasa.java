@@ -28,4 +28,16 @@ public class ClienteNasa {
             throw new ServicioExternoException("No se ha podido consultar la NASA. Inténtalo de nuevo en un momento", e);
         }
     }
+
+    public List<EstadisticaDescubrimientos> consultarEstadisticas(String consultaAdql) {
+        try {
+            EstadisticaDescubrimientos[] filas = restClient.get()
+                    .uri("?query={consulta}&format=json", consultaAdql)
+                    .retrieve()
+                    .body(EstadisticaDescubrimientos[].class);
+            return filas == null ? List.of() : List.of(filas);
+        } catch (RestClientException e) {
+            throw new ServicioExternoException("No se han podido consultar las estadísticas de la NASA", e);
+        }
+    }
 }

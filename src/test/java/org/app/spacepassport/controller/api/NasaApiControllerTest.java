@@ -7,6 +7,7 @@ import org.app.spacepassport.model.Planeta;
 import org.app.spacepassport.nasa.Descubierto;
 import org.app.spacepassport.nasa.Descubrimientos;
 import org.app.spacepassport.nasa.ResultadoNasa;
+import org.app.spacepassport.nasa.EstadisticaDescubrimientos;
 import org.app.spacepassport.service.BusquedaNasaService;
 import org.app.spacepassport.service.ImportacionNasaService;
 import org.junit.jupiter.api.Test;
@@ -90,6 +91,19 @@ class NasaApiControllerTest {
                 .andExpect(jsonPath("$.planetas[0].nombre").value("51 Peg b"))
                 .andExpect(jsonPath("$.planetas[0].curiosidad").value("Su año dura 4,2 días terrestres"))
                 .andExpect(jsonPath("$.planetas[0].distanciaAniosLuz").value(50.43));
+    }
+
+    @Test
+    void estadisticasDevuelveDescubrimientosAgrupadosPorAnio() throws Exception {
+        when(busquedaNasaService.estadisticasDescubrimientos()).thenReturn(List.of(
+                new EstadisticaDescubrimientos(1992, 6L), new EstadisticaDescubrimientos(2025, 310L)));
+
+        mockMvc.perform(get("/api/nasa/planetas/estadisticas/descubrimientos"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].anio").value(1992))
+                .andExpect(jsonPath("$[0].total").value(6))
+                .andExpect(jsonPath("$[1].anio").value(2025))
+                .andExpect(jsonPath("$[1].total").value(310));
     }
 
     @Test

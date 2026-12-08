@@ -8,6 +8,8 @@ public interface PlanetaService {
 
     List<Planeta> obtenerTodos();
 
+    List<Planeta> obtenerPorEstrella(Long estrellaId);
+
     Planeta obtenerPorId(Long id);
 
     Planeta crear(Planeta planeta, Long estrellaId);

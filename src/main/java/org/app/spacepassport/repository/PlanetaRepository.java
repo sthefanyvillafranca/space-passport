@@ -17,6 +17,9 @@ public interface PlanetaRepository extends JpaRepository<Planeta, Long> {
     @EntityGraph(attributePaths = "estrella")
     List<Planeta> findAllByOrderByNombreAsc();
 
+    @EntityGraph(attributePaths = "estrella")
+    List<Planeta> findAllByEstrellaIdOrderByNombreAsc(Long estrellaId);
+
     boolean existsByNombreIgnoreCase(String nombre);
 
     boolean existsByNombreIgnoreCaseAndIdNot(String nombre, Long id);
