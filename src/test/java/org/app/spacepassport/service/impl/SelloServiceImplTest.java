@@ -1,6 +1,7 @@
 package org.app.spacepassport.service.impl;
 
 import org.app.spacepassport.exception.OperacionNoPermitidaException;
+import org.app.spacepassport.exception.RecursoNoEncontradoException;
 import org.app.spacepassport.model.Estrella;
 import org.app.spacepassport.model.Planeta;
 import org.app.spacepassport.model.Sello;
@@ -94,7 +95,7 @@ class SelloServiceImplTest {
 
     @Test
     void sellarConViajeroInexistenteLanzaExcepcion() {
-        when(viajeroService.obtenerPorId(99L)).thenThrow(new org.app.spacepassport.exception.RecursoNoEncontradoException("No existe"));
+        when(viajeroService.obtenerPorId(99L)).thenThrow(new RecursoNoEncontradoException("No existe el viajero con id 99"));
 
         assertThrows(RecursoNoEncontradoException.class, () -> selloService.sellar(99L, 7L));
     }
