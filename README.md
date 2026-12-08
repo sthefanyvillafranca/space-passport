@@ -21,8 +21,10 @@ La base de datos `space_passport` se crea sola, y la primera vez se cargan 4 pla
 |---|---|
 | `/pasaporte/nuevo` | Emitir un pasaporte (nombre, fecha de nacimiento y peso) |
 | `/viajeros/{id}/pasaporte` | El pasaporte, con dos pestañas: **Mi pasaporte** (tarjetas y ruta) y **Elegir destino** (catálogo, buscador de la NASA, destacados, planeta al azar y planetas del año en que naciste) |
-| `/viajeros` | Gestionar viajeros: listar, crear, editar, borrar si aún no tienen sellos y abrir su pasaporte |
+| `/viajeros` | Gestionar viajeros: listar, crear, editar, borrar (con todos sus sellos, tras confirmar) y abrir su pasaporte |
 | `/planetas`, `/estrellas` | Ver, crear, editar y borrar planetas y estrellas |
+
+El alta desde `/pasaporte/nuevo` y la gestión de viajeros usan el mismo `ViajeroService`, igual que el pasaporte, los sellos y el MCP.
 
 ## Cómo está organizado
 
@@ -71,7 +73,8 @@ Claude    ──▶ mcp/             (herramientas para una IA)
 | GET | `/api/viajeros/{id}/fichas/{planetaId}` | Tarjeta de un planeta sin sellarlo |
 | POST | `/api/viajeros/{id}/sellos` | Sellar: `{"planetaId": 2}` |
 | DELETE | `/api/viajeros/{id}/sellos/{selloId}` | Quitar un sello |
-| POST | `/api/viajeros` | Crear viajero: `{"nombre":"Ada","fechaNacimiento":"2000-01-01","peso":60}` |
+| POST | `/api/viajeros` | Crear viajero: `{"nombre":"Ada","fechaNacimiento":"2000-01-01","peso":60}`. Responde 201 con la cabecera `Location` |
+| GET | `/api/viajeros/{id}` | Un viajero: id, nombre, fecha de nacimiento y peso |
 | GET | `/api/nasa/planetas?nombre=Kepler` | Buscar en la NASA |
 | POST | `/api/nasa/planetas` | Traer un planeta al catálogo: `{"nombre": "Kepler-22 b"}` |
 | GET | `/api/nasa/planetas/aleatorio` | Un planeta al azar |
@@ -92,5 +95,3 @@ El proyecto no usa ninguna clave de IA: es la IA la que llama al servidor. Por s
 ```
 
 `SpacePassportApplicationTests` necesita MySQL arrancado; el resto no. En GitHub, cada push ejecuta todas las pruebas con una base de datos MariaDB temporal.
-
-El alta desde `/pasaporte/nuevo` y la gestión de viajeros usan el mismo `ViajeroService`. Al eliminar un viajero, la confirmación avisa de que también se borrarán todos los sellos de su pasaporte.

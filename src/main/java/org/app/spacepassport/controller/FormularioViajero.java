@@ -8,6 +8,7 @@ import org.springframework.format.annotation.DateTimeFormat;
 
 import java.time.LocalDate;
 
+// Datos de los formularios de alta y edición de viajero; las validaciones van aquí para no tocar la entidad Viajero
 public class FormularioViajero {
 
     @NotBlank(message = "El nombre es obligatorio")
@@ -18,6 +19,7 @@ public class FormularioViajero {
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     private LocalDate fechaNacimiento;
 
+    // kilos
     @NotNull(message = "El peso es obligatorio")
     @Positive(message = "El peso debe ser mayor que 0")
     private Double peso;
