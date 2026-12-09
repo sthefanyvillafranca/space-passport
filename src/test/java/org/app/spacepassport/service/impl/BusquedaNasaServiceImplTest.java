@@ -126,9 +126,9 @@ class BusquedaNasaServiceImplTest {
                 busquedaNasaService.descubiertosEn(1999).planetas().get(0).curiosidad());
     }
 
-    // 2016: la NASA tiene más de 1.500; se cuentan todos pero solo se devuelven los 12 más cercanos
+    // 2016: la NASA tiene más de 1.500; el resumen incluye todos los planetas, no solo el total
     @Test
-    void losDescubiertosCuentanTodosPeroDevuelvenSoloDoce() {
+    void losDescubiertosIncluyenTodosLosPlanetasYLosOrdenanPorCercania() {
         when(catalogoNasa.descubiertosEn(2016)).thenReturn(IntStream.rangeClosed(1, 20)
                 .mapToObj(numero -> conDistancia("Planeta " + numero, (double) numero))
                 .toList());
@@ -137,7 +137,7 @@ class BusquedaNasaServiceImplTest {
         Descubrimientos descubrimientos = busquedaNasaService.descubiertosEn(2016);
 
         assertEquals(20, descubrimientos.total());
-        assertEquals(12, descubrimientos.planetas().size());
+        assertEquals(20, descubrimientos.planetas().size());
         assertEquals("Planeta 1", descubrimientos.planetas().get(0).nombre());
     }
 

@@ -28,7 +28,6 @@ import java.util.random.RandomGenerator;
 public class BusquedaNasaServiceImpl implements BusquedaNasaService {
 
     private static final int MAXIMO_RESULTADOS = 15;
-    private static final int MAXIMO_DESCUBIERTOS = 12;
     // Los primeros exoplanetas confirmados, los de PSR B1257+12, se anunciaron en 1992
     private static final int PRIMER_ANIO_CON_DESCUBRIMIENTOS = 1992;
 
@@ -83,7 +82,6 @@ public class BusquedaNasaServiceImpl implements BusquedaNasaService {
                 .thenComparing(PlanetaNasa::nombre);
         List<Descubierto> masCercanos = descubiertos.stream()
                 .sorted(porCercania)
-                .limit(MAXIMO_DESCUBIERTOS)
                 .map(this::aDescubierto)
                 .toList();
         return new Descubrimientos(anio, descubiertos.size(), masCercanos);
@@ -106,7 +104,8 @@ public class BusquedaNasaServiceImpl implements BusquedaNasaService {
 
     private Descubierto aDescubierto(PlanetaNasa planeta) {
         return new Descubierto(planeta.nombre(), planeta.estrella(), idEnElCatalogo(planeta.nombre()),
-                Curiosidades.de(planeta), aniosLuz(planeta.distancia()));
+                Curiosidades.de(planeta), aniosLuz(planeta.distancia()), planeta.anioDescubrimiento(),
+                planeta.radio(), planeta.masa(), planeta.periodoOrbital(), planeta.energiaRecibida(), planeta.metodo());
     }
 
     private Double aniosLuz(Double parsecs) {

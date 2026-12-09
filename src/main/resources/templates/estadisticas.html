@@ -13,6 +13,25 @@
             <canvas id="grafico-descubrimientos" aria-label="Planetas descubiertos por año" role="img"></canvas>
         </div>
     </div>
+
+    <section class="mt-5" aria-labelledby="wrapped-titulo">
+        <div class="d-flex flex-column flex-md-row align-items-md-end justify-content-between gap-3 mb-3">
+            <div>
+                <p class="text-uppercase small fw-semibold text-primary mb-1">Tu año en el universo</p>
+                <h2 class="h3 mb-1" id="wrapped-titulo">Wrapped de descubrimientos</h2>
+                <p class="text-body-secondary mb-0">Elige un año y descubre todos los planetas anunciados entonces.</p>
+            </div>
+            <div style="min-width: 220px">
+                <label class="form-label" for="anio-wrapped">Año de descubrimiento</label>
+                <select class="form-select" id="anio-wrapped" disabled>
+                    <option value="">Cargando años disponibles…</option>
+                </select>
+            </div>
+        </div>
+        <div class="alert alert-danger d-none" id="error-wrapped" role="alert"></div>
+        <div class="text-body-secondary py-3" id="estado-wrapped" aria-live="polite">Elige un año para ver sus planetas.</div>
+        <div class="row g-3" id="planetas-wrapped"></div>
+    </section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 <script>
@@ -22,6 +41,13 @@
             return respuesta.json();
         })
         .then(datos => {
+            const selectorAnio = document.getElementById('anio-wrapped');
+            const anios = [...new Set(datos.map(fila => fila.anio).filter(Boolean))].sort((a, b) => b - a);
+            selectorAnio.innerHTML = '<option value="">Selecciona un año…</option>'
+                + anios.map(anio => `<option value="${anio}">${anio}</option>`).join('');
+            selectorAnio.disabled = false;
+            selectorAnio.addEventListener('change', () => cargarWrapped(selectorAnio.value));
+
             new Chart(document.getElementById('grafico-descubrimientos'), {
                 type: 'bar',
                 data: {
@@ -37,6 +63,21 @@
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false,
+                        axis: 'x'
+                    },
+                    plugins: {
+                        tooltip: {
+                            enabled: true,
+                            callbacks: {
+                                title: elementos => 'Año ' + elementos[0].label,
+                                label: elemento => 'Planetas descubiertos: '
+                                    + new Intl.NumberFormat('es-ES').format(elemento.parsed.y)
+                            }
+                        }
+                    },
                     scales: {
                         x: { title: { display: true, text: 'Año de descubrimiento' } },
                         y: { beginAtZero: true, title: { display: true, text: 'Número de planetas' } }
@@ -48,7 +89,80 @@
             const aviso = document.getElementById('error-estadisticas');
             aviso.textContent = error.message;
             aviso.classList.remove('d-none');
+            document.getElementById('anio-wrapped').innerHTML = '<option value="">Años no disponibles</option>';
         });
+
+    async function cargarWrapped(anio) {
+        const estado = document.getElementById('estado-wrapped');
+        const lista = document.getElementById('planetas-wrapped');
+        const aviso = document.getElementById('error-wrapped');
+        aviso.classList.add('d-none');
+        lista.replaceChildren();
+        if (!anio) {
+            estado.textContent = 'Elige un año para ver sus planetas.';
+            return;
+        }
+        estado.textContent = 'Buscando los descubrimientos de ' + anio + '…';
+        try {
+            const respuesta = await fetch('/api/nasa/planetas/descubiertos/' + encodeURIComponent(anio));
+            if (!respuesta.ok) throw new Error('No se pudieron cargar los planetas (' + respuesta.status + ').');
+            const datos = await respuesta.json();
+            estado.textContent = datos.total === 0
+                ? 'No hay planetas registrados para ' + anio + '.'
+                : datos.total + (datos.total === 1 ? ' planeta descubierto en ' : ' planetas descubiertos en ') + anio;
+            datos.planetas.forEach(planeta => {
+                const columna = document.createElement('div');
+                columna.className = 'col-12 col-md-6 col-xl-4';
+                const tarjeta = document.createElement('article');
+                tarjeta.className = 'card h-100 p-3';
+                const titulo = document.createElement('h3');
+                titulo.className = 'h5 mb-1';
+                titulo.textContent = planeta.nombre;
+                tarjeta.append(titulo);
+                if (planeta.estrella) {
+                    const estrella = document.createElement('p');
+                    estrella.className = 'text-body-secondary mb-3';
+                    estrella.textContent = 'Estrella: ' + planeta.estrella;
+                    tarjeta.append(estrella);
+                }
+                const detalles = [
+                    ['Año', planeta.anioDescubrimiento],
+                    ['Radio', planeta.radio == null ? null : planeta.radio + ' radios terrestres'],
+                    ['Masa', planeta.masa == null ? null : planeta.masa + ' masas terrestres'],
+                    ['Periodo orbital', planeta.periodoOrbital == null ? null : planeta.periodoOrbital + ' días'],
+                    ['Energía recibida', planeta.energiaRecibida == null ? null : planeta.energiaRecibida + ' veces la de la Tierra'],
+                    ['Distancia', planeta.distanciaAniosLuz == null ? null : planeta.distanciaAniosLuz + ' años luz'],
+                    ['Método', planeta.metodo]
+                ].filter(([, valor]) => valor != null);
+                if (detalles.length) {
+                    const listaDetalles = document.createElement('dl');
+                    listaDetalles.className = 'row small mb-0';
+                    detalles.forEach(([etiqueta, valor]) => {
+                        const termino = document.createElement('dt');
+                        termino.className = 'col-5 text-body-secondary fw-normal';
+                        termino.textContent = etiqueta;
+                        const dato = document.createElement('dd');
+                        dato.className = 'col-7 mb-2';
+                        dato.textContent = valor;
+                        listaDetalles.append(termino, dato);
+                    });
+                    tarjeta.append(listaDetalles);
+                }
+                if (planeta.curiosidad) {
+                    const curiosidad = document.createElement('p');
+                    curiosidad.className = 'small border-top pt-3 mt-2 mb-0';
+                    curiosidad.textContent = planeta.curiosidad;
+                    tarjeta.append(curiosidad);
+                }
+                columna.append(tarjeta);
+                lista.append(columna);
+            });
+        } catch (error) {
+            estado.textContent = '';
+            aviso.textContent = error.message;
+            aviso.classList.remove('d-none');
+        }
+    }
 </script>
 </body>
 </html>
