@@ -14,6 +14,7 @@ import java.util.List;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.hamcrest.Matchers.nullValue;
 import static org.mockito.Mockito.when;
 
 @WebMvcTest(PlanetaApiController.class)
@@ -37,15 +38,13 @@ class PlanetaApiControllerTest {
                 .andExpect(jsonPath("$", org.hamcrest.Matchers.hasSize(3)))
                 .andExpect(jsonPath("$[0].habitable").value(true))
                 .andExpect(jsonPath("$[1].habitable").value(false))
-                .andExpect(jsonPath("$[2].habitable").value(false));
+                // Sin la energía que recibe no se puede saber: null, igual que en la ficha
+                .andExpect(jsonPath("$[2].habitable").value(nullValue()));
     }
 
     @Test
-    void habitablesSoloDevuelveRocososEnLaZona() throws Exception {
-        when(planetaService.obtenerTodos()).thenReturn(List.of(
-                planeta("TRAPPIST-1 e", 0.92, 0.646),
-                planeta("Kepler-22 b", 2.4, 1.0),
-                planeta("Rocoso fuera de zona", 1.0, 2.0)));
+    void habitablesDevuelveLosQueEligeElServicio() throws Exception {
+        when(planetaService.obtenerHabitables()).thenReturn(List.of(planeta("TRAPPIST-1 e", 0.92, 0.646)));
 
         mockMvc.perform(get("/api/planetas/habitables"))
                 .andExpect(status().isOk())

@@ -228,7 +228,7 @@
           ],
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/api/nasa/planetas/estadisticas/descubrimientos"
+            "url": "{{baseUrl}}/api/estadisticas/por-anio"
           }
         },
         {

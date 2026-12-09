@@ -16,7 +16,7 @@
 </main>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 <script>
-    fetch('/api/nasa/planetas/estadisticas/descubrimientos')
+    fetch('/api/estadisticas/por-anio')
         .then(respuesta => {
             if (!respuesta.ok) throw new Error('No se pudieron cargar las estadísticas (' + respuesta.status + ').');
             return respuesta.json();

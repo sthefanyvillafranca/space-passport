@@ -24,9 +24,6 @@ public class PlanetaApiController {
 
     @GetMapping("/habitables")
     public List<PlanetaCatalogoResumen> habitables() {
-        return planetaService.obtenerTodos().stream()
-                .filter(PlanetaCatalogoResumen::esHabitable)
-                .map(planeta -> PlanetaCatalogoResumen.desde(planeta, true))
-                .toList();
+        return planetaService.obtenerHabitables().stream().map(PlanetaCatalogoResumen::desde).toList();
     }
 }

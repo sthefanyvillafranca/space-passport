@@ -3,6 +3,7 @@ package org.app.spacepassport.service.impl;
 import org.app.spacepassport.exception.NombreDuplicadoException;
 import org.app.spacepassport.exception.OperacionNoPermitidaException;
 import org.app.spacepassport.exception.RecursoNoEncontradoException;
+import org.app.spacepassport.ficha.Espacio;
 import org.app.spacepassport.model.Planeta;
 import org.app.spacepassport.repository.PlanetaRepository;
 import org.app.spacepassport.repository.SelloRepository;
@@ -38,6 +39,14 @@ public class PlanetaServiceImpl implements PlanetaService {
     public List<Planeta> obtenerPorEstrella(Long estrellaId) {
         estrellaService.obtenerPorId(estrellaId);
         return planetaRepository.findAllByEstrellaIdOrderByNombreAsc(estrellaId);
+    }
+
+    // Con la misma regla que la ficha del pasaporte
+    @Override
+    public List<Planeta> obtenerHabitables() {
+        return obtenerTodos().stream()
+                .filter(planeta -> Boolean.TRUE.equals(Espacio.habitable(planeta.getEnergiaRecibida(), planeta.getRadio())))
+                .toList();
     }
 
     @Override

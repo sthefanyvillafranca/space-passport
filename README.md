@@ -80,7 +80,11 @@ Claude    ──▶ mcp/             (herramientas para una IA)
 | POST | `/api/nasa/planetas` | Traer un planeta al catálogo: `{"nombre": "Kepler-22 b"}` |
 | GET | `/api/nasa/planetas/aleatorio` | Un planeta al azar |
 | GET | `/api/nasa/planetas/descubiertos/{anio}` | Planetas descubiertos ese año |
-| GET | `/api/nasa/planetas/estadisticas/descubrimientos` | Total de planetas descubiertos por año (`disc_year`) |
+| GET | `/api/estrellas` | Las estrellas del catálogo |
+| GET | `/api/estrellas/{id}/planetas` | Los planetas de una estrella |
+| GET | `/api/planetas` | Los planetas del catálogo, con si son habitables |
+| GET | `/api/planetas/habitables` | Solo los habitables: en la zona habitable y rocosos |
+| GET | `/api/estadisticas/por-anio` | Planetas descubiertos cada año según la NASA, para el gráfico |
 
 ## Colección Postman
 

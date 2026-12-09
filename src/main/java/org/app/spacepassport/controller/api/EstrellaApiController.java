@@ -1,6 +1,5 @@
 package org.app.spacepassport.controller.api;
 
-import org.app.spacepassport.model.Estrella;
 import org.app.spacepassport.service.EstrellaService;
 import org.app.spacepassport.service.PlanetaService;
 import org.springframework.web.bind.annotation.GetMapping;

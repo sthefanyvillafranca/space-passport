@@ -45,8 +45,9 @@ public final class ConsultaNasa {
         return "select " + COLUMNAS_POR_ANIO + " from pscomppars where disc_year = " + anio;
     }
 
+    // Renombra las columnas a anio y total: así el JSON de la NASA ya trae los nombres que devolvemos
     public static String estadisticasDescubrimientos() {
-        return "select disc_year, count(pl_name) as total from pscomppars "
+        return "select disc_year as anio, count(pl_name) as total from pscomppars "
                 + "where disc_year is not null group by disc_year order by disc_year";
     }
 

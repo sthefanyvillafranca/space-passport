@@ -3,7 +3,6 @@ package org.app.spacepassport.controller.api;
 import jakarta.validation.Valid;
 import org.app.spacepassport.nasa.Descubrimientos;
 import org.app.spacepassport.nasa.ResultadoNasa;
-import org.app.spacepassport.nasa.EstadisticaDescubrimientos;
 import org.app.spacepassport.pasaporte.PlanetaResumen;
 import org.app.spacepassport.service.BusquedaNasaService;
 import org.app.spacepassport.service.ImportacionNasaService;
@@ -44,11 +43,6 @@ public class NasaApiController {
     @GetMapping("/descubiertos/{anio}")
     public Descubrimientos descubiertosEn(@PathVariable int anio) {
         return busquedaNasaService.descubiertosEn(anio);
-    }
-
-    @GetMapping("/estadisticas/descubrimientos")
-    public List<EstadisticaDescubrimientos> estadisticasDescubrimientos() {
-        return busquedaNasaService.estadisticasDescubrimientos();
     }
 
     // Si el planeta ya estaba en el catálogo, devuelve el que había en vez de duplicarlo

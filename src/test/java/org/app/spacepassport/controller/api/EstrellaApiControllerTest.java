@@ -45,7 +45,6 @@ class EstrellaApiControllerTest {
 
     @Test
     void listarPlanetasDeUnaEstrellaUsaLaConsultaAcotada() throws Exception {
-        when(estrellaService.obtenerPorId(1L)).thenReturn(estrella(1L));
         when(planetaService.obtenerPorEstrella(1L)).thenReturn(List.of(
                 new Planeta("TRAPPIST-1 e", 0.92, 0.69, 6.1, 0.646, 2017, "Transit", estrella(1L))));
 
@@ -59,7 +58,8 @@ class EstrellaApiControllerTest {
 
     @Test
     void listarPlanetasDeUnaEstrellaInexistenteDevuelve404() throws Exception {
-        when(estrellaService.obtenerPorId(99L))
+        // El controlador solo llama a planetaService: comprobar que la estrella existe es tarea del servicio
+        when(planetaService.obtenerPorEstrella(99L))
                 .thenThrow(new RecursoNoEncontradoException("No existe la estrella con id 99"));
 
         mockMvc.perform(get("/api/estrellas/99/planetas"))

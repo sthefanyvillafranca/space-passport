@@ -18,7 +18,7 @@ public class CalculadoraFicha {
                 planeta.getNombre(),
                 estrella == null ? null : estrella.getNombre(),
                 tipo,
-                habitable(enZonaHabitable, tipo),
+                Espacio.habitable(planeta.getEnergiaRecibida(), planeta.getRadio()),
                 enZonaHabitable,
                 edadEnElPlaneta(viajero.diasVividos(), planeta.getPeriodoOrbital()),
                 gravedad,
@@ -69,20 +69,6 @@ public class CalculadoraFicha {
             return null;
         }
         return Espacio.enZonaHabitable(energiaRecibida);
-    }
-
-    // Un gigante gaseoso o un subneptuno en la zona habitable no tiene una superficie sólida donde vivir
-    private Boolean habitable(Boolean enZonaHabitable, TipoPlaneta tipo) {
-        if (enZonaHabitable == null) {
-            return null;
-        }
-        if (!enZonaHabitable) {
-            return false;
-        }
-        if (tipo == null) {
-            return null;
-        }
-        return tipo == TipoPlaneta.ROCOSO;
     }
 
     // El peso sale de la masa y del radio: basta con que uno de los dos sea estimado
