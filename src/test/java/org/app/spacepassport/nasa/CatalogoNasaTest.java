@@ -24,7 +24,7 @@ import static org.mockito.Mockito.when;
 class CatalogoNasaTest {
 
     private static final PlanetaNasa TRAPPIST_1_E = new PlanetaNasa(
-            "TRAPPIST-1 e", "TRAPPIST-1", null, null, null, null, null, 12.43, null, null, 2017, null, null, null);
+            "TRAPPIST-1 e", "TRAPPIST-1", null, null, null, null, null, 12.43, null, null, 2017, null, null, null, null);
 
     @Configuration
     @EnableCaching

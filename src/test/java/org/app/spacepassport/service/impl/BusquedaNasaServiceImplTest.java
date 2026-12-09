@@ -189,11 +189,11 @@ class BusquedaNasaServiceImplTest {
     }
 
     private static PlanetaNasa soloNombre(String nombre, String estrella) {
-        return new PlanetaNasa(nombre, estrella, null, null, null, null, null, null, null, null, 2014, null, null, null);
+        return new PlanetaNasa(nombre, estrella, null, null, null, null, null, null, null, null, 2014, null, null, null, null);
     }
 
     private static PlanetaNasa conDistancia(String nombre, Double distancia) {
         return new PlanetaNasa(nombre, "Estrella", null, null, null, null, null, distancia, null, null, 1999, null,
-                null, null);
+                null, null, null);
     }
 }

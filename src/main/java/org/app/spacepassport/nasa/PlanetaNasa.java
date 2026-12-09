@@ -17,6 +17,7 @@ public record PlanetaNasa(
         @JsonProperty("ra") Double ascensionRecta,
         @JsonProperty("dec") Double declinacion,
         @JsonProperty("disc_year") Integer anioDescubrimiento,
+        @JsonProperty("disc_pubdate") String fechaDescubrimiento,
         @JsonProperty("discoverymethod") String metodo,
         // "Mass", "Msini", "Msin(i)/sin(i)" o "M-R relationship"
         @JsonProperty("pl_bmassprov") String procedenciaMasa,

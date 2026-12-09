@@ -63,7 +63,7 @@ class ConsultaNasaTest {
     @Test
     void losDescubiertosDeUnAnioIncluyenLosDatosDeLasCuriosidadesYLaDistancia() {
         assertEquals(
-                "select pl_name,hostname,disc_year,pl_rade,pl_orbper,pl_insol,sy_dist,discoverymethod"
+                "select pl_name,hostname,disc_year,disc_pubdate,pl_rade,pl_bmasse,pl_orbper,pl_insol,sy_dist,discoverymethod"
                         + " from pscomppars where disc_year = 1999",
                 ConsultaNasa.descubiertosEn(1999));
     }

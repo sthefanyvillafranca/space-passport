@@ -82,7 +82,7 @@ class NasaApiControllerTest {
     void descubiertosDevuelveElTotalYLosMasCercanos() throws Exception {
         when(busquedaNasaService.descubiertosEn(1995)).thenReturn(new Descubrimientos(1995, 1,
                 List.of(new Descubierto("51 Peg b", "51 Peg", 3L, "Su año dura 4,2 días terrestres", 50.43,
-                        1995, 1.2, 0.46, 4.23, null, "Radial Velocity"))));
+                        1995, 1.2, 0.46, 4.23, null, "Radial Velocity", "1995-10-06"))));
 
         mockMvc.perform(get("/api/nasa/planetas/descubiertos/1995"))
                 .andExpect(status().isOk())

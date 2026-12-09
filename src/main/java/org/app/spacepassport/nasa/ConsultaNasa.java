@@ -15,7 +15,7 @@ public final class ConsultaNasa {
     private static final String COLUMNAS_BUSQUEDA = "pl_name,hostname,disc_year";
     // Datos para las tarjetas del resumen anual
     private static final String COLUMNAS_POR_ANIO = COLUMNAS_BUSQUEDA
-            + ",pl_rade,pl_bmasse,pl_orbper,pl_insol,sy_dist,discoverymethod";
+            + ",disc_pubdate,pl_rade,pl_bmasse,pl_orbper,pl_insol,sy_dist,discoverymethod";
     // pl_bmassprov y pl_rade_reflink dicen si la masa y el radio son medidos o estimados
     private static final String COLUMNAS_COMPLETAS = "pl_name,hostname,pl_rade,pl_bmasse,pl_orbper,pl_insol,st_teff,sy_dist,"
             + "ra,dec,disc_year,discoverymethod,pl_bmassprov,pl_rade_reflink";
