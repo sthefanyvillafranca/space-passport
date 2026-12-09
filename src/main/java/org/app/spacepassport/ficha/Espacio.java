@@ -28,4 +28,20 @@ public final class Espacio {
     public static boolean enZonaHabitable(double energiaRecibida) {
         return energiaRecibida >= ENERGIA_HABITABLE_MINIMA && energiaRecibida <= ENERGIA_HABITABLE_MAXIMA;
     }
+
+    // Habitable = en la zona habitable y además rocoso: un gigante gaseoso o un subneptuno no tiene
+    // una superficie sólida donde vivir. null si falta el dato que decide
+    public static Boolean habitable(Double energiaRecibida, Double radio) {
+        if (energiaRecibida == null) {
+            return null;
+        }
+        if (!enZonaHabitable(energiaRecibida)) {
+            return false;
+        }
+        TipoPlaneta tipo = TipoPlaneta.segunRadio(radio);
+        if (tipo == null) {
+            return null;
+        }
+        return tipo == TipoPlaneta.ROCOSO;
+    }
 }

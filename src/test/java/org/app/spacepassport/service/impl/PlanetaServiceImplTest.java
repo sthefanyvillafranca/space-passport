@@ -2,6 +2,7 @@ package org.app.spacepassport.service.impl;
 
 import org.app.spacepassport.exception.NombreDuplicadoException;
 import org.app.spacepassport.exception.OperacionNoPermitidaException;
+import org.app.spacepassport.exception.RecursoNoEncontradoException;
 import org.app.spacepassport.model.Estrella;
 import org.app.spacepassport.model.Planeta;
 import org.app.spacepassport.repository.PlanetaRepository;
@@ -13,6 +14,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -38,6 +40,27 @@ class PlanetaServiceImplTest {
 
     @InjectMocks
     private PlanetaServiceImpl planetaService;
+
+    @Test
+    void obtenerPorEstrellaInexistenteLanzaExcepcionYNoBuscaPlanetas() {
+        when(estrellaService.obtenerPorId(99L)).thenThrow(new RecursoNoEncontradoException("No existe la estrella con id 99"));
+
+        assertThrows(RecursoNoEncontradoException.class, () -> planetaService.obtenerPorEstrella(99L));
+        verify(planetaRepository, never()).findAllByEstrellaIdOrderByNombreAsc(any());
+    }
+
+    @Test
+    void obtenerHabitablesSoloDevuelveLosRocososEnLaZona() {
+        Estrella estrella = new Estrella("TRAPPIST-1", 2566.0, 12.43);
+        Planeta rocosoEnLaZona = new Planeta("TRAPPIST-1 e", 0.92, 0.692, 6.10, 0.646, 2017, "Transit", estrella);
+        Planeta subneptunoEnLaZona = new Planeta("Kepler-22 b", 2.4, 9.1, 289.9, 1.0, 2011, "Transit", estrella);
+        Planeta rocosoAbrasado = new Planeta("TRAPPIST-1 b", 1.12, 1.37, 1.51, 4.15, 2016, "Transit", estrella);
+        Planeta sinEnergia = new Planeta("Sin datos", 0.9, 1.0, 10.0, null, 2020, "Transit", estrella);
+        when(planetaRepository.findAllByOrderByNombreAsc())
+                .thenReturn(List.of(rocosoEnLaZona, subneptunoEnLaZona, rocosoAbrasado, sinEnergia));
+
+        assertEquals(List.of(rocosoEnLaZona), planetaService.obtenerHabitables());
+    }
 
     @Test
     void eliminarUnPlanetaSelladoLanzaExcepcionYNoBorra() {

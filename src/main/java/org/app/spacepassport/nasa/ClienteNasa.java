@@ -16,13 +16,22 @@ public class ClienteNasa {
         this.restClient = clienteHttpNasa;
     }
 
-    // La consulta va como variable de la URI para que se codifique entera (espacios, comillas, %)
     public List<PlanetaNasa> consultar(String consultaAdql) {
+        return pedirFilas(consultaAdql, PlanetaNasa[].class);
+    }
+
+    public List<EstadisticaDescubrimientos> consultarEstadisticas(String consultaAdql) {
+        return pedirFilas(consultaAdql, EstadisticaDescubrimientos[].class);
+    }
+
+    // Las dos consultas solo cambian en el tipo de fila que devuelve la NASA: T es ese tipo.
+    // La consulta va como variable de la URI para que se codifique entera (espacios, comillas, %)
+    private <T> List<T> pedirFilas(String consultaAdql, Class<T[]> tipoFilas) {
         try {
-            PlanetaNasa[] filas = restClient.get()
+            T[] filas = restClient.get()
                     .uri("?query={consulta}&format=json", consultaAdql)
                     .retrieve()
-                    .body(PlanetaNasa[].class);
+                    .body(tipoFilas);
             return filas == null ? List.of() : List.of(filas);
         } catch (RestClientException e) {
             throw new ServicioExternoException("No se ha podido consultar la NASA. Inténtalo de nuevo en un momento", e);

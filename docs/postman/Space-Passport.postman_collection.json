@@ -1,0 +1,432 @@
+{
+  "info": {
+    "_postman_id": "5f5e1f37-1db2-4911-8792-d8c71a4d350e",
+    "name": "Space-Passport API",
+    "description": "Pruebas GET y POST de Space-Passport. Configura baseUrl y ejecuta las peticiones en orden; los identificadores se guardan automáticamente en variables de colección.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Viajeros",
+      "item": [
+        {
+          "name": "POST Crear viajero de prueba",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Viajero creado (201)', () => pm.response.to.have.status(201));",
+                  "const data = pm.response.json();",
+                  "pm.collectionVariables.set('viajeroId', data.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Viajero Postman\",\n  \"fechaNacimiento\": \"1990-05-15\",\n  \"peso\": 70\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/viajeros"
+          }
+        },
+        {
+          "name": "GET Pasaporte del viajero",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Pasaporte encontrado', () => pm.response.to.have.status(200));",
+                  "pm.test('Incluye el viajero', () => pm.expect(pm.response.json().viajeroId).to.eql(Number(pm.collectionVariables.get('viajeroId'))));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/viajeros/{{viajeroId}}/pasaporte"
+          }
+        },
+        {
+          "name": "GET Ruta del viajero",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Ruta encontrada', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/viajeros/{{viajeroId}}/ruta"
+          }
+        },
+        {
+          "name": "POST Sellar planeta del catálogo (planetaId 1)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Sello creado', () => pm.response.to.have.status(201));",
+                  "const data = pm.response.json();",
+                  "if (data.sellos && data.sellos.length) pm.collectionVariables.set('selloId', data.sellos[data.sellos.length - 1].id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"planetaId\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/viajeros/{{viajeroId}}/sellos"
+          }
+        },
+        {
+          "name": "GET Ficha previa (planetaId 1)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Ficha encontrada', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/viajeros/{{viajeroId}}/fichas/1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "NASA Exoplanet Archive",
+      "item": [
+        {
+          "name": "GET Buscar planeta por nombre",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Búsqueda completada', () => pm.response.to.have.status(200));",
+                  "pm.test('La respuesta es una lista', () => pm.expect(pm.response.json()).to.be.an('array'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/nasa/planetas?nombre=Kepler-22",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "nasa",
+                "planetas"
+              ],
+              "query": [
+                {
+                  "key": "nombre",
+                  "value": "Kepler-22"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET Planeta aleatorio",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Sorteo completado', () => pm.response.to.have.status(200));",
+                  "pm.test('Incluye un planeta', () => pm.expect(pm.response.json().nombre).to.be.a('string'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/nasa/planetas/aleatorio"
+          }
+        },
+        {
+          "name": "GET Descubiertos en 2016",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Consulta completada', () => pm.response.to.have.status(200));",
+                  "pm.test('Devuelve el año solicitado', () => pm.expect(pm.response.json().anio).to.eql(2016));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/nasa/planetas/descubiertos/2016"
+          }
+        },
+        {
+          "name": "GET Estadísticas de descubrimientos por año",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Estadísticas disponibles', () => pm.response.to.have.status(200));",
+                  "pm.test('Incluye año y total', () => { const filas = pm.response.json(); pm.expect(filas).to.be.an('array'); if (filas.length) { pm.expect(filas[0]).to.have.property('anio'); pm.expect(filas[0]).to.have.property('total'); } });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/estadisticas/por-anio"
+          }
+        },
+        {
+          "name": "POST Importar planeta al catálogo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Planeta importado (201)', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('planetaId', pm.response.json().id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Kepler-22 b\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/nasa/planetas"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Listados del catálogo",
+      "item": [
+        {
+          "name": "GET Listar estrellas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estrellas disponibles (200)', () => pm.response.to.have.status(200));",
+                  "pm.test('La respuesta es una lista', () => pm.expect(pm.response.json()).to.be.an('array'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/estrellas"
+          }
+        },
+        {
+          "name": "GET Listar planetas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Planetas disponibles (200)', () => pm.response.to.have.status(200));",
+                  "pm.test('La respuesta es una lista', () => pm.expect(pm.response.json()).to.be.an('array'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/planetas"
+          }
+        },
+        {
+          "name": "GET Listar planetas habitables",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Habitables (200)', () => pm.response.to.have.status(200));",
+                  "pm.test('Todos son habitables', () => pm.expect(pm.response.json().every(p => p.habitable)).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/planetas/habitables"
+          }
+        },
+        {
+          "name": "GET Planetas de una estrella",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Planetas de la estrella disponibles (200)', () => pm.response.to.have.status(200));",
+                  "pm.test('La respuesta es una lista', () => pm.expect(pm.response.json()).to.be.an('array'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/estrellas/{{estrellaId}}/planetas"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Errores API",
+      "item": [
+        {
+          "name": "GET Estrella inexistente (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Devuelve 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Incluye el motivo', () => pm.expect(pm.response.json()).to.have.property('detail'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/estrellas/999999/planetas"
+          }
+        },
+        {
+          "name": "POST Viajero inválido (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Devuelve 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Incluye el motivo', () => pm.expect(pm.response.json()).to.have.property('detail'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/viajeros",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"\",\n  \"fechaNacimiento\": \"2000-01-01\",\n  \"peso\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "viajeroId",
+      "value": ""
+    },
+    {
+      "key": "planetaId",
+      "value": ""
+    },
+    {
+      "key": "selloId",
+      "value": ""
+    },
+    {
+      "key": "estrellaId",
+      "value": "1"
+    }
+  ]
+}
