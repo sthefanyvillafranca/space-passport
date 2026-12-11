@@ -152,6 +152,7 @@ Las fechas son una propuesta, contando con entregar hacia el 21 de diciembre.
 - Más gráficos: planetas por método de descubrimiento y por tipo.
 - Planeta gemelo y comparador de dos planetas.
 - Retoques: el gráfico con los colores de la app, y que Postman borre al final el viajero de prueba que crea.
+- **Margen del peso estimado** · en curso en la rama `sthef-peso-con-margen`. Cuando la NASA saca la masa del radio, la API ya da `pesoMinimo` y `pesoMaximo`, aprendidos de los 1.800 planetas con masa y radio medidos (ver el README). Falta decidir cómo se enseña en la tarjeta.
 
 ## Fechas
 

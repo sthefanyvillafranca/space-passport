@@ -52,7 +52,8 @@ Claude    ──▶ mcp/             (herramientas para una IA)
 | `service/` + `service/impl/` | Las reglas, una interfaz y su implementación |
 | `controller/`, `controller/api/`, `mcp/` | Las puertas de entrada: no deciden nada, llaman a un servicio |
 | `nasa/` | Consultas a NASA Exoplanet Archive, caché y curiosidades |
-| `ficha/`, `ruta/` | Los cálculos: edad y peso en el planeta, distancia en 3D entre estrellas |
+| `ficha/`, `ruta/` | Los cálculos: edad y peso en el planeta, margen del peso estimado, distancia en 3D entre estrellas |
+| `prediccion/` | El algoritmo que aprende de los datos: una recta de mínimos cuadrados (`RegresionLineal`). No sabe nada de planetas |
 | `pasaporte/` | Los datos que se devuelven en JSON |
 | `config/`, `exception/` | Arranque, datos iniciales y errores con nombre |
 
@@ -63,7 +64,30 @@ Claude    ──▶ mcp/             (herramientas para una IA)
 - `viajero`: nombre, fecha de nacimiento y peso.
 - `sello`: qué viajero selló qué planeta y cuándo. Es la tabla intermedia de la relación N:M entre viajero y planeta.
 
-**Se calcula cada vez, sin guardarse:** la edad del viajero, su edad y su peso en cada planeta, la duración del viaje, si el planeta es habitable y la ruta. Así nunca se quedan desactualizados.
+**Se calcula cada vez, sin guardarse:** la edad del viajero, su edad y su peso en cada planeta, el margen del peso, la duración del viaje, si el planeta es habitable y la ruta. Así nunca se quedan desactualizados.
+
+**Se aprende al arrancar:** el modelo del margen del peso, con la copia de `src/main/resources/datos/planetas-medidos.csv` (ver abajo).
+
+## El margen del peso
+
+Casi la mitad de las masas de NASA Exoplanet Archive (3.036 de 6.476 planetas el 11 de diciembre de 2026) no están medidas: la NASA las calcula a partir del radio (`pl_bmassprov = "M-R relationship"`). Pero dos planetas del mismo radio pueden tener masas muy distintas, según de qué estén hechos. Por eso, cuando la masa sale de un radio medido, la ficha da el peso más probable y además `pesoMinimo` y `pesoMaximo`: entre cuánto y cuánto suele estar el de verdad.
+
+Cómo se calcula:
+
+1. Al arrancar, `ModeloMasaRadio` lee los 1.800 planetas con masa **y** radio medidos y ajusta, por cada `TipoPlaneta`, una recta `log10(masa) = a + b · log10(radio)` (`RegresionLineal`).
+2. De cada recta guarda `sigma`: cuánto se apartan de ella las masas reales. El margen es ×/÷ 10^sigma (hoy, de ×/÷ 2,9 en los gigantes a ×/÷ 4,1 en los rocosos).
+3. `CalculadoraFicha` divide y multiplica el peso por ese factor. Por eso el margen no es simétrico en kilos: en Kepler-257 d, 53 kg ÷ 3,65 = 14,5 kg y 53 kg × 3,65 = 194 kg.
+
+La edad no lleva margen: el periodo orbital se mide con mucha precisión. Tampoco lo llevan los planetas cuyo radio estima la NASA a partir de la masa (como 51 Peg b): el modelo ha aprendido la masa a partir del radio, no al revés.
+
+Para regenerar los datos de entrenamiento con el catálogo del día:
+
+```
+curl -o pscomppars.csv "https://exoplanetarchive.ipac.caltech.edu/TAP/sync?query=select+pl_name,pl_rade,pl_bmasse,pl_bmassprov,pl_rade_reflink+from+pscomppars&format=csv"
+python docs/datos/exportar_planetas_medidos.py pscomppars.csv src/main/resources/datos/planetas-medidos.csv
+```
+
+Después hay que actualizar los valores esperados de `ModeloMasaRadioTest` y `CalculadoraFichaTest`: están fijados a la copia actual a propósito.
 
 ## API (JSON)
 
