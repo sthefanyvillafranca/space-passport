@@ -26,7 +26,7 @@ public class ModeloMasaRadio {
     private final Map<TipoPlaneta, RegresionLineal> rectas;
 
     private ModeloMasaRadio(Map<TipoPlaneta, RegresionLineal> rectas) {
-        this.rectas = rectas;
+        this.rectas = Map.copyOf(rectas);
     }
 
     // En log10: las masas van de 0,1 a miles de Tierras y sus errores son de "×3", no de "+5 kg".
@@ -37,21 +37,46 @@ public class ModeloMasaRadio {
                         () -> new EnumMap<>(TipoPlaneta.class), Collectors.toList()));
 
         Map<TipoPlaneta, RegresionLineal> rectas = new EnumMap<>(TipoPlaneta.class);
-        porTipo.forEach((tipo, planetas) -> rectas.put(tipo, RegresionLineal.ajustar(
-                planetas.stream().mapToDouble(planeta -> Math.log10(planeta.radio())).toArray(),
-                planetas.stream().mapToDouble(planeta -> Math.log10(planeta.masa())).toArray())));
+        porTipo.forEach((tipo, planetas) -> rectas.put(tipo, ajustarRecta(planetas)));
         return new ModeloMasaRadio(rectas);
+    }
+
+    private static RegresionLineal ajustarRecta(List<PlanetaMedido> planetas) {
+        double[] logaritmosRadios = planetas.stream().mapToDouble(planeta -> Math.log10(planeta.radio())).toArray();
+        double[] logaritmosMasas = planetas.stream().mapToDouble(planeta -> Math.log10(planeta.masa())).toArray();
+        return RegresionLineal.ajustar(logaritmosRadios, logaritmosMasas);
     }
 
     // Con la copia guardada en el proyecto: al arrancar no hace falta la NASA, y una demo sin red también tiene margen
     public static ModeloMasaRadio desdeDatosNasa() {
-        try (InputStream datos = ModeloMasaRadio.class.getClassLoader().getResourceAsStream(DATOS)) {
+        try {
+            InputStream datos = ModeloMasaRadio.class.getClassLoader().getResourceAsStream(DATOS);
             if (datos == null) {
                 throw new IllegalStateException("Falta " + DATOS + " en src/main/resources");
             }
-            return entrenar(leer(datos));
+            return entrenarYCerrar(datos);
         } catch (IOException e) {
             throw new UncheckedIOException("No se ha podido leer " + DATOS, e);
+        }
+    }
+
+    private static ModeloMasaRadio entrenarYCerrar(InputStream datos) throws IOException {
+        Throwable errorPrincipal = null;
+        try {
+            return entrenar(leer(datos));
+        } catch (Throwable error) {
+            errorPrincipal = error;
+            throw error;
+        } finally {
+            try {
+                datos.close();
+            } catch (Throwable errorDeCierre) {
+                if (errorPrincipal == null) {
+                    throw errorDeCierre;
+                }
+                // Si falla el cierre, el fallo original conserva la prioridad.
+                errorPrincipal.addSuppressed(errorDeCierre);
+            }
         }
     }
 

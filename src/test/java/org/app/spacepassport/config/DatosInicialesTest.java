@@ -17,6 +17,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -108,6 +109,19 @@ class DatosInicialesTest {
         assertFalse(proximaCenB.getRadioEstimado());
         // Su masa ya no es la de la NASA: el mínimo de la NASA no le corresponde
         assertNull(proximaCenB.getMasaMinima());
+    }
+
+    @Test
+    void alArrancarRecuperaLaPosicionDeUnaEstrellaInicialSinCoordenadas() {
+        Estrella trappist = new Estrella("TRAPPIST-1", 2566.0, 12.42988881);
+        prepararBaseDeDatosExistente(new Planeta("Proxima Cen b", 1.02, 1.055, 11.18465, 0.641,
+                2016, "Radial Velocity", null));
+        when(estrellaRepository.findByNombreIgnoreCase("TRAPPIST-1")).thenReturn(Optional.of(trappist));
+
+        datosIniciales.run();
+
+        assertEquals(346.6263919, trappist.getAscensionRecta());
+        assertEquals(-5.0434618, trappist.getDeclinacion());
     }
 
     @Test
