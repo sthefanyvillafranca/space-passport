@@ -24,6 +24,7 @@ La base de datos `space_passport` se crea sola, y la primera vez se cargan 4 pla
 | `/viajeros` | Gestionar viajeros: listar, crear, editar, borrar (con todos sus sellos, tras confirmar) y abrir su pasaporte |
 | `/planetas`, `/estrellas` | Ver, crear, editar y borrar planetas y estrellas |
 | `/estadisticas` | Gráfico de planetas descubiertos por año, con datos agrupados de NASA Exoplanet Archive |
+| `/glosario` | Qué significa cada dato de la tarjeta (zona habitable, ≈, ≥, ≤, tipos de planeta, año luz…), cada uno con su fuente |
 
 El alta desde `/pasaporte/nuevo` y la gestión de viajeros usan el mismo `ViajeroService`, igual que el pasaporte, los sellos y el MCP.
 
@@ -55,6 +56,7 @@ Claude    ──▶ mcp/             (herramientas para una IA)
 | `ficha/`, `ruta/` | Los cálculos: edad y peso en el planeta, margen del peso estimado, distancia en 3D entre estrellas |
 | `prediccion/` | El algoritmo que aprende de los datos: una recta de mínimos cuadrados (`RegresionLineal`). No sabe nada de planetas |
 | `sistemasolar/` | El Sol y sus ocho planetas con datos de la NASA, que no están en su archivo de exoplanetas (`SistemaSolar`) |
+| `glosario/` | Las definiciones de `/glosario` y de la herramienta `glosario` del MCP, en un solo sitio |
 | `pasaporte/` | Los datos que se devuelven en JSON |
 | `config/`, `exception/` | Arranque, datos iniciales y errores con nombre |
 
@@ -196,7 +198,7 @@ Los errores llegan como JSON con un campo `detail`: 404 (no existe), 409 (ya est
 
 ## Usarlo desde una IA (MCP)
 
-La aplicación también es un **servidor MCP** en `http://localhost:8080/mcp`: una IA como Claude puede buscar planetas, ver un pasaporte o sellar un planeta usando los mismos servicios que la página. Con la aplicación arrancada, al abrir el proyecto con Claude Code el archivo `.mcp.json` lo conecta solo. Prueba con: *"Enséñame el pasaporte de la Viajera de ejemplo en Space-Passport"*.
+La aplicación también es un **servidor MCP** en `http://localhost:8080/mcp`: una IA como Claude puede buscar planetas, ver un pasaporte o sellar un planeta usando los mismos servicios que la página. La herramienta `glosario` le da las mismas definiciones que la página `/glosario` (están en `glosario/Glosario`), para que explique cada término con las mismas palabras. Con la aplicación arrancada, al abrir el proyecto con Claude Code el archivo `.mcp.json` lo conecta solo. Prueba con: *"Enséñame el pasaporte de la Viajera de ejemplo en Space-Passport"*.
 
 El proyecto no usa ninguna clave de IA: es la IA la que llama al servidor. Por seguridad, la aplicación solo acepta conexiones desde el propio ordenador.
 

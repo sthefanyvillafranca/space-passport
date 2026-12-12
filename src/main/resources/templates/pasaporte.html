@@ -15,9 +15,13 @@
             <h1 class="h3 mb-0" data-viajero-nombre>Cargando pasaporte…</h1>
             <p class="text-body-secondary mb-0" data-viajero-datos></p>
         </div>
-        <button class="btn btn-outline-secondary d-print-none" type="button" data-imprimir-pasaporte>
-            Imprimir pasaporte
-        </button>
+        <div class="d-flex flex-wrap align-items-center gap-3 d-print-none">
+            <!-- Cada dato de la tarjeta (zona habitable, ≈, ≥, ≤, tipo…) está explicado allí, con su fuente -->
+            <a class="link-secondary" th:href="@{/glosario}">¿Qué significa cada dato? Glosario</a>
+            <button class="btn btn-outline-secondary" type="button" data-imprimir-pasaporte>
+                Imprimir pasaporte
+            </button>
+        </div>
     </div>
 
     <div class="nav nav-tabs mb-4 d-print-none" role="tablist" data-pestanas>

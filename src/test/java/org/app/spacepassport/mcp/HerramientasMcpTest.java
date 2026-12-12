@@ -1,5 +1,6 @@
 package org.app.spacepassport.mcp;
 
+import org.app.spacepassport.glosario.Glosario;
 import org.app.spacepassport.model.Planeta;
 import org.app.spacepassport.model.Viajero;
 import org.app.spacepassport.nasa.ResultadoNasa;
@@ -56,15 +57,23 @@ class HerramientasMcpTest {
 
     // Claude elige las herramientas por estos nombres: si alguien los cambia, la prueba lo avisa
     @Test
-    void ofreceLasSieteHerramientasConSusNombres() {
+    void ofreceLasOchoHerramientasConSusNombres() {
         Set<String> nombres = Arrays.stream(HerramientasMcp.class.getDeclaredMethods())
                 .map(metodo -> metodo.getAnnotation(McpTool.class))
                 .filter(Objects::nonNull)
                 .map(McpTool::name)
                 .collect(Collectors.toSet());
 
-        assertEquals(Set.of("buscar_exoplanetas", "sorprender", "planetas_del_anio", "listar_viajeros",
+        assertEquals(Set.of("buscar_exoplanetas", "sorprender", "planetas_del_anio", "glosario", "listar_viajeros",
                 "ver_pasaporte", "ver_tarjeta", "sellar_planeta"), nombres);
+    }
+
+    // La IA lee las mismas definiciones que la página /glosario, y sin tocar nada
+    @Test
+    void elGlosarioEsElMismoQueElDeLaPaginaYSoloLee() throws NoSuchMethodException {
+        assertSame(Glosario.SECCIONES, herramientas.glosario());
+        assertEquals(true, HerramientasMcp.class.getMethod("glosario")
+                .getAnnotation(McpTool.class).annotations().readOnlyHint());
     }
 
     @Test

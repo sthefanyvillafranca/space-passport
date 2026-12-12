@@ -1,5 +1,7 @@
 package org.app.spacepassport.mcp;
 
+import org.app.spacepassport.glosario.Glosario;
+import org.app.spacepassport.glosario.SeccionGlosario;
 import org.app.spacepassport.nasa.Descubrimientos;
 import org.app.spacepassport.nasa.ResultadoNasa;
 import org.app.spacepassport.pasaporte.Pasaporte;
@@ -55,10 +57,21 @@ public class HerramientasMcp {
 
     @McpTool(name = "planetas_del_anio",
             description = "Exoplanetas descubiertos en un año (por ejemplo, el año en que nació el viajero): "
-                    + "el total y los 12 más cercanos, cada uno con una curiosidad. Antes de 1992 no hay ninguno.",
+                    + "todos, ordenados de más cerca a más lejos, cada uno con una curiosidad. En algunos años son "
+                    + "más de mil. Antes de 1992 no hay ninguno.",
             annotations = @McpAnnotations(readOnlyHint = true, destructiveHint = false))
     public Descubrimientos planetasDelAnio(@McpToolParam(description = "Año, por ejemplo 2006") int anio) {
         return busquedaNasaService.descubiertosEn(anio);
+    }
+
+    // Las mismas definiciones que la página /glosario: así la IA explica cada término con las mismas palabras
+    @McpTool(name = "glosario",
+            description = "Qué significa cada dato de la tarjeta (zona habitable, demasiada energía, masa mínima, "
+                    + "tipo de planeta, año luz…), cada uno con su fuente. Úsalo para explicar un término con las mismas "
+                    + "palabras que la página /glosario, en vez de con las tuyas.",
+            annotations = @McpAnnotations(readOnlyHint = true, destructiveHint = false, openWorldHint = false))
+    public List<SeccionGlosario> glosario() {
+        return Glosario.SECCIONES;
     }
 
     @McpTool(name = "listar_viajeros",
