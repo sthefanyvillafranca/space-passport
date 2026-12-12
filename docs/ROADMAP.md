@@ -192,6 +192,7 @@ Las fechas son una propuesta, contando con entregar hacia el 21 de diciembre.
    - El MCP entra: se puede enseñar en la demo.
 2. **Presentación y demo** · las dos · presentación hacia el 18 de diciembre
    - La demo de la propuesta: importar un planeta, sellarlo y ver el gráfico; y, como el MCP entra, pedirle algo a la IA.
+   - Guion de la parte del MCP, con lo que debería contestar cada paso: [docs/guion-demo-mcp.md](guion-demo-mcp.md).
 3. **Si se vuelve a entregar la propuesta** · Sthef
    - Marcar como hechos los listados, el gráfico y Postman, que en la versión 2 aún salen "en curso".
    - La zona habitable ya no es la de Kasting y otros (1993) con 0,35–1,1, sino la de Kopparapu et al. (2014), que la actualiza y depende de la temperatura de la estrella. Citarla también en la presentación.
