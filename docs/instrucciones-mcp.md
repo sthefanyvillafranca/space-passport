@@ -16,7 +16,7 @@ El archivo que lo conecta, `.mcp.json`, ya está en el proyecto.
 
 1. **Abre la carpeta del proyecto con Claude Code**: en la aplicación de escritorio (pestaña Code), o con `claude` en una terminal dentro de la carpeta.
 2. **La primera vez, aprueba el servidor** `space-passport` si te lo pide.
-3. **Comprueba que está conectado:** *"¿Qué herramientas de Space-Passport tienes?"* Tiene que nombrar 8.
+3. **Comprueba que está conectado:** *"¿Qué herramientas de Space-Passport tienes?"* Tiene que nombrar 10.
 4. **Pídele cosas:** *"Enséñame el pasaporte de la Viajera de ejemplo"*.
 
 ## Con Gemini
@@ -39,7 +39,7 @@ Desde el 18 de junio de 2026, para las cuentas gratuitas de Google y las de Goog
    ```
 4. **Con la aplicación arrancada**, abre una terminal en la carpeta del proyecto y escribe `agy`. La primera vez pregunta el tema de colores, el modo de pantalla y si confías en la carpeta: di que sí.
 5. **Escribe `/mcp`** para ver que `space-passport` está conectado.
-6. **Comprueba las herramientas:** *"¿Qué herramientas de Space-Passport tienes?"* Tiene que nombrar 8.
+6. **Comprueba las herramientas:** *"¿Qué herramientas de Space-Passport tienes?"* Tiene que nombrar 10.
 
 ### Con Gemini CLI (cuentas de empresa, o con una clave de API de Gemini)
 
@@ -53,7 +53,7 @@ Desde el 18 de junio de 2026, para las cuentas gratuitas de Google y las de Goog
    ```
 3. **Con la aplicación arrancada**, abre una terminal en la carpeta del proyecto y escribe `gemini`. La primera vez te pide cómo entrar: con tu cuenta de Google, con una clave de API de Gemini o con Vertex AI.
 4. **Escribe `/mcp`** para ver los servidores y sus herramientas.
-5. **Comprueba las herramientas:** *"¿Qué herramientas de Space-Passport tienes?"* Tiene que nombrar 8.
+5. **Comprueba las herramientas:** *"¿Qué herramientas de Space-Passport tienes?"* Tiene que nombrar 10.
 
 Los dos archivos dicen lo mismo con distintas palabras. Antigravity usa `serverUrl` y no acepta `httpUrl`; Gemini CLI usa `httpUrl`.
 
@@ -65,7 +65,7 @@ Los dos archivos dicen lo mismo con distintas palabras. Antigravity usa `serverU
 
 ## Qué está probado
 
-- **Claude Code:** probado con la aplicación arrancada el 12 de diciembre de 2026. Se conecta y ofrece las 8 herramientas.
+- **Claude Code:** probado con la aplicación arrancada el 12 de diciembre de 2026. Se conecta y ofrece las herramientas (eran 8 entonces; ahora son 10).
 - **Antigravity CLI y Gemini CLI:** los pasos salen de su documentación oficial, consultada el 12 de diciembre de 2026, pero no se han probado en este ordenador. Ninguna de las dos documentaciones trae un ejemplo con `localhost`.
 
 Fuentes:

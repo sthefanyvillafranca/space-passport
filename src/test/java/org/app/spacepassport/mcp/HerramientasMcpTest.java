@@ -5,6 +5,7 @@ import org.app.spacepassport.model.Planeta;
 import org.app.spacepassport.model.Viajero;
 import org.app.spacepassport.nasa.ResultadoNasa;
 import org.app.spacepassport.pasaporte.Pasaporte;
+import org.app.spacepassport.ruta.Ruta;
 import org.app.spacepassport.service.BusquedaNasaService;
 import org.app.spacepassport.service.ImportacionNasaService;
 import org.app.spacepassport.service.PasaporteService;
@@ -57,7 +58,7 @@ class HerramientasMcpTest {
 
     // Claude elige las herramientas por estos nombres: si alguien los cambia, la prueba lo avisa
     @Test
-    void ofreceLasOchoHerramientasConSusNombres() {
+    void ofreceLasDiezHerramientasConSusNombres() {
         Set<String> nombres = Arrays.stream(HerramientasMcp.class.getDeclaredMethods())
                 .map(metodo -> metodo.getAnnotation(McpTool.class))
                 .filter(Objects::nonNull)
@@ -65,7 +66,38 @@ class HerramientasMcpTest {
                 .collect(Collectors.toSet());
 
         assertEquals(Set.of("buscar_exoplanetas", "sorprender", "planetas_del_anio", "glosario", "listar_viajeros",
-                "ver_pasaporte", "ver_tarjeta", "sellar_planeta"), nombres);
+                "ver_pasaporte", "ver_ruta", "ver_tarjeta", "sellar_planeta", "quitar_sello"), nombres);
+    }
+
+    @Test
+    void quitarSelloBorraElSelloDelViajeroYDevuelveElPasaporte() {
+        when(pasaporteService.obtener(1L)).thenReturn(pasaporte);
+
+        assertSame(pasaporte, herramientas.quitarSello(1L, 19L));
+
+        var orden = inOrder(selloService, pasaporteService);
+        orden.verify(selloService).eliminar(1L, 19L);
+        orden.verify(pasaporteService).obtener(1L);
+    }
+
+    // Borra: la IA tiene que saber que no se puede deshacer
+    @Test
+    void quitarSelloEstaMarcadaComoDestructiva() throws NoSuchMethodException {
+        McpTool quitar = HerramientasMcp.class.getMethod("quitarSello", Long.class, Long.class)
+                .getAnnotation(McpTool.class);
+
+        assertEquals(false, quitar.annotations().readOnlyHint());
+        assertEquals(true, quitar.annotations().destructiveHint());
+    }
+
+    @Test
+    void verRutaEsLaRutaDelServicioYSoloLee() throws NoSuchMethodException {
+        Ruta ruta = new Ruta(List.of(), 0, null, null, null);
+        when(pasaporteService.obtenerRuta(1L)).thenReturn(ruta);
+
+        assertSame(ruta, herramientas.verRuta(1L));
+        assertEquals(true, HerramientasMcp.class.getMethod("verRuta", Long.class)
+                .getAnnotation(McpTool.class).annotations().readOnlyHint());
     }
 
     // La IA lee las mismas definiciones que la página /glosario, y sin tocar nada
