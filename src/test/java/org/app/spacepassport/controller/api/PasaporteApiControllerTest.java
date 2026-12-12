@@ -48,7 +48,7 @@ class PasaporteApiControllerTest {
     private final Pasaporte pasaporte = new Pasaporte(1L, "Viajera de ejemplo", 20, 2006, 60.0, List.of(
             new SelloPasaporte(5L, LocalDate.of(2026, 12, 5),
                     new PlanetaResumen(7L, "TRAPPIST-1 e", "TRAPPIST-1", 0.92, 6.101013, 0.646, 12.43, 2017, "Transit",
-                            false, false),
+                            false, false, false, false, false),
                     new Ficha("TRAPPIST-1 e", "TRAPPIST-1", TipoPlaneta.ROCOSO, true, true,
                             1197.34, 0.8176, 49.05, false, null, null, 40.54, 714_931.0))));
 
@@ -64,6 +64,9 @@ class PasaporteApiControllerTest {
                 .andExpect(jsonPath("$.sellos[0].planeta.nombre").value("TRAPPIST-1 e"))
                 .andExpect(jsonPath("$.sellos[0].planeta.masaEstimada").value(false))
                 .andExpect(jsonPath("$.sellos[0].planeta.radioEstimado").value(false))
+                .andExpect(jsonPath("$.sellos[0].planeta.masaMinima").value(false))
+                .andExpect(jsonPath("$.sellos[0].planeta.masaMaxima").value(false))
+                .andExpect(jsonPath("$.sellos[0].planeta.radioMinimo").value(false))
                 .andExpect(jsonPath("$.sellos[0].ficha.tipo").value("Rocoso"))
                 .andExpect(jsonPath("$.sellos[0].ficha.habitable").value(true))
                 .andExpect(jsonPath("$.sellos[0].ficha.enZonaHabitable").value(true))

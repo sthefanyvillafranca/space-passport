@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -70,7 +71,21 @@ class DatosInicialesTest {
         datosIniciales.run();
 
         assertTrue(proximaCenB.getMasaEstimada());
+        assertTrue(proximaCenB.getMasaMinima());
         assertTrue(proximaCenB.getRadioEstimado());
+    }
+
+    // Una base de datos creada antes de guardar masaMinima tiene el resto de la procedencia, pero no eso
+    @Test
+    void unPlanetaInicialSinSaberSiSuMasaEsMinimaLoRecibeAlArrancar() {
+        Planeta proximaCenB = new Planeta("Proxima Cen b", 1.02, 1.055, 11.18465, 0.641, 2016, "Radial Velocity", null);
+        proximaCenB.setMasaEstimada(true);
+        proximaCenB.setRadioEstimado(true);
+        prepararBaseDeDatosExistente(proximaCenB);
+
+        datosIniciales.run();
+
+        assertTrue(proximaCenB.getMasaMinima());
     }
 
     @Test
@@ -84,6 +99,8 @@ class DatosInicialesTest {
 
         assertFalse(proximaCenB.getMasaEstimada());
         assertFalse(proximaCenB.getRadioEstimado());
+        // Su masa ya no es la de la NASA: el mínimo de la NASA no le corresponde
+        assertNull(proximaCenB.getMasaMinima());
     }
 
     private void prepararBaseDeDatosExistente(Planeta proximaCenB) {

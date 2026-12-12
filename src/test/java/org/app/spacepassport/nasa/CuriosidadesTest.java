@@ -11,10 +11,24 @@ class CuriosidadesTest {
     @Test
     void laZonaHabitableGanaATodoLoDemas() {
         // TRAPPIST-1 e: también está cerca (40,5 años luz), pero lo habitable es más llamativo
-        PlanetaNasa trappist1e = planeta(0.92, 6.101013, 0.646, 12.42988881, "Transit");
+        PlanetaNasa trappist1e = alrededorDe(2566.0, 0.92, 6.101013, 0.646, 12.42988881);
 
         assertEquals("Está en la zona habitable: recibe 0,65 veces la energía que llega a la Tierra",
                 Curiosidades.de(trappist1e));
+    }
+
+    // La zona habitable depende de la estrella: 0,3 veces la energía de la Tierra está dentro alrededor de una
+    // enana roja de 2.600 K, pero fuera alrededor de una estrella como el Sol
+    @Test
+    void laZonaHabitableDependeDeLaEstrella() {
+        assertEquals("Está en la zona habitable: recibe 0,30 veces la energía que llega a la Tierra",
+                Curiosidades.de(alrededorDe(2600.0, 1.0, 50.0, 0.3, 100.0)));
+        assertEquals("Su año dura 50,0 días terrestres", Curiosidades.de(alrededorDe(5780.0, 1.0, 50.0, 0.3, 100.0)));
+    }
+
+    @Test
+    void sinLaTemperaturaDeLaEstrellaNoSeSabeSiEstaEnLaZonaHabitable() {
+        assertEquals("Su año dura 50,0 días terrestres", Curiosidades.de(planeta(1.0, 50.0, 1.0, 100.0, "Transit")));
     }
 
     @Test
@@ -78,5 +92,11 @@ class CuriosidadesTest {
     private static PlanetaNasa planeta(Double radio, Double periodo, Double energia, Double distancia, String metodo) {
         return new PlanetaNasa("Planeta", "Estrella", radio, null, periodo, energia, null, distancia, null, null, 2006, metodo,
                 null, null);
+    }
+
+    private static PlanetaNasa alrededorDe(Double temperaturaEstrella, Double radio, Double periodo, Double energia,
+                                           Double distancia) {
+        return new PlanetaNasa("Planeta", "Estrella", radio, null, periodo, energia, temperaturaEstrella, distancia,
+                null, null, 2017, "Transit", null, null);
     }
 }

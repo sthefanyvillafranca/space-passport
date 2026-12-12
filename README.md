@@ -68,26 +68,67 @@ Claude    ──▶ mcp/             (herramientas para una IA)
 
 **Se aprende al arrancar:** el modelo del margen del peso, con la copia de `src/main/resources/datos/planetas-medidos.csv` (ver abajo).
 
+## Masas y radios que no son una medida
+
+La tarjeta calcula el peso con la masa y el radio de la NASA (peso = masa / radio², en unidades terrestres). Pero no todos son medidas, y la tarjeta no lo esconde. Datos del 12 de diciembre de 2026, tabla `pscomppars`:
+
+| Qué da la NASA | Planetas | Qué significa | En la tarjeta |
+|---|---|---|---|
+| `pl_bmassprov = "Mass"`, sin límite | 2.266 | masa medida | el número, tal cual |
+| `"M-R relationship"` | 3.035 | la NASA la saca del radio con la fórmula de Chen & Kipping (2017) | ≈ · "con la masa que estima la NASA" |
+| `"Msini"` o `"Msin(i)/sin(i)"` | 941 | masa mínima: la velocidad radial solo mide masa × sen(inclinación) | ≥ (si el radio es medido) · "con la masa mínima que da la NASA" |
+| `pl_bmasselim = 1` | 225 | límite superior: "como mucho", normalmente porque el artículo no llegó a detectar la masa (Kepler-22 b: ≤ 9,1 Tierras) | ≤ · "con la masa máxima que da la NASA" |
+| `pl_bmasselim = -1` | 13 | límite inferior | igual que una masa mínima |
+| radio `"Calculated Value"` | 1.549 | la NASA lo saca de la masa (de la mínima, si no hay otra: Proxima Cen b) | ≈ · "con el radio que estima la NASA" |
+| `pl_radelim = -1` | 5 | radio mínimo: el real es igual o mayor | "con el radio mínimo que da la NASA" |
+
+`"Msin(i)/sin(i)"` divide el mínimo entre el seno de la inclinación, pero en 13 de los 15 planetas que lo tienen esa inclinación no lleva error, porque no está medida: en 11 es 90° justos, y sale el mismo mínimo o casi. Por eso cuenta como mínimo.
+
+El signo ≥ o ≤ solo aparece cuando lo otro está medido. Si el radio sale de una masa mínima, el sentido depende del planeta: entre 2 y 132 masas terrestres la fórmula de la NASA es radio ∝ masa^0,589, así que más masa da un radio aún mayor y **menos** gravedad. Ahí la tarjeta pone ≈.
+
 ## El margen del peso
 
-Casi la mitad de las masas de NASA Exoplanet Archive (3.036 de 6.476 planetas el 11 de diciembre de 2026) no están medidas: la NASA las calcula a partir del radio (`pl_bmassprov = "M-R relationship"`). Pero dos planetas del mismo radio pueden tener masas muy distintas, según de qué estén hechos. Por eso, cuando la masa sale de un radio medido, la ficha da el peso más probable y además `pesoMinimo` y `pesoMaximo`: entre cuánto y cuánto suele estar el de verdad.
+Cuando la masa sale de un radio medido, la ficha da el peso que sale de la masa de la NASA y además `pesoMinimo` y `pesoMaximo`: entre cuánto y cuánto suele estar el de verdad. Dos planetas del mismo radio pueden tener masas muy distintas, según de qué estén hechos.
 
 Cómo se calcula:
 
-1. Al arrancar, `ModeloMasaRadio` lee los 1.800 planetas con masa **y** radio medidos y ajusta, por cada `TipoPlaneta`, una recta `log10(masa) = a + b · log10(radio)` (`RegresionLineal`).
-2. De cada recta guarda `sigma`: cuánto se apartan de ella las masas reales. El margen es ×/÷ 10^sigma (hoy, de ×/÷ 2,9 en los gigantes a ×/÷ 4,1 en los rocosos).
-3. `CalculadoraFicha` divide y multiplica el peso por ese factor. Por eso el margen no es simétrico en kilos: en Kepler-257 d, 53 kg ÷ 3,65 = 14,5 kg y 53 kg × 3,65 = 194 kg.
+1. Al arrancar, `ModeloMasaRadio` lee 1.305 planetas con masa **y** radio medidos y ajusta, por cada `TipoPlaneta`, una recta `log10(masa) = a + b · log10(radio)` (`RegresionLineal`).
+2. De cada recta guarda `sigma`: cuánto se apartan de ella las masas reales. El margen es ×/÷ 10^sigma: hoy ×/÷ 1,48 en los rocosos, 1,69 en los subneptunos, 2,74 en los tipo Neptuno y 2,77 en los gigantes.
+3. `CalculadoraFicha` divide y multiplica el peso por ese factor. Por eso el margen no es simétrico en kilos: en Kepler-257 d, 53 kg ÷ 2,74 = 19,4 kg y 53 kg × 2,74 = 146 kg.
 
-La edad no lleva margen: el periodo orbital se mide con mucha precisión. Tampoco lo llevan los planetas cuyo radio estima la NASA a partir de la masa (como 51 Peg b): el modelo ha aprendido la masa a partir del radio, no al revés.
+Qué planetas entran en el modelo, y por qué:
+
+- **Ningún límite.** "Como mucho 9,1 Tierras" no es una masa. Antes entraban 194 límites contados como medidas: solo con quitarlos, el margen de los rocosos baja de ×/÷ 4,1 a ×/÷ 2,5.
+- **Solo medidas precisas:** masa y radio al menos 3 veces mayores que su error, el mismo criterio que Chen & Kipping (2017), los autores de la fórmula que usa la NASA. Si no, el margen mediría sobre todo cuánto fallan las medidas, no cuánto cambian los planetas. Con esto, el de los rocosos baja de ×/÷ 2,5 a ×/÷ 1,5.
+
+Lo hemos comprobado con los propios planetas medidos: la masa real cae dentro del margen alrededor de la masa de la NASA en el 66 % de los rocosos, el 67 % de los subneptunos y el 80 % de los tipo Neptuno. Es lo que se espera de un margen de una sigma (68 %): "suele estar" quiere decir unas dos de cada tres veces, o algo más.
+
+Dos cosas que no sabemos resolver y preferimos decir:
+
+- En los planetas pequeños, la masa medida es de mediana un 22–26 % mayor que la que da la fórmula de la NASA para el mismo radio. Puede ser que los planetas más pesados sean más fáciles de medir (un sesgo de selección), pero con estos datos no lo podemos separar de otras causas.
+- Los gigantes no llevan margen. La NASA solo saca del radio la masa de 5 gigantes (de 10,2 a 10,7 radios), al borde de su fórmula, y a ese tamaño la masa medida suele ser 2,6 veces mayor: el margen solo acertaría la mitad de las veces.
+
+La edad no lleva margen: el periodo orbital se mide con mucha precisión. Tampoco lo llevan los planetas cuyo radio estima la NASA a partir de la masa (como 51 Peg b), las masas mínimas ni los límites: el modelo ha aprendido la masa a partir de un radio medido, y nada más.
 
 Para regenerar los datos de entrenamiento con el catálogo del día:
 
 ```
-curl -o pscomppars.csv "https://exoplanetarchive.ipac.caltech.edu/TAP/sync?query=select+pl_name,pl_rade,pl_bmasse,pl_bmassprov,pl_rade_reflink+from+pscomppars&format=csv"
+curl -o pscomppars.csv "https://exoplanetarchive.ipac.caltech.edu/TAP/sync?query=select+pl_name,pl_rade,pl_radeerr1,pl_radeerr2,pl_radelim,pl_bmasse,pl_bmasseerr1,pl_bmasseerr2,pl_bmasselim,pl_bmassprov,pl_rade_reflink+from+pscomppars&format=csv"
 python docs/datos/exportar_planetas_medidos.py pscomppars.csv src/main/resources/datos/planetas-medidos.csv
 ```
 
 Después hay que actualizar los valores esperados de `ModeloMasaRadioTest` y `CalculadoraFichaTest`: están fijados a la copia actual a propósito.
+
+## ¿Habitable?
+
+La tarjeta dice **"Podría serlo"**, no "Sí": ningún exoplaneta se sabe habitable. Quiere decir dos cosas a la vez (`Espacio.habitable`):
+
+1. **Está en la zona habitable de su estrella**, la conservadora de Kopparapu et al. (2014, tabla 1, para un planeta de una masa terrestre). Por dentro, el borde donde el efecto invernadero se desboca y el agua se evapora toda; por fuera, el borde donde ni con mucho CO₂ se evita que se congele. Depende de la temperatura de la estrella: alrededor del Sol va de 0,356 a 1,107 veces la energía que recibe la Tierra, y alrededor de una enana roja de 2.600 K, de 0,223 a 0,913. La luz de una estrella fría es más roja: el planeta la refleja menos y el agua y el CO₂ la absorben mejor, así que se calienta más con la misma energía.
+2. **Es de tamaño rocoso:** menos de 1,6 radios terrestres. Por encima, la mayoría no lo son (Rogers 2015, "Most 1.6 Earth-radius planets are not rocky"), y entre 1,5 y 2 radios hay un hueco con la mitad de planetas o menos que a los lados (Fulton et al. 2017). Por eso el "No" de un planeta mayor dice "probablemente no es rocoso".
+
+El ajuste de Kopparapu vale para estrellas de 2.600 a 7.200 K. Fuera de ese rango usamos el borde más cercano: es una aproximación nuestra, porque el artículo no da límites ahí. Afecta a 67 de los 5.879 planetas con energía recibida, entre ellos TRAPPIST-1 (2.566 K). Sin la temperatura de la estrella, la tarjeta dice "Sin datos".
+
+Es el borde prudente. Para planetas que dan siempre la misma cara a una enana roja, los modelos en 3D que cita Kopparapu llevan el borde interior más cerca de la estrella: con ellos, alguno que aquí queda fuera (como Teegarden's Star b, que recibe 1,08 veces la energía de la Tierra alrededor de una estrella de 3.034 K, frente a un borde de 0,92) podría quedar dentro.
 
 ## API (JSON)
 
@@ -107,7 +148,7 @@ Después hay que actualizar los valores esperados de `ModeloMasaRadioTest` y `Ca
 | GET | `/api/estrellas` | Las estrellas del catálogo |
 | GET | `/api/estrellas/{id}/planetas` | Los planetas de una estrella |
 | GET | `/api/planetas` | Los planetas del catálogo, con si son habitables |
-| GET | `/api/planetas/habitables` | Solo los habitables: en la zona habitable y rocosos |
+| GET | `/api/planetas/habitables` | Solo los que podrían ser habitables: en la zona habitable de su estrella y de tamaño rocoso (ver "¿Habitable?") |
 | GET | `/api/estadisticas/por-anio` | Planetas descubiertos cada año según la NASA, para el gráfico |
 
 ## Colección Postman

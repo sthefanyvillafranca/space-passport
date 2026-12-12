@@ -191,33 +191,78 @@ function textoFechaLarga(fecha) {
     return fechaLarga.format(fecha).toUpperCase();
 }
 
+// En la zona habitable y de tamaño rocoso no quiere decir que haya vida, ni agua, ni aire: solo que podría.
+// Ningún exoplaneta se sabe habitable, así que "Sí" sería decir más de lo que se sabe
 function textoHabitable(habitable) {
     if (!hayDato(habitable)) {
         return 'Sin datos';
     }
-    return habitable ? 'Sí' : 'No';
+    return habitable ? 'Podría serlo' : 'No';
 }
 
-// Habitable = en la zona habitable y rocoso: un "No" puede venir de cualquiera de las dos cosas
+// Habitable = en la zona habitable y rocoso: un "No" puede venir de cualquiera de las dos cosas.
+// Por encima de 1,6 radios terrestres la mayoría de los planetas no son rocosos (Rogers 2015): "probablemente", no "seguro"
 function detalleHabitable(planeta, ficha) {
     if (ficha.enZonaHabitable === true && ficha.habitable === false) {
-        return 'en la zona habitable, pero no es rocoso';
+        return 'en la zona habitable, pero por su tamaño probablemente no es rocoso';
     }
     return detalle(planeta.energiaRecibida,
         `recibe ${dosDecimales.format(planeta.energiaRecibida)} veces la energía de la Tierra`);
 }
 
-// pesoEstimado: la NASA estimó la masa o el radio (o de la masa solo conoce el mínimo)
-function textoPeso(ficha) {
-    const peso = formatear(ficha.pesoEnElPlaneta, enteros, 'kg');
-    return ficha.pesoEstimado === true && hayDato(ficha.pesoEnElPlaneta) ? `≈ ${peso}` : peso;
+// Qué es la masa: un límite (máxima o mínima) dice más que "estimada", así que va primero
+function claseMasa(planeta) {
+    if (planeta.masaMaxima === true) {
+        return 'maxima';
+    }
+    if (planeta.masaMinima === true) {
+        return 'minima';
+    }
+    return planeta.masaEstimada === true ? 'estimada' : null;
 }
 
-function motivoPesoEstimado(planeta) {
-    if (planeta.masaEstimada === true && planeta.radioEstimado === true) {
-        return 'masa y radio aproximados';
+function claseRadio(planeta) {
+    if (planeta.radioMinimo === true) {
+        return 'minimo';
     }
-    return planeta.masaEstimada === true ? 'masa aproximada' : 'radio estimado';
+    return planeta.radioEstimado === true ? 'estimado' : null;
+}
+
+// Peso = masa / radio²: más masa, más peso; más radio, menos. Solo se puede dar un sentido cuando lo otro está
+// medido: con masa máxima y radio medido, el peso real es igual o menor; con masa mínima, igual o mayor.
+// En cualquier otro caso, ≈ (por ejemplo, si el radio sale de una masa mínima, el sentido depende del planeta)
+function signoPeso(planeta) {
+    const masa = claseMasa(planeta);
+    const radioMedido = planeta.radioEstimado === false;
+    if (masa === 'maxima' && radioMedido) {
+        return '≤';
+    }
+    if (masa === 'minima' && radioMedido) {
+        return '≥';
+    }
+    if (claseRadio(planeta) === 'minimo' && planeta.masaEstimada === false) {
+        return '≤';
+    }
+    return '≈';
+}
+
+// pesoEstimado: la masa o el radio no son una medida (los estima la NASA o son un límite)
+function textoPeso(planeta, ficha) {
+    const peso = formatear(ficha.pesoEnElPlaneta, enteros, 'kg');
+    return ficha.pesoEstimado === true && hayDato(ficha.pesoEnElPlaneta) ? `${signoPeso(planeta)} ${peso}` : peso;
+}
+
+const NOMBRES_MASA = {estimada: 'la masa', minima: 'la masa mínima', maxima: 'la masa máxima'};
+const NOMBRES_RADIO = {estimado: 'el radio', minimo: 'el radio mínimo'};
+
+// Lo que la NASA calcula, lo "estima". Un mínimo o un máximo no lo calcula ella: sale de un artículo que solo
+// pudo acotar el valor, y la NASA lo "da". Si hay de las dos cosas, "da", que vale para las dos
+function motivoPesoEstimado(planeta) {
+    const masa = claseMasa(planeta);
+    const radio = claseRadio(planeta);
+    const partes = [NOMBRES_MASA[masa], NOMBRES_RADIO[radio]].filter(Boolean);
+    const soloEstimaciones = (masa ?? 'estimada') === 'estimada' && (radio ?? 'estimado') === 'estimado';
+    return `con ${partes.join(' y ')} que ${soloEstimaciones ? 'estima' : 'da'} la NASA`;
 }
 
 function detallePeso(planeta, ficha) {
@@ -235,6 +280,9 @@ function detalleTipo(planeta) {
         return '';
     }
     const radio = `${dosDecimales.format(planeta.radio)} veces el radio de la Tierra`;
+    if (planeta.radioMinimo === true) {
+        return `≥ ${radio} (como poco)`;
+    }
     return planeta.radioEstimado === true ? `≈ ${radio} (estimado)` : radio;
 }
 
@@ -256,7 +304,7 @@ function rellenarTarjeta(tarjeta, planeta, ficha, pasaporte) {
     poner(tarjeta, 'edad-detalle',
         detalle(planeta.periodoOrbital, `su año dura ${formatear(planeta.periodoOrbital, unDecimal, 'días')}`));
 
-    poner(tarjeta, 'peso', textoPeso(ficha));
+    poner(tarjeta, 'peso', textoPeso(planeta, ficha));
     poner(tarjeta, 'peso-detalle', detallePeso(planeta, ficha));
 
     poner(tarjeta, 'distancia', formatear(ficha.distanciaAniosLuz, unDecimal, 'años luz'));

@@ -11,15 +11,16 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class ModeloMasaRadioTest {
 
-    // datos/planetas-medidos.csv: 1.800 planetas de pscomppars con pl_bmassprov = "Mass" y el radio medido (11 dic 2026)
+    // datos/planetas-medidos.csv: 1.305 planetas de pscomppars con pl_bmassprov = "Mass", el radio medido, sin
+    // límites y con masa y radio al menos a 3 sigma (12 dic 2026)
     private final ModeloMasaRadio conDatosNasa = ModeloMasaRadio.desdeDatosNasa();
 
     @Test
     void conLosDatosDeLaNasaCadaTipoTieneSuMargen() {
-        assertEquals(4.13, conDatosNasa.factorMargen(TipoPlaneta.ROCOSO), 0.01);
-        assertEquals(3.46, conDatosNasa.factorMargen(TipoPlaneta.SUBNEPTUNO), 0.01);
-        assertEquals(3.65, conDatosNasa.factorMargen(TipoPlaneta.TIPO_NEPTUNO), 0.01);
-        assertEquals(2.90, conDatosNasa.factorMargen(TipoPlaneta.GIGANTE_GASEOSO), 0.01);
+        assertEquals(1.48, conDatosNasa.factorMargen(TipoPlaneta.ROCOSO), 0.01);
+        assertEquals(1.69, conDatosNasa.factorMargen(TipoPlaneta.SUBNEPTUNO), 0.01);
+        assertEquals(2.74, conDatosNasa.factorMargen(TipoPlaneta.TIPO_NEPTUNO), 0.01);
+        assertEquals(2.77, conDatosNasa.factorMargen(TipoPlaneta.GIGANTE_GASEOSO), 0.01);
     }
 
     @Test

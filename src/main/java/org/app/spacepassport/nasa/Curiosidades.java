@@ -24,7 +24,8 @@ public final class Curiosidades {
     }
 
     private static final List<Regla> REGLAS = List.of(
-            new Regla(planeta -> planeta.energiaRecibida() != null && Espacio.enZonaHabitable(planeta.energiaRecibida()),
+            new Regla(planeta -> Boolean.TRUE.equals(
+                    Espacio.enZonaHabitable(planeta.energiaRecibida(), planeta.temperaturaEstrella())),
                     planeta -> "Está en la zona habitable: recibe " + dosDecimales(planeta.energiaRecibida())
                             + " veces la energía que llega a la Tierra"),
             new Regla(planeta -> planeta.periodoOrbital() != null && planeta.periodoOrbital() < 1,

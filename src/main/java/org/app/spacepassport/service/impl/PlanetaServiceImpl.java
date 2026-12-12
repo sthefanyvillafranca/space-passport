@@ -45,7 +45,8 @@ public class PlanetaServiceImpl implements PlanetaService {
     @Override
     public List<Planeta> obtenerHabitables() {
         return obtenerTodos().stream()
-                .filter(planeta -> Boolean.TRUE.equals(Espacio.habitable(planeta.getEnergiaRecibida(), planeta.getRadio())))
+                .filter(planeta -> Boolean.TRUE.equals(Espacio.habitable(planeta.getEnergiaRecibida(), planeta.getRadio(),
+                        planeta.getEstrella().getTemperatura())))
                 .toList();
     }
 
@@ -88,9 +89,12 @@ public class PlanetaServiceImpl implements PlanetaService {
     private void olvidarProcedenciaSiCambia(Planeta planeta, Planeta datos) {
         if (!Objects.equals(planeta.getMasa(), datos.getMasa())) {
             planeta.setMasaEstimada(null);
+            planeta.setMasaMinima(null);
+            planeta.setMasaMaxima(null);
         }
         if (!Objects.equals(planeta.getRadio(), datos.getRadio())) {
             planeta.setRadioEstimado(null);
+            planeta.setRadioMinimo(null);
         }
     }
 
