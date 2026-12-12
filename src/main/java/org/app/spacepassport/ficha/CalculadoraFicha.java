@@ -71,12 +71,8 @@ public class CalculadoraFicha {
         if (!masaSacadaDelRadio || !Boolean.FALSE.equals(planeta.getRadioEstimado())) {
             return null;
         }
-        // La NASA solo saca del radio la masa de 5 gigantes (de 10,2 a 10,7 radios, dic 2026), al borde de su fórmula
-        // neptuniana. A ese tamaño la masa medida suele ser 2,6 veces la de la fórmula, y el margen solo acierta la
-        // mitad de las veces: mejor sin margen que con uno que no se cumple
-        if (tipo == TipoPlaneta.GIGANTE_GASEOSO) {
-            return null;
-        }
+        // Con los gigantes desde 6 radios, el margen acierta en el 68 % de los gigantes medidos, como en los demás
+        // tipos. Aunque en ellos la masa de la NASA se queda corta: la medida es de mediana 1,7 veces mayor (README)
         return modeloMasaRadio.factorMargen(tipo);
     }
 

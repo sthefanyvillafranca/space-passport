@@ -134,9 +134,10 @@ class CalculadoraFichaTest {
 
         Ficha ficha = calculadora.calcular(kepler257d, viajera);
 
+        // tipo Neptuno: ×/÷ 2,00
         assertEquals(53.14, ficha.pesoEnElPlaneta(), 0.01);
-        assertEquals(19.39, ficha.pesoMinimo(), 0.01);
-        assertEquals(145.64, ficha.pesoMaximo(), 0.01);
+        assertEquals(26.60, ficha.pesoMinimo(), 0.01);
+        assertEquals(106.15, ficha.pesoMaximo(), 0.01);
     }
 
     @Test
@@ -163,13 +164,17 @@ class CalculadoraFichaTest {
     }
 
     @Test
-    void unGiganteNoTieneMargenPorqueElDeLaNasaSoloAciertaLaMitadDeLasVeces() {
-        // Kepler-693 b: 10,18 radios y 73,8 Tierras sacadas del radio
+    void unGiganteTieneSuPropioMargen() {
+        // Kepler-693 b: 10,18 radios y 73,8 Tierras sacadas del radio; gigante: ×/÷ 2,99
         Planeta kepler693b = new Planeta("Kepler-693 b", 10.18, 73.8, 15.37, 30.0, 2016, "Transit",
                 new Estrella("Kepler-693", 4600.0, null));
         masaSacadaDelRadio(kepler693b);
 
-        assertNull(calculadora.calcular(kepler693b, viajera).pesoMinimo());
+        Ficha ficha = calculadora.calcular(kepler693b, viajera);
+
+        assertEquals(TipoPlaneta.GIGANTE_GASEOSO, ficha.tipo());
+        assertEquals(14.29, ficha.pesoMinimo(), 0.01);
+        assertEquals(127.74, ficha.pesoMaximo(), 0.01);
     }
 
     @Test

@@ -93,22 +93,26 @@ Cuando la masa sale de un radio medido, la ficha da el peso que sale de la masa 
 Cómo se calcula:
 
 1. Al arrancar, `ModeloMasaRadio` lee 1.305 planetas con masa **y** radio medidos y ajusta, por cada `TipoPlaneta`, una recta `log10(masa) = a + b · log10(radio)` (`RegresionLineal`).
-2. De cada recta guarda `sigma`: cuánto se apartan de ella las masas reales. El margen es ×/÷ 10^sigma: hoy ×/÷ 1,48 en los rocosos, 1,69 en los subneptunos, 2,74 en los tipo Neptuno y 2,77 en los gigantes.
-3. `CalculadoraFicha` divide y multiplica el peso por ese factor. Por eso el margen no es simétrico en kilos: en Kepler-257 d, 53 kg ÷ 2,74 = 19,4 kg y 53 kg × 2,74 = 146 kg.
+2. De cada recta guarda `sigma`: cuánto se apartan de ella las masas reales. El margen es ×/÷ 10^sigma: hoy ×/÷ 1,48 en los rocosos, 1,66 en los subneptunos, 2,00 en los tipo Neptuno y 2,99 en los gigantes.
+3. `CalculadoraFicha` divide y multiplica el peso por ese factor. Por eso el margen no es simétrico en kilos: en Kepler-257 d, 53 kg ÷ 2,00 = 26,6 kg y 53 kg × 2,00 = 106 kg.
 
 Qué planetas entran en el modelo, y por qué:
 
 - **Ningún límite.** "Como mucho 9,1 Tierras" no es una masa. Antes entraban 194 límites contados como medidas: solo con quitarlos, el margen de los rocosos baja de ×/÷ 4,1 a ×/÷ 2,5.
 - **Solo medidas precisas:** masa y radio al menos 3 veces mayores que su error, el mismo criterio que Chen & Kipping (2017), los autores de la fórmula que usa la NASA. Si no, el margen mediría sobre todo cuánto fallan las medidas, no cuánto cambian los planetas. Con esto, el de los rocosos baja de ×/÷ 2,5 a ×/÷ 1,5.
 
-Lo hemos comprobado con los propios planetas medidos: la masa real cae dentro del margen alrededor de la masa de la NASA en el 66 % de los rocosos, el 67 % de los subneptunos y el 80 % de los tipo Neptuno. Es lo que se espera de un margen de una sigma (68 %): "suele estar" quiere decir unas dos de cada tres veces, o algo más.
+Lo hemos comprobado con los propios planetas medidos: la masa real cae dentro del margen alrededor de la masa de la NASA en el 66 % de los rocosos, el 67 % de los subneptunos, el 64 % de los tipo Neptuno y el 68 % de los gigantes. Es lo que se espera de un margen de una sigma (68 %): "suele estar" quiere decir unas dos de cada tres veces.
 
 Dos cosas que no sabemos resolver y preferimos decir:
 
-- En los planetas pequeños, la masa medida es de mediana un 22–26 % mayor que la que da la fórmula de la NASA para el mismo radio. Puede ser que los planetas más pesados sean más fáciles de medir (un sesgo de selección), pero con estos datos no lo podemos separar de otras causas.
-- Los gigantes no llevan margen. La NASA solo saca del radio la masa de 5 gigantes (de 10,2 a 10,7 radios), al borde de su fórmula, y a ese tamaño la masa medida suele ser 2,6 veces mayor: el margen solo acertaría la mitad de las veces.
+- En los planetas hasta 6 radios, la masa medida es de mediana un 17–27 % mayor que la que da la fórmula de la NASA para el mismo radio. Puede ser que los planetas más pesados sean más fáciles de medir (un sesgo de selección), pero con estos datos no lo podemos separar de otras causas.
+- En los gigantes la diferencia es mayor: la masa medida es de mediana 1,7 veces la de la fórmula. La NASA usa para ellos la rama neptuniana de Chen & Kipping hasta 11,1 radios, y a ese tamaño los planetas reales suelen pesar más de lo que supone esa rama. El margen se sigue cumpliendo en el 68 % de los casos porque es más ancho (×/÷ 2,99).
 
 La edad no lleva margen: el periodo orbital se mide con mucha precisión. Tampoco lo llevan los planetas cuyo radio estima la NASA a partir de la masa (como 51 Peg b), las masas mínimas ni los límites: el modelo ha aprendido la masa a partir de un radio medido, y nada más.
+
+### Los tipos de planeta
+
+Se clasifican por el radio (`TipoPlaneta`): rocoso hasta 1,6 radios terrestres (Rogers 2015), subneptuno hasta 3,5 (Fulton et al. 2017 llaman así a los de 1,75 a 3,5), tipo Neptuno hasta 6 y gigante desde 6 (la clase "Jupiter-size" de Kepler, de 6 a 15 radios, Borucki et al. 2011). Antes los cortes eran 4 y 10, y Neptuno (3,88 radios) salía subneptuno y Saturno (9,45), tipo Neptuno; con los planetas del sistema solar se vio el fallo.
 
 Para regenerar los datos de entrenamiento con el catálogo del día:
 
