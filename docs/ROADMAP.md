@@ -2,9 +2,15 @@
 
 Qué hay hecho, dónde está y qué falta. Todo lo que aparece aquí está en GitHub: cada fase tiene su commit y las grandes, su issue y su pull request. Para arrancar el proyecto, mira el [README](../README.md).
 
-**Estado (6 de diciembre de 2026)**
-- `main` tiene todo lo hecho: las fases 0 a 7, integradas con el [PR #2](https://github.com/vvillalbamartinez1501-glitch/springboot-space-passport/pull/2), y las fases 8 y 9 y el README, integrados con el [PR #9](https://github.com/vvillalbamartinez1501-glitch/springboot-space-passport/pull/9).
-- 160 pruebas automáticas en verde.
+**Estado (9 de diciembre de 2026)**
+- **La versión mínima de la propuesta está completa.** Lo que queda es preparar la entrega.
+- `main` tiene todo lo hecho:
+  - las fases 0 a 7, con el [PR #2](https://github.com/vvillalbamartinez1501-glitch/springboot-space-passport/pull/2);
+  - las fases 8 y 9 y el README, con el [PR #9](https://github.com/vvillalbamartinez1501-glitch/springboot-space-passport/pull/9);
+  - la gestión de viajeros, con el [PR #11](https://github.com/vvillalbamartinez1501-glitch/springboot-space-passport/pull/11);
+  - la propuesta versión 2, con el [PR #12](https://github.com/vvillalbamartinez1501-glitch/springboot-space-passport/pull/12);
+  - la API de los listados, el gráfico y Postman, con el [PR #13](https://github.com/vvillalbamartinez1501-glitch/springboot-space-passport/pull/13).
+- 186 pruebas automáticas en verde.
 
 ## Lo que está hecho
 
@@ -96,28 +102,65 @@ GitHub Actions ejecuta todas las pruebas en cada push y en cada pull request, co
 Cómo arrancar el proyecto, cómo está organizado, qué se guarda y qué se calcula, y la API.
 *Commit `bdac0ae`.*
 
+### 10 · Gestión de viajeros · [PR #11](https://github.com/vvillalbamartinez1501-glitch/springboot-space-passport/pull/11)
+- Lista, alta, edición y baja de viajeros, con un enlace "Ver pasaporte" en la lista.
+- `POST /api/viajeros` da de alta un viajero en JSON, como dice la propuesta, y `GET /api/viajeros/{id}` lo devuelve.
+- Al confirmar el borrado, se eliminan primero todos sus sellos y después el viajero, dentro de una transacción.
+- El alta desde `/pasaporte/nuevo`, el pasaporte, los sellos y el MCP usan el mismo `ViajeroService`.
+- **Dónde:** `service/ViajeroService`, `controller/ViajeroController`, `controller/api/ViajeroApiController`, `templates/viajeros/`.
+- **Cómo verlo:** `/viajeros` y `GET /api/viajeros/1`.
+
+*Integrada el 8 de diciembre.*
+
+### 11 · Propuesta, versión 2 · [PR #12](https://github.com/vvillalbamartinez1501-glitch/springboot-space-passport/pull/12)
+- La propuesta (`docs/propuestas/`) cuenta lo que el proyecto hace hoy:
+  - datos de la NASA del 8 de diciembre;
+  - la API real con su estado;
+  - el reparto con fechas;
+  - las fuentes citadas: la NASA para la velocidad de la Voyager 1, y Kasting y otros (1993) para la zona habitable.
+- La versión 1 sigue en el historial del archivo.
+
+*Commit `7a18cb7`.*
+
+### 12 · API de los listados, gráfico y Postman · [PR #13](https://github.com/vvillalbamartinez1501-glitch/springboot-space-passport/pull/13)
+- **Listados en JSON:** `GET /api/estrellas`, `GET /api/estrellas/{id}/planetas`, `GET /api/planetas` y `GET /api/planetas/habitables`.
+- **Habitable:** cada planeta lo calcula con la misma regla que la ficha (`Espacio.habitable`): en la zona habitable **y** rocoso. Si falta el dato, es `null`.
+- **Gráfico:** `GET /api/estadisticas/por-anio` devuelve cuántos planetas se descubrieron cada año, contados por la propia NASA. La página `/estadisticas` lo dibuja con Chart.js.
+- **Postman:** la colección prueba toda la API y guarda los ids para las peticiones siguientes.
+- **Dónde:** `controller/api/EstrellaApiController`, `PlanetaApiController`, `EstadisticasApiController`, `templates/estadisticas.html`, `docs/postman/`.
+- **Cómo verlo:** "Estadísticas" en el menú, y `GET /api/planetas/habitables`.
+
+*Commits `c5835d2` y `1c24bbe`.*
+
 ## Lo que falta
 
-**Reparto acordado inicialmente:** Sthef, el pasaporte y la importación de la NASA (hecho); Virginia, el Viajero (integrado), el gráfico y la API de los listados con su colección de Postman; el README (hecho) y la presentación, entre las dos.
+**Reparto acordado inicialmente:**
+- Sthef: el pasaporte y la importación de la NASA. Hecho.
+- Virginia: el Viajero, la API de los listados, el gráfico y Postman. Hecho.
+- Entre las dos: el README (hecho) y la presentación.
 
-Las fechas son una propuesta, contando con entregar hacia el 21 de diciembre. Los puntos 1 a 3 forman parte de la versión mínima de la propuesta.
+Las fechas son una propuesta, contando con entregar hacia el 21 de diciembre.
 
-1. **Gestión de viajeros** · integrada el 6 de diciembre
-   - Servicio, controlador y páginas: lista, alta, edición y baja, con un enlace "Ver pasaporte" en la lista.
-   - `POST /api/viajeros` para dar de alta un viajero en JSON, como dice la propuesta.
-   - Al confirmar el borrado, se eliminan primero todos sus sellos y después el viajero, dentro de una transacción.
-   - El alta desde `/pasaporte/nuevo`, el pasaporte, los sellos y MCP usan `ViajeroService`.
-2. **API de los listados** · Virginia · hacia el 14 de diciembre
-   - `GET /api/estrellas`, `GET /api/estrellas/{id}/planetas`, `GET /api/planetas` y `GET /api/planetas/habitables`, en JSON. Ahora solo existen las páginas `/estrellas` y `/planetas`.
-   - Para los habitables, usar el criterio que ya existe (`Espacio.enZonaHabitable`) en vez de escribir otro.
-3. **Gráfico de descubrimientos por año** · Virginia · hacia el 16 de diciembre
-   - `GET /api/estadisticas/por-anio` y el gráfico con Chart.js.
-4. **Postman** · Virginia · hacia el 17 de diciembre
-   - Probar la API y guardar la colección en el repositorio.
-5. **Confirmar con el profesor** si el MCP entra en la entrega · Sthef · hacia el 11 de diciembre
+1. **Confirmar con el profesor** si el MCP entra en la entrega · Sthef · hacia el 11 de diciembre
    - Cuanto antes: de la respuesta depende si se enseña en la demo.
-6. **Presentación y demo** · las dos · presentación hacia el 18 de diciembre
+2. **Presentación y demo** · las dos · presentación hacia el 18 de diciembre
    - La demo de la propuesta: importar un planeta, sellarlo y ver el gráfico.
+3. **Si se vuelve a entregar la propuesta** · Sthef
+   - Marcar como hechos los listados, el gráfico y Postman, que en la versión 2 aún salen "en curso".
+   - Si entra la rama `sthef-peso-con-margen`: la zona habitable ya no es la de Kasting y otros (1993) con 0,35–1,1, sino la de Kopparapu et al. (2014), que la actualiza y depende de la temperatura de la estrella. Citarla también en la presentación.
+
+**Si sobra tiempo** (ampliaciones de la propuesta, ninguna obligatoria):
+- Más gráficos: planetas por método de descubrimiento y por tipo.
+- Planeta gemelo y comparador de dos planetas.
+- Retoques: el gráfico con los colores de la app, y que Postman borre al final el viajero de prueba que crea.
+- **Datos que no son una medida y margen del peso** · en curso en la rama `sthef-peso-con-margen` (ver el README):
+  - la tarjeta distingue la masa estimada, la mínima (`Msini`) y los límites de la NASA (`pl_bmasselim`, `pl_radelim`), con ≈, ≥ o ≤;
+  - cuando la NASA saca la masa del radio, la API da `pesoMinimo` y `pesoMaximo`, aprendidos de 1.305 planetas medidos con precisión y sin límites;
+  - "¿Habitable?" dice "Podría serlo" y usa la zona habitable de Kopparapu et al. (2014), que depende de la temperatura de la estrella.
+- **Sistema solar y tipos de planeta** · en curso en la rama `sthef-sistema-solar`, que sale de la anterior (ver el README):
+  - los ocho planetas en el catálogo, con datos de la Planetary Fact Sheet de la NASA: gravedad medida, distancia en minutos luz y el viaje de una misión real;
+  - tipos con los cortes de la literatura (3,5 y 6 radios terrestres): Neptuno ya es "Tipo Neptuno" y Saturno, "Gigante";
+  - la edad cuenta los años cumplidos (antes redondeaba: 20,6 salía 21).
 
 ## Fechas
 

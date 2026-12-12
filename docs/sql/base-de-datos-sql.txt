@@ -28,8 +28,11 @@ CREATE TABLE planeta (
     energia_recibida    DOUBLE,         -- 1.0 = lo que recibe la Tierra (NASA: pl_insol)
     anio_descubrimiento INT,            -- NASA: disc_year
     metodo              VARCHAR(255),   -- NASA: discoverymethod, por ejemplo "Transit"
-    masa_estimada       BIT(1),         -- 1 si la masa es una estimación; NULL si no se sabe
-    radio_estimado      BIT(1),         -- 1 si el radio es una estimación; NULL si no se sabe
+    masa_estimada       BIT(1),         -- 1 si la masa no es una medida: estimada, mínima o un límite; NULL si no se sabe
+    masa_minima         BIT(1),         -- 1 si la masa real es igual o mayor (Msini o límite inferior); NULL si no se sabe
+    masa_maxima         BIT(1),         -- 1 si la masa real es igual o menor (límite superior); NULL si no se sabe
+    radio_estimado      BIT(1),         -- 1 si el radio no es una medida: calculado o un límite; NULL si no se sabe
+    radio_minimo        BIT(1),         -- 1 si el radio real es igual o mayor (límite inferior); NULL si no se sabe
     estrella_id         BIGINT NOT NULL,
 
     FOREIGN KEY (estrella_id) REFERENCES estrella(id)

@@ -37,8 +37,12 @@ public class ImportacionNasaServiceImpl implements ImportacionNasaService {
 
     @Override
     public Planeta importar(String nombre) {
+        // Primero el catálogo: "Júpiter" está en él (SistemaSolar), pero su tilde no pasa la validación de la NASA
+        Optional<Planeta> existente = planetaRepository.findByNombreIgnoreCase(nombre == null ? "" : nombre.trim());
+        if (existente.isPresent() && procedenciaCompleta(existente.get())) {
+            return existente.get();
+        }
         String consulta = ConsultaNasa.obtenerPorNombreExacto(nombre);
-        Optional<Planeta> existente = planetaRepository.findByNombreIgnoreCase(nombre.trim());
         if (existente.isPresent()) {
             return completarProcedencia(existente.get(), consulta);
         }
@@ -83,7 +87,7 @@ public class ImportacionNasaServiceImpl implements ImportacionNasaService {
     // Basta con conocer uno: hay planetas sin masa o sin radio en la NASA y no se le vuelve a preguntar cada vez.
     // Fuera de una transacción los cambios no se guardan solos: hay que llamar a save
     private Planeta completarProcedencia(Planeta planeta, String consulta) {
-        if (planeta.getMasaEstimada() != null || planeta.getRadioEstimado() != null) {
+        if (procedenciaCompleta(planeta)) {
             return planeta;
         }
         return clienteNasa.consultar(consulta).stream()
@@ -92,9 +96,22 @@ public class ImportacionNasaServiceImpl implements ImportacionNasaService {
                 .orElse(planeta);
     }
 
+    // Los importados antes de guardar los mínimos y los límites saben si la masa o el radio son medidos, pero no
+    // si son un límite: hasta entonces un límite contaba como medida. Se le pregunta a la NASA una vez más
+    private boolean procedenciaCompleta(Planeta planeta) {
+        boolean sinProcedencia = planeta.getMasaEstimada() == null && planeta.getRadioEstimado() == null;
+        boolean masaAMedias = planeta.getMasaEstimada() != null
+                && (planeta.getMasaMinima() == null || planeta.getMasaMaxima() == null);
+        boolean radioAMedias = planeta.getRadioEstimado() != null && planeta.getRadioMinimo() == null;
+        return !sinProcedencia && !masaAMedias && !radioAMedias;
+    }
+
     private Planeta copiarProcedencia(Planeta planeta, PlanetaNasa datos) {
         planeta.setMasaEstimada(datos.masaEstimada());
+        planeta.setMasaMinima(datos.masaMinima());
+        planeta.setMasaMaxima(datos.masaMaxima());
         planeta.setRadioEstimado(datos.radioEstimado());
+        planeta.setRadioMinimo(datos.radioMinimo());
         return planeta;
     }
 

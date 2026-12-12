@@ -38,11 +38,22 @@ public class Planeta {
     // NASA: discoverymethod, por ejemplo "Transit"
     private String metodo;
 
-    // true si la masa es un mínimo o sale de la relación masa-radio (NASA: pl_bmassprov); null si no se sabe
+    // true si la masa no es un valor medido: sale de la relación masa-radio, es un mínimo o es un límite
+    // (NASA: pl_bmassprov y pl_bmasselim); null si no se sabe
     private Boolean masaEstimada;
 
-    // true si la NASA calculó el radio en vez de medirlo (NASA: pl_rade_reflink); null si no se sabe
+    // true si la masa real es igual o mayor: "Msini", "Msin(i)/sin(i)" o un límite inferior; null si no se sabe
+    private Boolean masaMinima;
+
+    // true si la masa real es igual o menor: un límite superior (NASA: pl_bmasselim = 1); null si no se sabe
+    private Boolean masaMaxima;
+
+    // true si el radio no es un valor medido: lo calculó la NASA o es un límite
+    // (NASA: pl_rade_reflink y pl_radelim); null si no se sabe
     private Boolean radioEstimado;
+
+    // true si el radio real es igual o mayor: un límite inferior (NASA: pl_radelim = -1); null si no se sabe
+    private Boolean radioMinimo;
 
     @ManyToOne
     @JoinColumn(name = "estrella_id", nullable = false)
@@ -135,12 +146,36 @@ public class Planeta {
         this.masaEstimada = masaEstimada;
     }
 
+    public Boolean getMasaMinima() {
+        return masaMinima;
+    }
+
+    public void setMasaMinima(Boolean masaMinima) {
+        this.masaMinima = masaMinima;
+    }
+
+    public Boolean getMasaMaxima() {
+        return masaMaxima;
+    }
+
+    public void setMasaMaxima(Boolean masaMaxima) {
+        this.masaMaxima = masaMaxima;
+    }
+
     public Boolean getRadioEstimado() {
         return radioEstimado;
     }
 
     public void setRadioEstimado(Boolean radioEstimado) {
         this.radioEstimado = radioEstimado;
+    }
+
+    public Boolean getRadioMinimo() {
+        return radioMinimo;
+    }
+
+    public void setRadioMinimo(Boolean radioMinimo) {
+        this.radioMinimo = radioMinimo;
     }
 
     public Estrella getEstrella() {

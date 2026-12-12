@@ -7,6 +7,7 @@ import org.app.spacepassport.nasa.ClienteNasa;
 import org.app.spacepassport.nasa.PlanetaNasa;
 import org.app.spacepassport.repository.EstrellaRepository;
 import org.app.spacepassport.repository.PlanetaRepository;
+import org.app.spacepassport.sistemasolar.SistemaSolar;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -38,7 +39,7 @@ class ImportacionNasaServiceImplTest {
             "Kepler-22 b", "Kepler-22", 2.1, 9.1, 289.863876, 1.013, 5596.0, 194.642,
             289.2172051, 47.8841427, 2011, null, "Transit", "Mass",
             "<a refstr=BONOMO_ET_AL_2023 href=https://ui.adsabs.harvard.edu/abs/2023A&A...677A..33B/abstract"
-                    + " target=ref>Bonomo et al. 2023</a>");
+                    + " target=ref>Bonomo et al. 2023</a>", 1, 0);
     private static final PlanetaNasa TEEGARDENS_STAR_B = new PlanetaNasa(
             "Teegarden's Star b", "Teegarden's Star", 1.05, 1.16, 4.90634, 1.08, 3034.0, 3.83078,
             43.2691449, 16.8649024, 2019, null, "Radial Velocity", "Msini",
@@ -81,8 +82,12 @@ class ImportacionNasaServiceImplTest {
         assertEquals(194.642, planeta.getEstrella().getDistancia());
         assertEquals(289.2172051, planeta.getEstrella().getAscensionRecta());
         assertEquals(47.8841427, planeta.getEstrella().getDeclinacion());
-        assertFalse(planeta.getMasaEstimada());
+        // "Mass", pero la NASA solo dice que es como mucho 9,1 Tierras (pl_bmasselim = 1)
+        assertTrue(planeta.getMasaEstimada());
+        assertTrue(planeta.getMasaMaxima());
+        assertFalse(planeta.getMasaMinima());
         assertFalse(planeta.getRadioEstimado());
+        assertFalse(planeta.getRadioMinimo());
     }
 
     @Test
@@ -97,6 +102,7 @@ class ImportacionNasaServiceImplTest {
 
         assertEquals("Teegarden's Star b", planeta.getNombre());
         assertTrue(planeta.getMasaEstimada());
+        assertTrue(planeta.getMasaMinima());
         assertTrue(planeta.getRadioEstimado());
     }
 
@@ -132,7 +138,10 @@ class ImportacionNasaServiceImplTest {
     void importarUnPlanetaQueYaEstaDevuelveElExistenteSinLlamarALaNasa() {
         Planeta existente = new Planeta("Kepler-22 b", 2.1, 9.1, 289.86, 1.01, 2011, "Transit", null);
         existente.setMasaEstimada(true);
+        existente.setMasaMinima(false);
+        existente.setMasaMaxima(true);
         existente.setRadioEstimado(false);
+        existente.setRadioMinimo(false);
         when(planetaRepository.findByNombreIgnoreCase("Kepler-22 b")).thenReturn(Optional.of(existente));
 
         assertSame(existente, importacionNasaService.importar("Kepler-22 b"));
@@ -150,6 +159,64 @@ class ImportacionNasaServiceImplTest {
         assertEquals(KEPLER_22_B.masaEstimada(), antiguo.getMasaEstimada());
         assertEquals(KEPLER_22_B.radioEstimado(), antiguo.getRadioEstimado());
         verify(planetaRepository).save(antiguo);
+    }
+
+    // Importado antes de guardar masaMinima: se sabe que la masa es estimada, pero no si es un mínimo
+    @Test
+    void importarUnPlanetaConMasaEstimadaSinSaberSiEsMinimaLeVuelveAPreguntarALaNasa() {
+        Planeta antiguo = new Planeta("Teegarden's Star b", 1.05, 1.16, 4.90634, 1.08, 2019, "Radial Velocity", null);
+        antiguo.setMasaEstimada(true);
+        antiguo.setRadioEstimado(true);
+        when(planetaRepository.findByNombreIgnoreCase("Teegarden's Star b")).thenReturn(Optional.of(antiguo));
+        when(clienteNasa.consultar(anyString())).thenReturn(List.of(TEEGARDENS_STAR_B));
+        when(planetaRepository.save(any(Planeta.class))).thenAnswer(invocacion -> invocacion.getArgument(0));
+
+        importacionNasaService.importar("Teegarden's Star b");
+
+        assertTrue(antiguo.getMasaMinima());
+        verify(planetaRepository).save(antiguo);
+    }
+
+    // Antes de leer pl_bmasselim, la masa de Kepler-22 b se guardó como medida: era un límite superior
+    @Test
+    void importarUnPlanetaConUnaMasaMedidaDeAntesCompruebaSiEraUnLimite() {
+        Planeta antiguo = new Planeta("Kepler-22 b", 2.1, 9.1, 289.86, 1.01, 2011, "Transit", null);
+        antiguo.setMasaEstimada(false);
+        antiguo.setRadioEstimado(false);
+        when(planetaRepository.findByNombreIgnoreCase("Kepler-22 b")).thenReturn(Optional.of(antiguo));
+        when(clienteNasa.consultar(anyString())).thenReturn(List.of(KEPLER_22_B));
+        when(planetaRepository.save(any(Planeta.class))).thenAnswer(invocacion -> invocacion.getArgument(0));
+
+        importacionNasaService.importar("Kepler-22 b");
+
+        assertTrue(antiguo.getMasaEstimada());
+        assertTrue(antiguo.getMasaMaxima());
+        verify(planetaRepository).save(antiguo);
+    }
+
+    // "Júpiter" lleva tilde y la NASA no la acepta, pero está en el catálogo con todo medido: no hace falta preguntar
+    @Test
+    void importarUnPlanetaDelSistemaSolarLoDaDelCatalogoAunqueLleveTilde() {
+        Planeta jupiter = SistemaSolar.nuevoPlaneta(SistemaSolar.PLANETAS.get(4), SistemaSolar.sol());
+        when(planetaRepository.findByNombreIgnoreCase("Júpiter")).thenReturn(Optional.of(jupiter));
+
+        assertSame(jupiter, importacionNasaService.importar("Júpiter"));
+        verify(clienteNasa, never()).consultar(anyString());
+    }
+
+    @Test
+    void importarUnPlanetaConTodaLaProcedenciaNoVuelveAPreguntar() {
+        Planeta completo = new Planeta("Teegarden's Star b", 1.05, 1.16, 4.90634, 1.08, 2019, "Radial Velocity", null);
+        completo.setMasaEstimada(true);
+        completo.setMasaMinima(true);
+        completo.setMasaMaxima(false);
+        completo.setRadioEstimado(true);
+        completo.setRadioMinimo(false);
+        when(planetaRepository.findByNombreIgnoreCase("Teegarden's Star b")).thenReturn(Optional.of(completo));
+
+        importacionNasaService.importar("Teegarden's Star b");
+
+        verify(clienteNasa, never()).consultar(anyString());
     }
 
     // Otra petición guardó el mismo planeta entre la búsqueda y el INSERT: salta la restricción única de la tabla
