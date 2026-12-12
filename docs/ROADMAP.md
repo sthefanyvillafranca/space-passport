@@ -2,15 +2,18 @@
 
 Qué hay hecho, dónde está y qué falta. Todo lo que aparece aquí está en GitHub: cada fase tiene su commit y las grandes, su issue y su pull request. Para arrancar el proyecto, mira el [README](../README.md).
 
-**Estado (9 de diciembre de 2026)**
-- **La versión mínima de la propuesta está completa.** Lo que queda es preparar la entrega.
+**Estado (12 de diciembre de 2026)**
+- **La versión mínima de la propuesta está completa**, y además hay tres ampliaciones. Lo que queda es preparar la entrega.
 - `main` tiene todo lo hecho:
   - las fases 0 a 7, con el [PR #2](https://github.com/vvillalbamartinez1501-glitch/springboot-space-passport/pull/2);
   - las fases 8 y 9 y el README, con el [PR #9](https://github.com/vvillalbamartinez1501-glitch/springboot-space-passport/pull/9);
   - la gestión de viajeros, con el [PR #11](https://github.com/vvillalbamartinez1501-glitch/springboot-space-passport/pull/11);
   - la propuesta versión 2, con el [PR #12](https://github.com/vvillalbamartinez1501-glitch/springboot-space-passport/pull/12);
-  - la API de los listados, el gráfico y Postman, con el [PR #13](https://github.com/vvillalbamartinez1501-glitch/springboot-space-passport/pull/13).
-- 186 pruebas automáticas en verde.
+  - la API de los listados, el gráfico y Postman, con el [PR #13](https://github.com/vvillalbamartinez1501-glitch/springboot-space-passport/pull/13);
+  - el margen del peso y los datos que no son una medida, con el [PR #16](https://github.com/vvillalbamartinez1501-glitch/springboot-space-passport/pull/16);
+  - los tipos de planeta y el sistema solar, con el [PR #17](https://github.com/vvillalbamartinez1501-glitch/springboot-space-passport/pull/17);
+  - el Wrapped de descubrimientos, con el [PR #15](https://github.com/vvillalbamartinez1501-glitch/springboot-space-passport/pull/15) y el [PR #18](https://github.com/vvillalbamartinez1501-glitch/springboot-space-passport/pull/18).
+- 264 pruebas automáticas en verde.
 
 ## Lo que está hecho
 
@@ -132,6 +135,32 @@ Cómo arrancar el proyecto, cómo está organizado, qué se guarda y qué se cal
 
 *Commits `c5835d2` y `1c24bbe`.*
 
+### 13 · Margen del peso y datos que no son una medida · [PR #16](https://github.com/vvillalbamartinez1501-glitch/springboot-space-passport/pull/16)
+- **Margen del peso:** cuando la NASA saca la masa del radio, la API da `pesoMinimo` y `pesoMaximo`. Al arrancar, la app aprende una recta masa-radio por cada tipo de planeta con los planetas medidos con precisión y sin límites (`datos/planetas-medidos.csv`), y el margen es lo que se apartan de ella las masas reales.
+- **Masas y radios que no son una medida:** se leen la procedencia y los límites de la NASA (`pl_bmassprov`, `pl_bmasselim`, `pl_radelim`). La tarjeta pone ≈, ≥ o ≤ y dice de dónde sale el peso: "con la masa que estima la NASA", "con la masa mínima…", "con la masa máxima…".
+- **¿Habitable?:** zona habitable conservadora de Kopparapu et al. (2014), que depende de la temperatura de la estrella. La tarjeta dice "Podría serlo", no "Sí".
+- **Dónde:** `prediccion/RegresionLineal`, `ficha/ModeloMasaRadio`, `ficha/Espacio`, `nasa/PlanetaNasa`, `docs/datos/exportar_planetas_medidos.py`.
+- **Cómo verlo:** Proxima Cen b en el pasaporte ("≈ 61 kg · con la masa mínima y el radio que da la NASA") y los apartados del README "Masas y radios que no son una medida", "El margen del peso" y "¿Habitable?".
+
+*Commits `0c2533c` y `c6c4cde`.*
+
+### 14 · Tipos de planeta y sistema solar · [PR #17](https://github.com/vvillalbamartinez1501-glitch/springboot-space-passport/pull/17)
+- **Tipos de planeta:** rocoso hasta 1,6 radios terrestres, subneptuno hasta 3,5, tipo Neptuno hasta 6 y gigante desde 6 (Rogers 2015, Fulton et al. 2017, Borucki et al. 2011). Con los cortes de antes, Neptuno salía subneptuno y Saturno, tipo Neptuno.
+- **Sistema solar:** el Sol y los ocho planetas se añaden al arrancar, con datos de la Planetary Fact Sheet de la NASA. La tarjeta usa la gravedad medida, la distancia a la Tierra en minutos u horas luz y el viaje de una misión real (Perseverance, 203 días hasta Marte). La Tierra dice "Sí"; Marte, "Podría serlo", con una nota sobre su atmósfera.
+- **Arreglos:** la edad cuenta los años cumplidos, una energía pequeña ya no sale "0,00" y el MCP encuentra "Júpiter" aunque lleve tilde.
+- **Dónde:** `sistemasolar/SistemaSolar`, `ficha/TipoPlaneta`, `ficha/CalculadoraFicha`, `ruta/Parada`, `static/js/pasaporte.js`.
+- **Cómo verlo:** "Elegir destino" → Marte, y el apartado "El sistema solar" del README.
+
+*Commits `013836d` y `bbeaf97`.*
+
+### 15 · Wrapped de descubrimientos · [PR #15](https://github.com/vvillalbamartinez1501-glitch/springboot-space-passport/pull/15) y [PR #18](https://github.com/vvillalbamartinez1501-glitch/springboot-space-passport/pull/18)
+- **Wrapped:** debajo del gráfico se elige un año y aparecen todos los planetas anunciados ese año, cada uno con su ficha y su curiosidad. Se puede filtrar por mes de publicación, y el gráfico muestra el total al pasar el cursor por cada año.
+- **Datos que no son una medida:** como en el pasaporte, la masa y el radio dicen si son una estimación, un mínimo o un límite (≈, ≥ o ≤), y los números salen en español con la precisión del dato.
+- **Dónde:** `templates/estadisticas.html`, `nasa/Descubierto`, `service/BusquedaNasaService`.
+- **Cómo verlo:** "Estadísticas" → año 2011 → Kepler-22 b, "≤ 9,1 masas terrestres (como mucho)".
+
+*Commits `493b3a0`, `d0de0cb` y `df63fe7`.*
+
 ## Lo que falta
 
 **Reparto acordado inicialmente:**
@@ -147,20 +176,16 @@ Las fechas son una propuesta, contando con entregar hacia el 21 de diciembre.
    - La demo de la propuesta: importar un planeta, sellarlo y ver el gráfico.
 3. **Si se vuelve a entregar la propuesta** · Sthef
    - Marcar como hechos los listados, el gráfico y Postman, que en la versión 2 aún salen "en curso".
-   - Si entra la rama `sthef-peso-con-margen`: la zona habitable ya no es la de Kasting y otros (1993) con 0,35–1,1, sino la de Kopparapu et al. (2014), que la actualiza y depende de la temperatura de la estrella. Citarla también en la presentación.
+   - La zona habitable ya no es la de Kasting y otros (1993) con 0,35–1,1, sino la de Kopparapu et al. (2014), que la actualiza y depende de la temperatura de la estrella. Citarla también en la presentación.
+   - Contar las tres ampliaciones (fases 13, 14 y 15) y sus fuentes, que están en el README.
 
 **Si sobra tiempo** (ampliaciones de la propuesta, ninguna obligatoria):
 - Más gráficos: planetas por método de descubrimiento y por tipo.
 - Planeta gemelo y comparador de dos planetas.
-- Retoques: el gráfico con los colores de la app, y que Postman borre al final el viajero de prueba que crea.
-- **Datos que no son una medida y margen del peso** · en curso en la rama `sthef-peso-con-margen` (ver el README):
-  - la tarjeta distingue la masa estimada, la mínima (`Msini`) y los límites de la NASA (`pl_bmasselim`, `pl_radelim`), con ≈, ≥ o ≤;
-  - cuando la NASA saca la masa del radio, la API da `pesoMinimo` y `pesoMaximo`, aprendidos de 1.305 planetas medidos con precisión y sin límites;
-  - "¿Habitable?" dice "Podría serlo" y usa la zona habitable de Kopparapu et al. (2014), que depende de la temperatura de la estrella.
-- **Sistema solar y tipos de planeta** · en curso en la rama `sthef-sistema-solar`, que sale de la anterior (ver el README):
-  - los ocho planetas en el catálogo, con datos de la Planetary Fact Sheet de la NASA: gravedad medida, distancia en minutos luz y el viaje de una misión real;
-  - tipos con los cortes de la literatura (3,5 y 6 radios terrestres): Neptuno ya es "Tipo Neptuno" y Saturno, "Gigante";
-  - la edad cuenta los años cumplidos (antes redondeaba: 20,6 salía 21).
+- Retoques:
+  - el gráfico con los colores de la app;
+  - que Postman borre al final el viajero de prueba que crea;
+  - el método de descubrimiento del Wrapped en español, como en el pasaporte ("tránsito" en vez de "Transit").
 
 ## Fechas
 
