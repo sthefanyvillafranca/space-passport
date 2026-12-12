@@ -83,7 +83,8 @@ public class HerramientasMcp {
     // Igual que en la página: ver un planeta de la NASA lo añade al catálogo, pero no lo sella
     @McpTool(name = "ver_tarjeta",
             description = "Tarjeta de embarque de un planeta para un viajero, sin sellarla: su edad y su peso allí, "
-                    + "la distancia y si podría ser habitable. Si el planeta aún no está en el catálogo, lo trae de la NASA.",
+                    + "la distancia y si podría ser habitable. Si el planeta aún no está en el catálogo, lo trae de la NASA. "
+                    + "Los ocho planetas del sistema solar ya están, con su nombre en español ('Marte', 'Júpiter').",
             annotations = @McpAnnotations(readOnlyHint = false, destructiveHint = false, idempotentHint = true))
     public VistaPrevia verTarjeta(
             @McpToolParam(description = "Id del viajero (ver listar_viajeros)") Long viajeroId,

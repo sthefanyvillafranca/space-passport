@@ -2,7 +2,12 @@ package org.app.spacepassport.ficha;
 
 import org.app.spacepassport.model.Estrella;
 import org.app.spacepassport.model.Planeta;
+import org.app.spacepassport.sistemasolar.Mision;
+import org.app.spacepassport.sistemasolar.PlanetaSolar;
+import org.app.spacepassport.sistemasolar.SistemaSolar;
 import org.springframework.stereotype.Component;
+
+import java.util.Optional;
 
 @Component
 public class CalculadoraFicha {
@@ -13,16 +18,19 @@ public class CalculadoraFicha {
         this.modeloMasaRadio = modeloMasaRadio;
     }
 
-    // Cada valor queda en null si a la NASA le falta el dato que necesita
+    // Cada valor queda en null si a la NASA le falta el dato que necesita.
+    // Un planeta del sistema solar usa la misma física; solo cambia lo que significa otra cosa: la gravedad es la
+    // medida (con el giro), y en vez de años luz y la Voyager en línea recta, la distancia a la Tierra y una misión real
     public Ficha calcular(Planeta planeta, DatosViajero viajero) {
         Estrella estrella = planeta.getEstrella();
+        Optional<PlanetaSolar> solar = SistemaSolar.de(planeta);
         Double temperaturaEstrella = estrella == null ? null : estrella.getTemperatura();
         TipoPlaneta tipo = TipoPlaneta.segunRadio(planeta.getRadio());
-        Double gravedad = gravedad(planeta.getMasa(), planeta.getRadio());
+        Double gravedad = solar.map(PlanetaSolar::gravedad).orElseGet(() -> gravedad(planeta.getMasa(), planeta.getRadio()));
         Double peso = pesoEnElPlaneta(viajero.pesoKg(), gravedad);
         Boolean pesoEstimado = pesoEstimado(planeta.getMasaEstimada(), planeta.getRadioEstimado());
         Double factorMargen = factorMargen(planeta, tipo);
-        Double distanciaAniosLuz = distanciaAniosLuz(estrella);
+        Double distanciaAniosLuz = solar.isPresent() ? null : distanciaAniosLuz(estrella);
         return new Ficha(
                 planeta.getNombre(),
                 estrella == null ? null : estrella.getNombre(),
@@ -36,7 +44,30 @@ public class CalculadoraFicha {
                 pesoMinimo(peso, factorMargen),
                 pesoMaximo(peso, factorMargen),
                 distanciaAniosLuz,
-                duracionViaje(distanciaAniosLuz));
+                duracionViaje(distanciaAniosLuz),
+                solar.map(this::datosSistemaSolar).orElse(null));
+    }
+
+    private DatosSistemaSolar datosSistemaSolar(PlanetaSolar solar) {
+        Mision mision = solar.mision();
+        return new DatosSistemaSolar(
+                solar.esLaTierra(),
+                solar.distanciaMinima(),
+                solar.distanciaMaxima(),
+                minutosLuz(solar.distanciaMinima()),
+                minutosLuz(solar.distanciaMaxima()),
+                mision == null ? null : mision.nombre(),
+                mision == null ? null : mision.accion(),
+                mision == null ? null : mision.salida().getYear(),
+                mision == null ? null : mision.llegada().getYear(),
+                mision == null ? null : mision.diasDeViaje(),
+                solar.descubrimiento(),
+                solar.habitado(),
+                solar.notaHabitable());
+    }
+
+    private Double minutosLuz(Double millonesKm) {
+        return millonesKm == null ? null : Espacio.minutosLuz(millonesKm * 1_000_000);
     }
 
     private Double edadEnElPlaneta(double diasVividos, Double periodoOrbitalDias) {

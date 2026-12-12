@@ -157,6 +157,10 @@ Las fechas son una propuesta, contando con entregar hacia el 21 de diciembre.
   - la tarjeta distingue la masa estimada, la mínima (`Msini`) y los límites de la NASA (`pl_bmasselim`, `pl_radelim`), con ≈, ≥ o ≤;
   - cuando la NASA saca la masa del radio, la API da `pesoMinimo` y `pesoMaximo`, aprendidos de 1.305 planetas medidos con precisión y sin límites;
   - "¿Habitable?" dice "Podría serlo" y usa la zona habitable de Kopparapu et al. (2014), que depende de la temperatura de la estrella.
+- **Sistema solar y tipos de planeta** · en curso en la rama `sthef-sistema-solar`, que sale de la anterior (ver el README):
+  - los ocho planetas en el catálogo, con datos de la Planetary Fact Sheet de la NASA: gravedad medida, distancia en minutos luz y el viaje de una misión real;
+  - tipos con los cortes de la literatura (3,5 y 6 radios terrestres): Neptuno ya es "Tipo Neptuno" y Saturno, "Gigante";
+  - la edad cuenta los años cumplidos (antes redondeaba: 20,6 salía 21).
 
 ## Fechas
 

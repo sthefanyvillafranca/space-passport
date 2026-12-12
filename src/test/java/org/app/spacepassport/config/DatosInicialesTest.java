@@ -1,12 +1,15 @@
 package org.app.spacepassport.config;
 
+import org.app.spacepassport.model.Estrella;
 import org.app.spacepassport.model.Planeta;
 import org.app.spacepassport.repository.EstrellaRepository;
 import org.app.spacepassport.repository.PlanetaRepository;
 import org.app.spacepassport.repository.ViajeroRepository;
+import org.app.spacepassport.sistemasolar.SistemaSolar;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -17,8 +20,12 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -101,6 +108,35 @@ class DatosInicialesTest {
         assertFalse(proximaCenB.getRadioEstimado());
         // Su masa ya no es la de la NASA: el mínimo de la NASA no le corresponde
         assertNull(proximaCenB.getMasaMinima());
+    }
+
+    @Test
+    void alArrancarSeAnadenElSolYLosPlanetasDelSistemaSolarQueFalten() {
+        Planeta proximaCenB = new Planeta("Proxima Cen b", 1.02, 1.055, 11.18465, 0.641, 2016, "Radial Velocity", null);
+        prepararBaseDeDatosExistente(proximaCenB);
+        Estrella sol = SistemaSolar.sol();
+        when(estrellaRepository.save(any(Estrella.class))).thenReturn(sol);
+        // la Tierra ya estaba: no se vuelve a guardar
+        when(planetaRepository.findByNombreIgnoreCase("Tierra"))
+                .thenReturn(Optional.of(SistemaSolar.nuevoPlaneta(SistemaSolar.PLANETAS.get(2), sol)));
+
+        datosIniciales.run();
+
+        ArgumentCaptor<Planeta> guardados = ArgumentCaptor.forClass(Planeta.class);
+        verify(planetaRepository, times(7)).save(guardados.capture());
+        assertTrue(guardados.getAllValues().stream().allMatch(planeta -> planeta.getEstrella() == sol));
+        assertTrue(guardados.getAllValues().stream().noneMatch(planeta -> planeta.getNombre().equals("Tierra")));
+    }
+
+    @Test
+    void siElSolYaEstaNoSeCreaOtro() {
+        Planeta proximaCenB = new Planeta("Proxima Cen b", 1.02, 1.055, 11.18465, 0.641, 2016, "Radial Velocity", null);
+        prepararBaseDeDatosExistente(proximaCenB);
+        when(estrellaRepository.findByNombreIgnoreCase("Sol")).thenReturn(Optional.of(SistemaSolar.sol()));
+
+        datosIniciales.run();
+
+        verify(estrellaRepository, never()).save(any(Estrella.class));
     }
 
     private void prepararBaseDeDatosExistente(Planeta proximaCenB) {

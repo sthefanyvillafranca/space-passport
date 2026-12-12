@@ -7,6 +7,7 @@ import org.app.spacepassport.nasa.ClienteNasa;
 import org.app.spacepassport.nasa.PlanetaNasa;
 import org.app.spacepassport.repository.EstrellaRepository;
 import org.app.spacepassport.repository.PlanetaRepository;
+import org.app.spacepassport.sistemasolar.SistemaSolar;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -191,6 +192,16 @@ class ImportacionNasaServiceImplTest {
         assertTrue(antiguo.getMasaEstimada());
         assertTrue(antiguo.getMasaMaxima());
         verify(planetaRepository).save(antiguo);
+    }
+
+    // "Júpiter" lleva tilde y la NASA no la acepta, pero está en el catálogo con todo medido: no hace falta preguntar
+    @Test
+    void importarUnPlanetaDelSistemaSolarLoDaDelCatalogoAunqueLleveTilde() {
+        Planeta jupiter = SistemaSolar.nuevoPlaneta(SistemaSolar.PLANETAS.get(4), SistemaSolar.sol());
+        when(planetaRepository.findByNombreIgnoreCase("Júpiter")).thenReturn(Optional.of(jupiter));
+
+        assertSame(jupiter, importacionNasaService.importar("Júpiter"));
+        verify(clienteNasa, never()).consultar(anyString());
     }
 
     @Test

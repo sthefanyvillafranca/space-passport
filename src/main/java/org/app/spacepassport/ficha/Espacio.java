@@ -30,6 +30,10 @@ public final class Espacio {
         return parsecs * ANIOS_LUZ_POR_PARSEC;
     }
 
+    public static double minutosLuz(double kilometros) {
+        return kilometros / VELOCIDAD_LUZ / 60;
+    }
+
     // La luz recorre un año luz en un año; la Voyager 1 tarda VELOCIDAD_LUZ / VELOCIDAD_VOYAGER_1 veces más
     public static double aniosDeViaje(double aniosLuz) {
         return aniosLuz * VELOCIDAD_LUZ / VELOCIDAD_VOYAGER_1;

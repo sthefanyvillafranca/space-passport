@@ -54,13 +54,14 @@ Claude    ──▶ mcp/             (herramientas para una IA)
 | `nasa/` | Consultas a NASA Exoplanet Archive, caché y curiosidades |
 | `ficha/`, `ruta/` | Los cálculos: edad y peso en el planeta, margen del peso estimado, distancia en 3D entre estrellas |
 | `prediccion/` | El algoritmo que aprende de los datos: una recta de mínimos cuadrados (`RegresionLineal`). No sabe nada de planetas |
+| `sistemasolar/` | El Sol y sus ocho planetas con datos de la NASA, que no están en su archivo de exoplanetas (`SistemaSolar`) |
 | `pasaporte/` | Los datos que se devuelven en JSON |
 | `config/`, `exception/` | Arranque, datos iniciales y errores con nombre |
 
 ## Qué se guarda y qué se calcula
 
 **Se guarda en MySQL:**
-- `estrella` y `planeta`: los datos de la NASA, al traer un planeta.
+- `estrella` y `planeta`: los datos de la NASA, al traer un planeta. El Sol y sus ocho planetas se añaden al arrancar.
 - `viajero`: nombre, fecha de nacimiento y peso.
 - `sello`: qué viajero selló qué planeta y cuándo. Es la tabla intermedia de la relación N:M entre viajero y planeta.
 
@@ -133,6 +134,26 @@ La tarjeta dice **"Podría serlo"**, no "Sí": ningún exoplaneta se sabe habita
 El ajuste de Kopparapu vale para estrellas de 2.600 a 7.200 K. Fuera de ese rango usamos el borde más cercano: es una aproximación nuestra, porque el artículo no da límites ahí. Afecta a 67 de los 5.879 planetas con energía recibida, entre ellos TRAPPIST-1 (2.566 K). Sin la temperatura de la estrella, la tarjeta dice "Sin datos".
 
 Es el borde prudente. Para planetas que dan siempre la misma cara a una enana roja, los modelos en 3D que cita Kopparapu llevan el borde interior más cerca de la estrella: con ellos, alguno que aquí queda fuera (como Teegarden's Star b, que recibe 1,08 veces la energía de la Tierra alrededor de una estrella de 3.034 K, frente a un borde de 0,92) podría quedar dentro.
+
+## El sistema solar
+
+Los ocho planetas están en el catálogo desde el arranque (`DatosIniciales`, con los datos de `sistemasolar/SistemaSolar`). NASA Exoplanet Archive no los tiene, porque no son exoplanetas: sus datos salen de la **Planetary Fact Sheet** de la NASA, que la tarjeta cita como fuente. Plutón no está: es un planeta enano desde 2006.
+
+La tarjeta usa la misma física que con un exoplaneta (edad, tipo, ¿habitable?) y solo cambia lo que significa otra cosa:
+
+| Casilla | Exoplaneta | Planeta del sistema solar |
+|---|---|---|
+| Peso | masa / radio² | la gravedad que mide la NASA, en el ecuador y contando el giro (en Saturno, 0,92 en vez de 1,07) |
+| Distancia | años luz hasta su estrella | entre cuánto y cuánto se acerca y se aleja de la Tierra, en minutos u horas luz |
+| Duración | a la velocidad de la Voyager 1 en línea recta | lo que tardó una misión real: Perseverance, 203 días hasta Marte; la Voyager 2, 12 años hasta Neptuno |
+| ¿Habitable? | la regla | la regla, y la Tierra dice "Sí": es el único planeta que sabemos habitado. Marte cumple la regla y lo dice ("Podría serlo"), con una nota: su atmósfera tiene unas 160 veces menos presión que la de la Tierra |
+| Descubierto | año y método | "Prehistoria" para los que se ven a simple vista; Urano, 1781, con telescopio; Neptuno, 1846, predicho con cálculos |
+
+En los tipo Neptuno y los gigantes, la tarjeta añade "sin suelo: en lo alto de su atmósfera": no tienen superficie donde ponerse de pie, y la NASA da su gravedad a 1 bar de presión.
+
+En la ruta, ir de la Tierra a Marte es "mismo sistema estelar": no hay viaje entre estrellas, y un viaje que no sale del sistema solar no se resume como "0 años".
+
+Cada número está citado en `SistemaSolar.java`. `SistemaSolarTest` comprueba que cuadran entre sí: en los rocosos, masa / radio² tiene que dar la gravedad medida, así que un dato mal copiado salta.
 
 ## API (JSON)
 
