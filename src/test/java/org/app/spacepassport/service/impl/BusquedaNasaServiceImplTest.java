@@ -188,6 +188,21 @@ class BusquedaNasaServiceImplTest {
         assertEquals(1, busquedaNasaService.descubiertosEn(anio).total());
     }
 
+    // Kepler-22 b: "Mass", pero la NASA solo dice que es como mucho 9,1 Tierras (pl_bmasselim = 1)
+    @Test
+    void cadaDescubiertoDiceSiSuMasaEsUnLimite() {
+        PlanetaNasa kepler22b = new PlanetaNasa("Kepler-22 b", "Kepler-22", 2.1, 9.1, 289.863876, 1.013, 5596.0,
+                194.642, null, null, 2011, "2011-12", "Transit", "Mass", "Bonomo et al. 2023", 1, 0);
+        when(catalogoNasa.descubiertosEn(2011)).thenReturn(List.of(kepler22b));
+        when(planetaRepository.findByNombreIgnoreCase("Kepler-22 b")).thenReturn(Optional.empty());
+
+        Descubierto descubierto = busquedaNasaService.descubiertosEn(2011).planetas().get(0);
+
+        assertEquals(true, descubierto.masaEstimada());
+        assertEquals(true, descubierto.masaMaxima());
+        assertEquals(false, descubierto.radioEstimado());
+    }
+
     private static PlanetaNasa soloNombre(String nombre, String estrella) {
         return new PlanetaNasa(nombre, estrella, null, null, null, null, null, null, null, null, 2014, null, null, null, null);
     }

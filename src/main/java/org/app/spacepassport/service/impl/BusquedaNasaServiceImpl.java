@@ -106,7 +106,8 @@ public class BusquedaNasaServiceImpl implements BusquedaNasaService {
         return new Descubierto(planeta.nombre(), planeta.estrella(), idEnElCatalogo(planeta.nombre()),
                 Curiosidades.de(planeta), aniosLuz(planeta.distancia()), planeta.anioDescubrimiento(),
                 planeta.radio(), planeta.masa(), planeta.periodoOrbital(), planeta.energiaRecibida(), planeta.metodo(),
-                planeta.fechaDescubrimiento());
+                planeta.fechaDescubrimiento(), planeta.masaEstimada(), planeta.masaMinima(), planeta.masaMaxima(),
+                planeta.radioEstimado(), planeta.radioMinimo());
     }
 
     private Double aniosLuz(Double parsecs) {
