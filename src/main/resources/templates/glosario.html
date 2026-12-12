@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Glosario')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: menu}"></nav>
+
+<main class="container mb-5" style="max-width: 900px">
+    <h1 class="h3 mb-2">Glosario</h1>
+    <p class="text-body-secondary mb-4">
+        Qué significa cada dato de la tarjeta de embarque, y de dónde sale. Las fuentes completas están en el README.
+    </p>
+
+    <!-- Índice: un enlace por sección -->
+    <nav class="mb-4" aria-label="Secciones del glosario">
+        <ul class="list-inline mb-0">
+            <li class="list-inline-item mb-1" th:each="seccion, estado : ${secciones}">
+                <a class="btn btn-sm btn-outline-secondary" th:href="'#seccion-' + ${estado.count}"
+                   th:text="${seccion.titulo()}">Sección</a>
+            </li>
+        </ul>
+    </nav>
+
+    <section class="mb-4" th:each="seccion, estado : ${secciones}" th:id="'seccion-' + ${estado.count}">
+        <h2 class="h5 border-bottom pb-2 mb-3" th:text="${seccion.titulo()}">Sección</h2>
+        <dl class="mb-0">
+            <th:block th:each="entrada : ${seccion.entradas()}">
+                <dt class="mt-3" th:id="${entrada.id()}" th:text="${entrada.termino()}">Término</dt>
+                <dd class="mb-1" th:text="${entrada.definicion()}">Definición</dd>
+                <dd class="small text-body-secondary" th:text="'Fuente: ' + ${entrada.fuente()}">Fuente</dd>
+            </th:block>
+        </dl>
+    </section>
+</main>
+</body>
+</html>

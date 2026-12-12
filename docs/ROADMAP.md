@@ -3,7 +3,7 @@
 Qué hay hecho, dónde está y qué falta. Todo lo que aparece aquí está en GitHub: cada fase tiene su commit y las grandes, su issue y su pull request. Para arrancar el proyecto, mira el [README](../README.md).
 
 **Estado (12 de diciembre de 2026)**
-- **La versión mínima de la propuesta está completa**, y además hay tres ampliaciones. Lo que queda es preparar la entrega.
+- **La versión mínima de la propuesta está completa**, y además hay cinco ampliaciones. Lo que queda es preparar la entrega.
 - `main` tiene todo lo hecho:
   - las fases 0 a 7, con el [PR #2](https://github.com/vvillalbamartinez1501-glitch/springboot-space-passport/pull/2);
   - las fases 8 y 9 y el README, con el [PR #9](https://github.com/vvillalbamartinez1501-glitch/springboot-space-passport/pull/9);
@@ -12,8 +12,10 @@ Qué hay hecho, dónde está y qué falta. Todo lo que aparece aquí está en Gi
   - la API de los listados, el gráfico y Postman, con el [PR #13](https://github.com/vvillalbamartinez1501-glitch/springboot-space-passport/pull/13);
   - el margen del peso y los datos que no son una medida, con el [PR #16](https://github.com/vvillalbamartinez1501-glitch/springboot-space-passport/pull/16);
   - los tipos de planeta y el sistema solar, con el [PR #17](https://github.com/vvillalbamartinez1501-glitch/springboot-space-passport/pull/17);
-  - el Wrapped de descubrimientos, con el [PR #15](https://github.com/vvillalbamartinez1501-glitch/springboot-space-passport/pull/15) y el [PR #18](https://github.com/vvillalbamartinez1501-glitch/springboot-space-passport/pull/18).
-- 264 pruebas automáticas en verde.
+  - el Wrapped de descubrimientos, con el [PR #15](https://github.com/vvillalbamartinez1501-glitch/springboot-space-passport/pull/15) y el [PR #18](https://github.com/vvillalbamartinez1501-glitch/springboot-space-passport/pull/18);
+  - por qué un planeta no es habitable, con el [PR #20](https://github.com/vvillalbamartinez1501-glitch/springboot-space-passport/pull/20);
+  - el glosario, con el [PR #21](https://github.com/vvillalbamartinez1501-glitch/springboot-space-passport/pull/21).
+- 277 pruebas automáticas en verde.
 
 ## Lo que está hecho
 
@@ -161,6 +163,22 @@ Cómo arrancar el proyecto, cómo está organizado, qué se guarda y qué se cal
 
 *Commits `493b3a0`, `d0de0cb` y `df63fe7`.*
 
+### 16 · Por qué un planeta no es habitable · [PR #20](https://github.com/vvillalbamartinez1501-glitch/springboot-space-passport/pull/20)
+- `Espacio.motivoHabitable` aplica la misma regla y dice por qué: demasiada energía, demasiado poca, demasiado grande para ser rocoso, podría serlo o qué dato falta. `habitable` sale del motivo, así que los dos no se pueden contradecir.
+- La ficha, `GET /api/planetas` y el MCP devuelven `motivoHabitable` y los bordes de la zona habitable de su estrella (`zonaHabitable`).
+- **Dónde:** `ficha/Espacio`, `ficha/MotivoHabitable`, `ficha/ZonaHabitable`.
+- **Cómo verlo:** Teegarden's Star b en "Elegir destino": "demasiada energía: recibe 1,08 veces la de la Tierra, y su zona habitable llega hasta 0,92".
+
+*Commit `ddb6db3`.*
+
+### 17 · Glosario · [PR #21](https://github.com/vvillalbamartinez1501-glitch/springboot-space-passport/pull/21)
+- La página `/glosario`, en el menú y enlazada desde el pasaporte, explica cada dato de la tarjeta con su fuente.
+- La página y la herramienta `glosario` del MCP leen las mismas definiciones, que están en un solo sitio.
+- **Dónde:** `glosario/Glosario`, `controller/GlosarioController`, `templates/glosario.html`, `mcp/HerramientasMcp`.
+- **Cómo verlo:** "Glosario" en el menú.
+
+*Commit `78a127b`.*
+
 ## Lo que falta
 
 **Reparto acordado inicialmente:**
@@ -170,14 +188,14 @@ Cómo arrancar el proyecto, cómo está organizado, qué se guarda y qué se cal
 
 Las fechas son una propuesta, contando con entregar hacia el 21 de diciembre.
 
-1. **Confirmar con el profesor** si el MCP entra en la entrega · Sthef · hacia el 11 de diciembre
-   - Cuanto antes: de la respuesta depende si se enseña en la demo.
+1. **Confirmar con el profesor** si el MCP entra en la entrega · Sthef · hecho
+   - El MCP entra: se puede enseñar en la demo.
 2. **Presentación y demo** · las dos · presentación hacia el 18 de diciembre
-   - La demo de la propuesta: importar un planeta, sellarlo y ver el gráfico.
+   - La demo de la propuesta: importar un planeta, sellarlo y ver el gráfico; y, como el MCP entra, pedirle algo a la IA.
 3. **Si se vuelve a entregar la propuesta** · Sthef
    - Marcar como hechos los listados, el gráfico y Postman, que en la versión 2 aún salen "en curso".
    - La zona habitable ya no es la de Kasting y otros (1993) con 0,35–1,1, sino la de Kopparapu et al. (2014), que la actualiza y depende de la temperatura de la estrella. Citarla también en la presentación.
-   - Contar las tres ampliaciones (fases 13, 14 y 15) y sus fuentes, que están en el README.
+   - Contar las cinco ampliaciones (fases 13 a 17) y sus fuentes, que están en el README.
 
 **Si sobra tiempo** (ampliaciones de la propuesta, ninguna obligatoria):
 - Más gráficos: planetas por método de descubrimiento y por tipo.
