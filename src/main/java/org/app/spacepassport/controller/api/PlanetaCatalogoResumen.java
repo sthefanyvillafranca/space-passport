@@ -14,6 +14,7 @@ public record PlanetaCatalogoResumen(Long id, String nombre, String estrella, Do
                 planeta.getEstrella().getNombre(), planeta.getRadio(), planeta.getMasa(),
                 planeta.getPeriodoOrbital(), planeta.getEnergiaRecibida(), planeta.getAnioDescubrimiento(),
                 planeta.getMetodo(), planeta.getMasaEstimada(), planeta.getRadioEstimado(),
-                Espacio.habitable(planeta.getEnergiaRecibida(), planeta.getRadio()));
+                Espacio.habitable(planeta.getEnergiaRecibida(), planeta.getRadio(),
+                        planeta.getEstrella().getTemperatura()));
     }
 }

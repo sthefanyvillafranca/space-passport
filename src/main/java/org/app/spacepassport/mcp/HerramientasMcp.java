@@ -72,7 +72,9 @@ public class HerramientasMcp {
 
     @McpTool(name = "ver_pasaporte",
             description = "Pasaporte de un viajero: sus sellos en orden de viaje y, para cada planeta, su edad y su peso "
-                    + "allí, la distancia, la duración del viaje y si es habitable.",
+                    + "allí, la distancia, la duración del viaje y si podría ser habitable (en la zona habitable y de "
+                    + "tamaño rocoso, sin saber si tiene agua o aire). Si pesoEstimado es true, masaMinima, masaMaxima y "
+                    + "radioMinimo dicen si la NASA solo da un límite, y pesoMinimo y pesoMaximo entre cuánto suele estar.",
             annotations = @McpAnnotations(readOnlyHint = true, destructiveHint = false, openWorldHint = false))
     public Pasaporte verPasaporte(@McpToolParam(description = "Id del viajero (ver listar_viajeros)") Long viajeroId) {
         return pasaporteService.obtener(viajeroId);
@@ -81,7 +83,8 @@ public class HerramientasMcp {
     // Igual que en la página: ver un planeta de la NASA lo añade al catálogo, pero no lo sella
     @McpTool(name = "ver_tarjeta",
             description = "Tarjeta de embarque de un planeta para un viajero, sin sellarla: su edad y su peso allí, "
-                    + "la distancia y si es habitable. Si el planeta aún no está en el catálogo, lo trae de la NASA.",
+                    + "la distancia y si podría ser habitable. Si el planeta aún no está en el catálogo, lo trae de la NASA. "
+                    + "Los ocho planetas del sistema solar ya están, con su nombre en español ('Marte', 'Júpiter').",
             annotations = @McpAnnotations(readOnlyHint = false, destructiveHint = false, idempotentHint = true))
     public VistaPrevia verTarjeta(
             @McpToolParam(description = "Id del viajero (ver listar_viajeros)") Long viajeroId,

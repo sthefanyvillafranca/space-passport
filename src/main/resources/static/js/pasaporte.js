@@ -69,7 +69,8 @@ const METODOS = {
     'Disk Kinematics': 'cinemática del disco'
 };
 
-// Sin tildes, en español y en inglés: la NASA no los tiene porque no son exoplanetas
+// Sin tildes, en español y en inglés: la NASA no los tiene en su archivo de exoplanetas; los ocho planetas
+// están en el catálogo (SistemaSolar en Java) y Plutón no, porque es un planeta enano
 const SISTEMA_SOLAR = new Set([
     'mercurio', 'mercury', 'venus', 'tierra', 'earth', 'marte', 'mars', 'jupiter', 'saturno', 'saturn',
     'urano', 'uranus', 'neptuno', 'neptune', 'pluton', 'pluto'
@@ -191,43 +192,198 @@ function textoFechaLarga(fecha) {
     return fechaLarga.format(fecha).toUpperCase();
 }
 
-function textoHabitable(habitable) {
-    if (!hayDato(habitable)) {
+// En la zona habitable y de tamaño rocoso no quiere decir que haya vida, ni agua, ni aire: solo que podría.
+// Ningún exoplaneta se sabe habitable, así que "Sí" sería decir más de lo que se sabe
+// Como en la Tierra, la edad cuenta los años cumplidos: con 20,6 años tienes 20, no 21. Por debajo de 10, con un
+// decimal (también sin redondear hacia arriba), para que en Saturno no salga "0 años" ni, redondeando, "1 años"
+function textoEdad(edad) {
+    if (!hayDato(edad)) {
+        return SIN_DATO;
+    }
+    if (edad < 10) {
+        return `${unDecimal.format(Math.floor(edad * 10) / 10)} años`;
+    }
+    return `${enteros.format(Math.floor(edad))} años`;
+}
+
+// La Tierra es la excepción: el único planeta que sabemos habitado
+function textoHabitable(ficha) {
+    if (ficha.sistemaSolar?.habitado === true) {
+        return 'Sí';
+    }
+    if (!hayDato(ficha.habitable)) {
         return 'Sin datos';
     }
-    return habitable ? 'Sí' : 'No';
+    return ficha.habitable ? 'Podría serlo' : 'No';
 }
 
-// Habitable = en la zona habitable y rocoso: un "No" puede venir de cualquiera de las dos cosas
+// Habitable = en la zona habitable y rocoso: un "No" puede venir de cualquiera de las dos cosas.
+// Por encima de 1,6 radios terrestres la mayoría de los planetas no son rocosos (Rogers 2015): "probablemente", no "seguro".
+// Del sistema solar se sabe más que la regla: Marte está en la zona y es rocoso, pero casi no tiene atmósfera
 function detalleHabitable(planeta, ficha) {
+    const solar = ficha.sistemaSolar;
+    if (solar?.habitado === true) {
+        return 'el único planeta que sabemos habitado';
+    }
+    if (hayDato(solar?.notaHabitable)) {
+        return solar.notaHabitable;
+    }
     if (ficha.enZonaHabitable === true && ficha.habitable === false) {
-        return 'en la zona habitable, pero no es rocoso';
+        return 'en la zona habitable, pero por su tamaño probablemente no es rocoso';
     }
     return detalle(planeta.energiaRecibida,
-        `recibe ${dosDecimales.format(planeta.energiaRecibida)} veces la energía de la Tierra`);
+        `recibe ${textoEnergia(planeta.energiaRecibida)} veces la energía de la Tierra`);
 }
 
-// pesoEstimado: la NASA estimó la masa o el radio (o de la masa solo conoce el mínimo)
-function textoPeso(ficha) {
-    const peso = formatear(ficha.pesoEnElPlaneta, enteros, 'kg');
-    return ficha.pesoEstimado === true && hayDato(ficha.pesoEnElPlaneta) ? `≈ ${peso}` : peso;
+// Con dos decimales, Neptuno (0,0011) saldría "0,00": como si no le llegara nada. Por debajo de 0,1, dos cifras
+const dosCifras = new Intl.NumberFormat('es-ES', { maximumSignificantDigits: 2 });
+
+function textoEnergia(energia) {
+    return energia < 0.1 ? dosCifras.format(energia) : dosDecimales.format(energia);
 }
 
-function motivoPesoEstimado(planeta) {
-    if (planeta.masaEstimada === true && planeta.radioEstimado === true) {
-        return 'masa y radio aproximados';
+// Qué es la masa: un límite (máxima o mínima) dice más que "estimada", así que va primero
+function claseMasa(planeta) {
+    if (planeta.masaMaxima === true) {
+        return 'maxima';
     }
-    return planeta.masaEstimada === true ? 'masa aproximada' : 'radio estimado';
+    if (planeta.masaMinima === true) {
+        return 'minima';
+    }
+    return planeta.masaEstimada === true ? 'estimada' : null;
 }
+
+function claseRadio(planeta) {
+    if (planeta.radioMinimo === true) {
+        return 'minimo';
+    }
+    return planeta.radioEstimado === true ? 'estimado' : null;
+}
+
+// Peso = masa / radio²: más masa, más peso; más radio, menos. Solo se puede dar un sentido cuando lo otro está
+// medido: con masa máxima y radio medido, el peso real es igual o menor; con masa mínima, igual o mayor.
+// En cualquier otro caso, ≈ (por ejemplo, si el radio sale de una masa mínima, el sentido depende del planeta)
+function signoPeso(planeta) {
+    const masa = claseMasa(planeta);
+    const radioMedido = planeta.radioEstimado === false;
+    if (masa === 'maxima' && radioMedido) {
+        return '≤';
+    }
+    if (masa === 'minima' && radioMedido) {
+        return '≥';
+    }
+    if (claseRadio(planeta) === 'minimo' && planeta.masaEstimada === false) {
+        return '≤';
+    }
+    return '≈';
+}
+
+// pesoEstimado: la masa o el radio no son una medida (los estima la NASA o son un límite)
+function textoPeso(planeta, ficha) {
+    const peso = formatear(ficha.pesoEnElPlaneta, enteros, 'kg');
+    return ficha.pesoEstimado === true && hayDato(ficha.pesoEnElPlaneta) ? `${signoPeso(planeta)} ${peso}` : peso;
+}
+
+const NOMBRES_MASA = {estimada: 'la masa', minima: 'la masa mínima', maxima: 'la masa máxima'};
+const NOMBRES_RADIO = {estimado: 'el radio', minimo: 'el radio mínimo'};
+
+// Lo que la NASA calcula, lo "estima". Un mínimo o un máximo no lo calcula ella: sale de un artículo que solo
+// pudo acotar el valor, y la NASA lo "da". Si hay de las dos cosas, "da", que vale para las dos
+function motivoPesoEstimado(planeta) {
+    const masa = claseMasa(planeta);
+    const radio = claseRadio(planeta);
+    const partes = [NOMBRES_MASA[masa], NOMBRES_RADIO[radio]].filter(Boolean);
+    const soloEstimaciones = (masa ?? 'estimada') === 'estimada' && (radio ?? 'estimado') === 'estimado';
+    return `con ${partes.join(' y ')} que ${soloEstimaciones ? 'estima' : 'da'} la NASA`;
+}
+
+// Los tipo Neptuno y los gigantes no tienen suelo: el peso es el que marcaría la báscula en lo alto de su atmósfera
+// (en el sistema solar, la NASA da la gravedad a 1 bar de presión)
+const SIN_SUELO = ['Tipo Neptuno', 'Gigante gaseoso'];
 
 function detallePeso(planeta, ficha) {
     if (!hayDato(ficha.gravedad)) {
         return '';
     }
     const gravedad = `${dosDecimales.format(ficha.gravedad)} veces la terrestre`;
-    return ficha.pesoEstimado === true
+    const texto = ficha.pesoEstimado === true
         ? `gravedad ≈ ${gravedad} · ${motivoPesoEstimado(planeta)}`
         : `gravedad ${gravedad}`;
+    return SIN_SUELO.includes(ficha.tipo) ? `${texto} · sin suelo: en lo alto de su atmósfera` : texto;
+}
+
+const MINUTOS_POR_HORA = 60;
+const DIAS_POR_ANIO = 365.25;
+
+// Hasta 2 horas, en minutos luz; a partir de ahí, en horas luz (Neptuno está a más de 4)
+function textoTiempoLuz(minimo, maximo) {
+    if (maximo < 2 * MINUTOS_POR_HORA) {
+        return `${unDecimal.format(minimo)}–${unDecimal.format(maximo)} min luz`;
+    }
+    return `${unDecimal.format(minimo / MINUTOS_POR_HORA)}–${unDecimal.format(maximo / MINUTOS_POR_HORA)} h luz`;
+}
+
+// En el sistema solar no hay años luz que valgan: la distancia a la Tierra cambia según dónde esté cada una en su órbita
+function textoDistancia(planeta, ficha) {
+    const solar = ficha.sistemaSolar;
+    if (!solar) {
+        return formatear(ficha.distanciaAniosLuz, unDecimal, 'años luz');
+    }
+    return solar.esLaTierra
+        ? 'Estás aquí'
+        : textoTiempoLuz(solar.distanciaMinimaMinutosLuz, solar.distanciaMaximaMinutosLuz);
+}
+
+function detalleDistancia(planeta, ficha) {
+    const solar = ficha.sistemaSolar;
+    if (!solar) {
+        return detalle(planeta.distancia, formatear(planeta.distancia, dosDecimales, 'pársecs'));
+    }
+    if (solar.esLaTierra) {
+        return '';
+    }
+    return `de ${enteros.format(solar.distanciaMinimaMillonesKm)} a ${enteros.format(solar.distanciaMaximaMillonesKm)}`
+        + ' millones de km, según las órbitas';
+}
+
+// Dentro del sistema solar, lo que tardó una misión de verdad; las naves no van en línea recta
+function textoViaje(ficha) {
+    const solar = ficha.sistemaSolar;
+    if (!solar) {
+        return formatear(ficha.viajeEnAnios, enteros, 'años');
+    }
+    if (!hayDato(solar.diasDeViaje)) {
+        return SIN_DATO;
+    }
+    return solar.diasDeViaje < 2 * DIAS_POR_ANIO
+        ? `${enteros.format(solar.diasDeViaje)} días`
+        : `${unDecimal.format(solar.diasDeViaje / DIAS_POR_ANIO)} años`;
+}
+
+function detalleViaje(ficha) {
+    const solar = ficha.sistemaSolar;
+    if (!solar) {
+        return detalle(ficha.viajeEnAnios, 'a la velocidad de la Voyager 1');
+    }
+    if (solar.esLaTierra) {
+        return 'ya estás en ella';
+    }
+    return `lo que tardó ${solar.mision} en ${solar.accionMision} (${solar.anioSalida}–${solar.anioLlegada})`;
+}
+
+function textoDescubierto(planeta, ficha) {
+    const solar = ficha.sistemaSolar;
+    if (solar?.esLaTierra) {
+        return SIN_DATO;
+    }
+    return planeta.anioDescubrimiento ?? (solar ? 'Prehistoria' : SIN_DATO);
+}
+
+function detalleDescubierto(planeta, ficha) {
+    if (ficha.sistemaSolar) {
+        return ficha.sistemaSolar.descubrimiento;
+    }
+    return detalle(planeta.metodo, `método de ${textoMetodo(planeta.metodo)}`);
 }
 
 function detalleTipo(planeta) {
@@ -235,6 +391,9 @@ function detalleTipo(planeta) {
         return '';
     }
     const radio = `${dosDecimales.format(planeta.radio)} veces el radio de la Tierra`;
+    if (planeta.radioMinimo === true) {
+        return `≥ ${radio} (como poco)`;
+    }
     return planeta.radioEstimado === true ? `≈ ${radio} (estimado)` : radio;
 }
 
@@ -252,28 +411,30 @@ function rellenarTarjeta(tarjeta, planeta, ficha, pasaporte) {
     poner(tarjeta, 'planeta', planeta.nombre);
     poner(tarjeta, 'estrella', `Estrella ${planeta.estrella}`);
 
-    poner(tarjeta, 'edad', formatear(ficha.edadEnElPlaneta, enteros, 'años'));
+    poner(tarjeta, 'edad', textoEdad(ficha.edadEnElPlaneta));
     poner(tarjeta, 'edad-detalle',
         detalle(planeta.periodoOrbital, `su año dura ${formatear(planeta.periodoOrbital, unDecimal, 'días')}`));
 
-    poner(tarjeta, 'peso', textoPeso(ficha));
+    poner(tarjeta, 'peso', textoPeso(planeta, ficha));
     poner(tarjeta, 'peso-detalle', detallePeso(planeta, ficha));
 
-    poner(tarjeta, 'distancia', formatear(ficha.distanciaAniosLuz, unDecimal, 'años luz'));
-    poner(tarjeta, 'distancia-detalle', detalle(planeta.distancia, formatear(planeta.distancia, dosDecimales, 'pársecs')));
+    poner(tarjeta, 'distancia', textoDistancia(planeta, ficha));
+    poner(tarjeta, 'distancia-detalle', detalleDistancia(planeta, ficha));
 
-    poner(tarjeta, 'viaje', formatear(ficha.viajeEnAnios, enteros, 'años'));
-    poner(tarjeta, 'viaje-detalle', detalle(ficha.viajeEnAnios, 'a la velocidad de la Voyager 1'));
+    poner(tarjeta, 'viaje', textoViaje(ficha));
+    poner(tarjeta, 'viaje-detalle', detalleViaje(ficha));
 
     poner(tarjeta, 'tipo', ficha.tipo ?? SIN_DATO);
     poner(tarjeta, 'tipo-detalle', detalleTipo(planeta));
 
-    poner(tarjeta, 'habitable', textoHabitable(ficha.habitable));
+    poner(tarjeta, 'habitable', textoHabitable(ficha));
     poner(tarjeta, 'habitable-detalle', detalleHabitable(planeta, ficha));
     tarjeta.querySelector('[data-campo="habitable"]').classList.toggle('si', ficha.habitable === true);
 
-    poner(tarjeta, 'descubierto', planeta.anioDescubrimiento ?? SIN_DATO);
-    poner(tarjeta, 'descubierto-detalle', detalle(planeta.metodo, `método de ${textoMetodo(planeta.metodo)}`));
+    poner(tarjeta, 'descubierto', textoDescubierto(planeta, ficha));
+    poner(tarjeta, 'descubierto-detalle', detalleDescubierto(planeta, ficha));
+
+    poner(tarjeta, 'fuente', ficha.sistemaSolar ? 'Planetary Fact Sheet' : 'Exoplanet Archive');
 
     poner(tarjeta, 'viajero', pasaporte.viajero);
     poner(tarjeta, 'viajero-detalle', `${pasaporte.edad} años · ${formatear(pasaporte.peso, enteros, 'kg')}`);
@@ -424,6 +585,19 @@ function textoDirecto(ruta) {
         + `Con escalas recorres ${unDecimal.format(veces)} veces esa distancia.`;
 }
 
+// 0 años luz en total solo pasa si todo el viaje se queda en el sistema solar: ahí no hay viaje entre estrellas,
+// y "0 años de viaje" sería falso (Perseverance tardó 203 días en llegar a Marte)
+function textoResumenRuta(ruta) {
+    if (!hayDato(ruta.distanciaTotalAniosLuz)) {
+        return `${textoEscalas(ruta.escalas)} · falta la posición de alguna estrella para el total`;
+    }
+    if (ruta.distanciaTotalAniosLuz === 0) {
+        return `${textoEscalas(ruta.escalas)} · sin salir del sistema solar`;
+    }
+    return `${textoEscalas(ruta.escalas)} · ${formatear(ruta.distanciaTotalAniosLuz, unDecimal, 'años luz')}`
+        + ` · ${formatear(ruta.viajeTotalEnAnios, enteros, 'años de viaje')}`;
+}
+
 function pintarRuta(ruta) {
     seccionRuta.classList.toggle('d-none', ruta.tramos.length === 0);
     if (ruta.tramos.length === 0) {
@@ -431,10 +605,7 @@ function pintarRuta(ruta) {
     }
     tramosRuta.replaceChildren(...ruta.tramos.map(crearTramo));
     tituloRuta.textContent = ruta.escalas === 0 ? 'Tu viaje' : 'Tu viaje con escalas';
-    resumenRuta.textContent = hayDato(ruta.distanciaTotalAniosLuz)
-        ? `${textoEscalas(ruta.escalas)} · ${formatear(ruta.distanciaTotalAniosLuz, unDecimal, 'años luz')}`
-            + ` · ${formatear(ruta.viajeTotalEnAnios, enteros, 'años de viaje')}`
-        : `${textoEscalas(ruta.escalas)} · falta la posición de alguna estrella para el total`;
+    resumenRuta.textContent = textoResumenRuta(ruta);
     directoRuta.textContent = textoDirecto(ruta);
 }
 
@@ -666,6 +837,10 @@ function esDelSistemaSolar(texto) {
     return SISTEMA_SOLAR.has(sinTildes(texto).toLowerCase());
 }
 
+function esPluton(texto) {
+    return ['pluton', 'pluto'].includes(sinTildes(texto).toLowerCase());
+}
+
 function conMayuscula(texto) {
     return texto.charAt(0).toUpperCase() + texto.slice(1);
 }
@@ -693,9 +868,14 @@ async function buscarEnNasa(evento) {
         mostrarMensajeResultados(`Escribe al menos ${MINIMO_BUSQUEDA} letras.`);
         return;
     }
+    if (esPluton(texto)) {
+        mostrarMensajeResultados('Plutón es un planeta enano desde 2006, así que no está en el catálogo. '
+            + 'Los ocho planetas del sistema solar sí: elígelos en "Elige un planeta de tu catálogo".');
+        return;
+    }
     if (esDelSistemaSolar(texto)) {
-        mostrarMensajeResultados(`${conMayuscula(texto)} es del sistema solar. Aquí solo hay exoplanetas: `
-            + 'planetas que giran alrededor de otras estrellas. Prueba con uno de los destacados de abajo.');
+        mostrarMensajeResultados(`${conMayuscula(texto)} es del sistema solar: la NASA no lo tiene en su archivo `
+            + 'de exoplanetas, pero ya está en tu catálogo. Elígelo en "Elige un planeta de tu catálogo".');
         return;
     }
     const teniaFoco = ocupar(botonBuscar);
