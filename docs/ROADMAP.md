@@ -16,7 +16,7 @@ Qué hay hecho, dónde está y qué falta. Todo lo que aparece aquí está en Gi
   - por qué un planeta no es habitable, con el [PR #20](https://github.com/vvillalbamartinez1501-glitch/springboot-space-passport/pull/20);
   - el glosario, con el [PR #21](https://github.com/vvillalbamartinez1501-glitch/springboot-space-passport/pull/21);
   - quitar sellos y ver la ruta desde el MCP, con el [PR #25](https://github.com/vvillalbamartinez1501-glitch/springboot-space-passport/pull/25).
-- 280 pruebas automáticas en verde.
+- 287 pruebas automáticas en verde.
 
 ## Lo que está hecho
 
@@ -188,6 +188,11 @@ Cómo arrancar el proyecto, cómo está organizado, qué se guarda y qué se cal
 - **Cómo verlo:** el paso 7 y la limpieza final de `docs/guion-demo-mcp.md`.
 
 *Commit `c0cf1da`.*
+
+### 19 · Dos arreglos antes de congelar el código
+- **Planetas importados antes del 12 de diciembre:** al arrancar, la aplicación les pide a la NASA si su masa es un mínimo o un límite, en segundo plano y uno a uno. Sin conexión arranca igual y lo intenta la próxima vez. Kepler-22 b ya sale con "≤ 113 kg".
+- **`planetas_del_anio` en el MCP:** da el total del año y los 20 más cercanos. En 2016 son 1.503, y la respuesta pasa a ocupar 9 KB en vez de una lista entera que podía no caberle a la IA. El Wrapped de la página sigue enseñando todos.
+- **Dónde:** `config/CompletarProcedenciasAlArrancar`, `service/ImportacionNasaService`, `mcp/HerramientasMcp`.
 
 ## Lo que falta
 

@@ -1,6 +1,8 @@
 package org.app.spacepassport.service.impl;
 
+import org.app.spacepassport.exception.BusquedaNoValidaException;
 import org.app.spacepassport.exception.RecursoNoEncontradoException;
+import org.app.spacepassport.exception.ServicioExternoException;
 import org.app.spacepassport.model.Estrella;
 import org.app.spacepassport.model.Planeta;
 import org.app.spacepassport.nasa.ClienteNasa;
@@ -51,6 +53,34 @@ public class ImportacionNasaServiceImpl implements ImportacionNasaService {
                 .orElseThrow(() -> new RecursoNoEncontradoException(
                         "La NASA no tiene ningún planeta llamado " + nombre.trim()));
         return guardarSinDuplicar(datos);
+    }
+
+    // Los planetas guardados antes de leer los mínimos y los límites de la NASA no los tienen, y su tarjeta los
+    // enseñaría como medidas (Kepler-22 b, "113 kg" en vez de "≤ 113 kg"). Se completan uno a uno.
+    // Si la NASA no responde, se para: el resto se intenta la próxima vez. Un nombre que la NASA no acepta
+    // (un planeta creado a mano, con tildes) se salta
+    @Override
+    public int completarProcedencias() {
+        int completados = 0;
+        for (Planeta planeta : planetaRepository.findAll()) {
+            if (procedenciaCompleta(planeta)) {
+                continue;
+            }
+            String consulta;
+            try {
+                consulta = ConsultaNasa.obtenerPorNombreExacto(planeta.getNombre());
+            } catch (BusquedaNoValidaException e) {
+                continue;
+            }
+            try {
+                if (procedenciaCompleta(completarProcedencia(planeta, consulta))) {
+                    completados++;
+                }
+            } catch (ServicioExternoException e) {
+                break;
+            }
+        }
+        return completados;
     }
 
     // Dos peticiones a la vez pueden no encontrar el planeta las dos: la restricción única de la tabla rechaza

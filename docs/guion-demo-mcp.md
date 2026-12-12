@@ -10,7 +10,7 @@ Las respuestas esperadas son las de la base de datos de ejemplo, comprobadas el 
 2. **Abrir la carpeta del proyecto con Claude Code.** El archivo `.mcp.json` lo conecta solo; la primera vez puede pedir que se apruebe el servidor.
 3. **Comprobar la conexión:** preguntar *"¿Qué herramientas de Space-Passport tienes?"*. Tiene que nombrar 10: `buscar_exoplanetas`, `sorprender`, `planetas_del_anio`, `glosario`, `listar_viajeros`, `ver_pasaporte`, `ver_ruta`, `ver_tarjeta`, `sellar_planeta` y `quitar_sello`.
 4. **Sellar solo en el "Pasaporte de prueba"** (id 2), nunca en uno de verdad. Comprobar en `http://localhost:8080/viajeros/2/pasaporte` que Marte no está sellado; si lo está, quitar el sello. Y que la Viajera de ejemplo tiene sus 4 sellos de siempre (paso 2): si tiene alguno más de un ensayo, quitarlo.
-5. **Planetas importados antes del 12 de diciembre:** no saben todavía si su masa es un mínimo o un límite, y su tarjeta puede salir sin ≈, ≥ o ≤ (Kepler-22 b sale con 113 kg en vez de "≤ 113 kg"). Se completan solos cuando se vuelven a traer de la NASA, y eso hoy solo lo hacen las herramientas del MCP: pedirle a la IA la tarjeta de cada uno (`ver_tarjeta`). La página no lo hace, porque abre por id los que ya están en el catálogo. Conviene hacerlo antes de la demo.
+5. **Planetas importados antes del 12 de diciembre:** no sabían si su masa es un mínimo o un límite, y su tarjeta podía salir sin ≈, ≥ o ≤ (Kepler-22 b con 113 kg en vez de "≤ 113 kg"). La aplicación los completa sola al arrancar, en segundo plano, si hay conexión con la NASA. Conviene arrancarla una vez con internet antes de la demo.
 
 ## La demo, paso a paso
 
@@ -35,8 +35,8 @@ Las respuestas esperadas son las de la base de datos de ejemplo, comprobadas el 
 ### 4 · El año en que naciste
 - **Le dices:** *"¿Qué planetas se descubrieron en 2006, el año en que nació la Viajera de ejemplo?"*
 - **Usa:** `planetas_del_anio` con 2006.
-- **Debería contestar:** 32 planetas. El más cercano es GJ 849 b, a 28,7 años luz, y "su año dura 5,3 años terrestres".
-- **Explicas:** estos datos vienen de la NASA en ese momento, no de la base de datos.
+- **Debería contestar:** 32 planetas en total, y los 20 más cercanos. El más cercano es GJ 849 b, a 28,7 años luz, y "su año dura 5,3 años terrestres".
+- **Explicas:** estos datos vienen de la NASA en ese momento, no de la base de datos. A la IA solo le llegan los 20 más cercanos: en 2016 son más de 1.500, y no le cabrían.
 
 ### 5 · Sellar un planeta
 - **Le dices:** *"Sella Marte en el Pasaporte de prueba."*

@@ -1,6 +1,7 @@
 package org.app.spacepassport.service.impl;
 
 import org.app.spacepassport.exception.RecursoNoEncontradoException;
+import org.app.spacepassport.exception.ServicioExternoException;
 import org.app.spacepassport.model.Estrella;
 import org.app.spacepassport.model.Planeta;
 import org.app.spacepassport.nasa.ClienteNasa;
@@ -217,6 +218,45 @@ class ImportacionNasaServiceImplTest {
         importacionNasaService.importar("Teegarden's Star b");
 
         verify(clienteNasa, never()).consultar(anyString());
+    }
+
+    @Test
+    void alCompletarProcedenciasSoloPreguntaPorLosQueLesFaltaYCuentaLosCompletados() {
+        Planeta antiguo = new Planeta("Kepler-22 b", 2.1, 9.1, 289.86, 1.01, 2011, "Transit", null);
+        Planeta completo = SistemaSolar.nuevoPlaneta(SistemaSolar.PLANETAS.get(3), SistemaSolar.sol());
+        when(planetaRepository.findAll()).thenReturn(List.of(completo, antiguo));
+        when(clienteNasa.consultar(anyString())).thenReturn(List.of(KEPLER_22_B));
+        when(planetaRepository.save(any(Planeta.class))).thenAnswer(invocacion -> invocacion.getArgument(0));
+
+        assertEquals(1, importacionNasaService.completarProcedencias());
+        assertTrue(antiguo.getMasaMaxima());
+        verify(clienteNasa, times(1)).consultar(anyString());
+    }
+
+    // Sin red, cada pregunta tardaría en fallar: a la primera se para, y el resto se intenta la próxima vez
+    @Test
+    void alCompletarProcedenciasSiLaNasaNoRespondeSePara() {
+        Planeta uno = new Planeta("Kepler-22 b", 2.1, 9.1, 289.86, 1.01, 2011, "Transit", null);
+        Planeta otro = new Planeta("Teegarden's Star b", 1.05, 1.16, 4.90634, 1.08, 2019, "Radial Velocity", null);
+        when(planetaRepository.findAll()).thenReturn(List.of(uno, otro));
+        when(clienteNasa.consultar(anyString()))
+                .thenThrow(new ServicioExternoException("No se ha podido consultar la NASA", null));
+
+        assertEquals(0, importacionNasaService.completarProcedencias());
+        verify(clienteNasa, times(1)).consultar(anyString());
+    }
+
+    // Un planeta creado a mano con un nombre que la NASA no acepta se salta, y se sigue con los demás
+    @Test
+    void alCompletarProcedenciasUnNombreQueLaNasaNoAceptaSeSalta() {
+        Planeta aMano = new Planeta("Planeta de Begoña", 1.0, 1.0, 10.0, 1.0, 2020, null, null);
+        Planeta antiguo = new Planeta("Kepler-22 b", 2.1, 9.1, 289.86, 1.01, 2011, "Transit", null);
+        when(planetaRepository.findAll()).thenReturn(List.of(aMano, antiguo));
+        when(clienteNasa.consultar(anyString())).thenReturn(List.of(KEPLER_22_B));
+        when(planetaRepository.save(any(Planeta.class))).thenAnswer(invocacion -> invocacion.getArgument(0));
+
+        assertEquals(1, importacionNasaService.completarProcedencias());
+        verify(clienteNasa, times(1)).consultar(anyString());
     }
 
     // Otra petición guardó el mismo planeta entre la búsqueda y el INSERT: salta la restricción única de la tabla

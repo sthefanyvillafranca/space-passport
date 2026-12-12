@@ -87,6 +87,8 @@ La tarjeta calcula el peso con la masa y el radio de la NASA (peso = masa / radi
 
 `"Msin(i)/sin(i)"` divide el mínimo entre el seno de la inclinación, pero en 13 de los 15 planetas que lo tienen esa inclinación no lleva error, porque no está medida: en 11 es 90° justos, y sale el mismo mínimo o casi. Por eso cuenta como mínimo.
 
+Los planetas importados antes de que la aplicación leyera los mínimos y los límites (12 de diciembre de 2026) se completan solos al arrancar, en segundo plano y uno a uno, si hay conexión con la NASA (`CompletarProcedenciasAlArrancar`). Sin conexión, la aplicación arranca igual y lo intenta la próxima vez.
+
 El signo ≥ o ≤ solo aparece cuando lo otro está medido. Si el radio sale de una masa mínima, el sentido depende del planeta: entre 2 y 132 masas terrestres la fórmula de la NASA es radio ∝ masa^0,589, así que más masa da un radio aún mayor y **menos** gravedad. Ahí la tarjeta pone ≈.
 
 ## El margen del peso
