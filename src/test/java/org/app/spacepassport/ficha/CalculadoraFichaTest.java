@@ -284,6 +284,24 @@ class CalculadoraFichaTest {
     }
 
     @Test
+    void laFichaDicePorQueNoEsHabitableYDondeEstaSuZona() {
+        // 51 Peg b: recibe 506 veces la energía de la Tierra alrededor de una estrella de 5.761 K
+        Ficha ficha = calculadora.calcular(peg51b, viajera);
+
+        assertFalse(ficha.habitable());
+        assertEquals(MotivoHabitable.DEMASIADA_ENERGIA, ficha.motivoHabitable());
+        assertEquals(1.104, ficha.zonaHabitable().hasta(), 0.001);
+    }
+
+    @Test
+    void enLaFichaElMotivoYHabitableCoinciden() {
+        Ficha ficha = calculadora.calcular(trappist1e, viajera);
+
+        assertEquals(MotivoHabitable.PODRIA_SERLO, ficha.motivoHabitable());
+        assertTrue(ficha.habitable());
+    }
+
+    @Test
     void unExoplanetaNoTieneDatosDelSistemaSolar() {
         assertNull(calculadora.calcular(trappist1e, viajera).sistemaSolar());
     }

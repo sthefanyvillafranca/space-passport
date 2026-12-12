@@ -31,12 +31,16 @@ public class CalculadoraFicha {
         Boolean pesoEstimado = pesoEstimado(planeta.getMasaEstimada(), planeta.getRadioEstimado());
         Double factorMargen = factorMargen(planeta, tipo);
         Double distanciaAniosLuz = solar.isPresent() ? null : distanciaAniosLuz(estrella);
+        MotivoHabitable motivoHabitable =
+                Espacio.motivoHabitable(planeta.getEnergiaRecibida(), planeta.getRadio(), temperaturaEstrella);
         return new Ficha(
                 planeta.getNombre(),
                 estrella == null ? null : estrella.getNombre(),
                 tipo,
-                Espacio.habitable(planeta.getEnergiaRecibida(), planeta.getRadio(), temperaturaEstrella),
+                motivoHabitable.habitable(),
                 Espacio.enZonaHabitable(planeta.getEnergiaRecibida(), temperaturaEstrella),
+                motivoHabitable,
+                Espacio.zonaHabitable(temperaturaEstrella),
                 edadEnElPlaneta(viajero.diasVividos(), planeta.getPeriodoOrbital()),
                 gravedad,
                 peso,

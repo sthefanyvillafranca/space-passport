@@ -73,7 +73,9 @@ public class HerramientasMcp {
     @McpTool(name = "ver_pasaporte",
             description = "Pasaporte de un viajero: sus sellos en orden de viaje y, para cada planeta, su edad y su peso "
                     + "allí, la distancia, la duración del viaje y si podría ser habitable (en la zona habitable y de "
-                    + "tamaño rocoso, sin saber si tiene agua o aire). Si pesoEstimado es true, masaMinima, masaMaxima y "
+                    + "tamaño rocoso, sin saber si tiene agua o aire); motivoHabitable dice por qué (DEMASIADA_ENERGIA, "
+                    + "DEMASIADO_POCA_ENERGIA, DEMASIADO_GRANDE…) y zonaHabitable, entre qué energías está la zona "
+                    + "habitable de su estrella. Si pesoEstimado es true, masaMinima, masaMaxima y "
                     + "radioMinimo dicen si la NASA solo da un límite, y pesoMinimo y pesoMaximo entre cuánto suele estar.",
             annotations = @McpAnnotations(readOnlyHint = true, destructiveHint = false, openWorldHint = false))
     public Pasaporte verPasaporte(@McpToolParam(description = "Id del viajero (ver listar_viajeros)") Long viajeroId) {

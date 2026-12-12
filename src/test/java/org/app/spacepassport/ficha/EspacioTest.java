@@ -66,6 +66,51 @@ class EspacioTest {
     }
 
     @Test
+    void laZonaHabitableDeUnaEstrellaTieneSusDosBordes() {
+        ZonaHabitable delSol = Espacio.zonaHabitable(SOL);
+
+        assertEquals(0.356, delSol.desde(), 1e-12);
+        assertEquals(1.107, delSol.hasta(), 1e-12);
+        assertEquals(0.223, Espacio.zonaHabitable(ENANA_ROJA).desde(), 0.001);
+        assertEquals(0.913, Espacio.zonaHabitable(ENANA_ROJA).hasta(), 0.001);
+        assertNull(Espacio.zonaHabitable(null));
+    }
+
+    // Datos reales de la NASA: energía recibida, radio y temperatura de la estrella
+    @Test
+    void elMotivoDicePorQueNoEsHabitable() {
+        // Teegarden's Star b: recibe 1,08 y el borde interior de su estrella está en 0,92
+        assertEquals(MotivoHabitable.DEMASIADA_ENERGIA, Espacio.motivoHabitable(1.08, 1.05, 3034.0));
+        // TRAPPIST-1 h: recibe 0,144 y su zona empieza en 0,22
+        assertEquals(MotivoHabitable.DEMASIADO_POCA_ENERGIA, Espacio.motivoHabitable(0.144, 0.755, 2566.0));
+        // Kepler-22 b: en la zona, pero mide 2,1 radios terrestres
+        assertEquals(MotivoHabitable.DEMASIADO_GRANDE, Espacio.motivoHabitable(1.013, 2.1, 5596.0));
+        // TRAPPIST-1 e
+        assertEquals(MotivoHabitable.PODRIA_SERLO, Espacio.motivoHabitable(0.646, 0.92, 2566.0));
+    }
+
+    @Test
+    void sinElDatoQueDecideElMotivoDiceCualFalta() {
+        assertEquals(MotivoHabitable.SIN_ENERGIA, Espacio.motivoHabitable(null, 0.92, SOL));
+        assertEquals(MotivoHabitable.SIN_TEMPERATURA_DE_LA_ESTRELLA, Espacio.motivoHabitable(0.646, 0.92, null));
+        assertEquals(MotivoHabitable.SIN_RADIO, Espacio.motivoHabitable(0.646, null, 2566.0));
+        // fuera de la zona, el radio ya no importa
+        assertEquals(MotivoHabitable.DEMASIADA_ENERGIA, Espacio.motivoHabitable(4.15, null, SOL));
+    }
+
+    // habitable y el motivo no se pueden contradecir: habitable sale del motivo
+    @Test
+    void habitableEsLoQueDiceSuMotivo() {
+        assertTrue(MotivoHabitable.PODRIA_SERLO.habitable());
+        assertFalse(MotivoHabitable.DEMASIADA_ENERGIA.habitable());
+        assertFalse(MotivoHabitable.DEMASIADO_POCA_ENERGIA.habitable());
+        assertFalse(MotivoHabitable.DEMASIADO_GRANDE.habitable());
+        assertNull(MotivoHabitable.SIN_ENERGIA.habitable());
+        assertNull(MotivoHabitable.SIN_TEMPERATURA_DE_LA_ESTRELLA.habitable());
+        assertNull(MotivoHabitable.SIN_RADIO.habitable());
+    }
+
+    @Test
     void habitableSoloSiEstaEnLaZonaYEsRocoso() {
         // TRAPPIST-1 e
         assertTrue(Espacio.habitable(0.646, 0.92, 2566.0));

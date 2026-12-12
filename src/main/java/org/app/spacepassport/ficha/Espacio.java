@@ -39,13 +39,22 @@ public final class Espacio {
         return aniosLuz * VELOCIDAD_LUZ / VELOCIDAD_VOYAGER_1;
     }
 
-    // null si falta la energía recibida o la temperatura de la estrella
-    public static Boolean enZonaHabitable(Double energiaRecibida, Double temperaturaEstrella) {
-        if (energiaRecibida == null || temperaturaEstrella == null) {
+    // Los dos bordes para una estrella; null si no se sabe su temperatura
+    public static ZonaHabitable zonaHabitable(Double temperaturaEstrella) {
+        if (temperaturaEstrella == null) {
             return null;
         }
         double t = Math.max(TEMPERATURA_MINIMA, Math.min(TEMPERATURA_MAXIMA, temperaturaEstrella)) - TEMPERATURA_SOL;
-        return energiaRecibida >= energiaLimite(BORDE_EXTERIOR, t) && energiaRecibida <= energiaLimite(BORDE_INTERIOR, t);
+        return new ZonaHabitable(energiaLimite(BORDE_EXTERIOR, t), energiaLimite(BORDE_INTERIOR, t));
+    }
+
+    // null si falta la energía recibida o la temperatura de la estrella
+    public static Boolean enZonaHabitable(Double energiaRecibida, Double temperaturaEstrella) {
+        ZonaHabitable zona = zonaHabitable(temperaturaEstrella);
+        if (energiaRecibida == null || zona == null) {
+            return null;
+        }
+        return zona.contiene(energiaRecibida);
     }
 
     // S☉ + a·t + b·t² + c·t³ + d·t⁴
@@ -63,17 +72,29 @@ public final class Espacio {
     // subneptuno no tiene una superficie sólida donde vivir. No dice que tenga agua ni aire, solo que podría.
     // null si falta el dato que decide
     public static Boolean habitable(Double energiaRecibida, Double radio, Double temperaturaEstrella) {
-        Boolean enZona = enZonaHabitable(energiaRecibida, temperaturaEstrella);
-        if (enZona == null) {
-            return null;
+        return motivoHabitable(energiaRecibida, radio, temperaturaEstrella).habitable();
+    }
+
+    // La misma regla, pero diciendo por qué. El orden importa: fuera de la zona ya no es habitable aunque no se sepa
+    // el radio, así que el radio solo se mira dentro de la zona
+    public static MotivoHabitable motivoHabitable(Double energiaRecibida, Double radio, Double temperaturaEstrella) {
+        if (energiaRecibida == null) {
+            return MotivoHabitable.SIN_ENERGIA;
         }
-        if (!enZona) {
-            return false;
+        ZonaHabitable zona = zonaHabitable(temperaturaEstrella);
+        if (zona == null) {
+            return MotivoHabitable.SIN_TEMPERATURA_DE_LA_ESTRELLA;
+        }
+        if (energiaRecibida > zona.hasta()) {
+            return MotivoHabitable.DEMASIADA_ENERGIA;
+        }
+        if (energiaRecibida < zona.desde()) {
+            return MotivoHabitable.DEMASIADO_POCA_ENERGIA;
         }
         TipoPlaneta tipo = TipoPlaneta.segunRadio(radio);
         if (tipo == null) {
-            return null;
+            return MotivoHabitable.SIN_RADIO;
         }
-        return tipo == TipoPlaneta.ROCOSO;
+        return tipo == TipoPlaneta.ROCOSO ? MotivoHabitable.PODRIA_SERLO : MotivoHabitable.DEMASIADO_GRANDE;
     }
 }

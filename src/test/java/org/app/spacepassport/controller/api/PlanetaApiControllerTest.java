@@ -37,9 +37,12 @@ class PlanetaApiControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", org.hamcrest.Matchers.hasSize(3)))
                 .andExpect(jsonPath("$[0].habitable").value(true))
+                .andExpect(jsonPath("$[0].motivoHabitable").value("PODRIA_SERLO"))
                 .andExpect(jsonPath("$[1].habitable").value(false))
-                // Sin la energía que recibe no se puede saber: null, igual que en la ficha
-                .andExpect(jsonPath("$[2].habitable").value(nullValue()));
+                .andExpect(jsonPath("$[1].motivoHabitable").value("DEMASIADO_GRANDE"))
+                // Sin la energía que recibe no se puede saber: null, igual que en la ficha, y el motivo dice qué falta
+                .andExpect(jsonPath("$[2].habitable").value(nullValue()))
+                .andExpect(jsonPath("$[2].motivoHabitable").value("SIN_ENERGIA"));
     }
 
     @Test
