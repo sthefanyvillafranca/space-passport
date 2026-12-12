@@ -21,7 +21,7 @@ class ConsultaNasaTest {
     void laConsultaExactaPideTodasLasColumnasDelPlaneta() {
         assertEquals(
                 "select pl_name,hostname,pl_rade,pl_bmasse,pl_orbper,pl_insol,st_teff,sy_dist,ra,dec,disc_year,discoverymethod,"
-                        + "pl_bmassprov,pl_rade_reflink from pscomppars where pl_name = 'Kepler-22 b'",
+                        + "pl_bmassprov,pl_rade_reflink,pl_bmasselim,pl_radelim from pscomppars where pl_name = 'Kepler-22 b'",
                 ConsultaNasa.obtenerPorNombreExacto("Kepler-22 b"));
     }
 
@@ -29,7 +29,7 @@ class ConsultaNasaTest {
     void laConsultaExactaDuplicaElApostrofoDelNombre() {
         assertEquals(
                 "select pl_name,hostname,pl_rade,pl_bmasse,pl_orbper,pl_insol,st_teff,sy_dist,ra,dec,disc_year,discoverymethod,"
-                        + "pl_bmassprov,pl_rade_reflink from pscomppars where pl_name = 'Teegarden''s Star b'",
+                        + "pl_bmassprov,pl_rade_reflink,pl_bmasselim,pl_radelim from pscomppars where pl_name = 'Teegarden''s Star b'",
                 ConsultaNasa.obtenerPorNombreExacto("Teegarden's Star b"));
     }
 
@@ -48,7 +48,7 @@ class ConsultaNasaTest {
                 ConsultaNasa.buscarPorNombre("Kep' or 'a' like 'a"));
         assertEquals(
                 "select pl_name,hostname,pl_rade,pl_bmasse,pl_orbper,pl_insol,st_teff,sy_dist,ra,dec,disc_year,discoverymethod,"
-                        + "pl_bmassprov,pl_rade_reflink from pscomppars where pl_name = 'Kep'' or ''a'' like ''a'",
+                        + "pl_bmassprov,pl_rade_reflink,pl_bmasselim,pl_radelim from pscomppars where pl_name = 'Kep'' or ''a'' like ''a'",
                 ConsultaNasa.obtenerPorNombreExacto("Kep' or 'a' like 'a"));
     }
 
@@ -64,7 +64,7 @@ class ConsultaNasaTest {
     void losDescubiertosDeUnAnioIncluyenLosDatosDeLasCuriosidadesYLaDistancia() {
         assertEquals(
                 "select pl_name,hostname,disc_year,pl_rade,pl_orbper,pl_insol,sy_dist,discoverymethod"
-                        + " from pscomppars where disc_year = 1999",
+                        + ",st_teff from pscomppars where disc_year = 1999",
                 ConsultaNasa.descubiertosEn(1999));
     }
 

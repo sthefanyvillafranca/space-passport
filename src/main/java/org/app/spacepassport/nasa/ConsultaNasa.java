@@ -17,7 +17,7 @@ public final class ConsultaNasa {
     private static final String COLUMNAS_POR_ANIO = COLUMNAS_BUSQUEDA + ",pl_rade,pl_orbper,pl_insol,sy_dist,discoverymethod";
     // pl_bmassprov y pl_rade_reflink dicen si la masa y el radio son medidos o estimados
     private static final String COLUMNAS_COMPLETAS = "pl_name,hostname,pl_rade,pl_bmasse,pl_orbper,pl_insol,st_teff,sy_dist,"
-            + "ra,dec,disc_year,discoverymethod,pl_bmassprov,pl_rade_reflink";
+            + "ra,dec,disc_year,discoverymethod,pl_bmassprov,pl_rade_reflink,pl_bmasselim,pl_radelim";
 
     // Los datos que necesita la tarjeta: radio, masa, periodo, energía recibida y distancia
     private static final String FICHA_COMPLETA = "pl_rade is not null and pl_bmasse is not null"
@@ -41,8 +41,9 @@ public final class ConsultaNasa {
         return "select " + COLUMNAS_BUSQUEDA + " from pscomppars where " + FICHA_COMPLETA;
     }
 
+    // st_teff aparte de COLUMNAS_POR_ANIO: la zona habitable de Curiosidades depende de la temperatura de la estrella
     public static String descubiertosEn(int anio) {
-        return "select " + COLUMNAS_POR_ANIO + " from pscomppars where disc_year = " + anio;
+        return "select " + COLUMNAS_POR_ANIO + ",st_teff from pscomppars where disc_year = " + anio;
     }
 
     // Renombra las columnas a anio y total: así el JSON de la NASA ya trae los nombres que devolvemos

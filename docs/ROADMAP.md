@@ -147,11 +147,16 @@ Las fechas son una propuesta, contando con entregar hacia el 21 de diciembre.
    - La demo de la propuesta: importar un planeta, sellarlo y ver el gráfico.
 3. **Si se vuelve a entregar la propuesta** · Sthef
    - Marcar como hechos los listados, el gráfico y Postman, que en la versión 2 aún salen "en curso".
+   - Si entra la rama `sthef-peso-con-margen`: la zona habitable ya no es la de Kasting y otros (1993) con 0,35–1,1, sino la de Kopparapu et al. (2014), que la actualiza y depende de la temperatura de la estrella. Citarla también en la presentación.
 
 **Si sobra tiempo** (ampliaciones de la propuesta, ninguna obligatoria):
 - Más gráficos: planetas por método de descubrimiento y por tipo.
 - Planeta gemelo y comparador de dos planetas.
 - Retoques: el gráfico con los colores de la app, y que Postman borre al final el viajero de prueba que crea.
+- **Datos que no son una medida y margen del peso** · en curso en la rama `sthef-peso-con-margen` (ver el README):
+  - la tarjeta distingue la masa estimada, la mínima (`Msini`) y los límites de la NASA (`pl_bmasselim`, `pl_radelim`), con ≈, ≥ o ≤;
+  - cuando la NASA saca la masa del radio, la API da `pesoMinimo` y `pesoMaximo`, aprendidos de 1.305 planetas medidos con precisión y sin límites;
+  - "¿Habitable?" dice "Podría serlo" y usa la zona habitable de Kopparapu et al. (2014), que depende de la temperatura de la estrella.
 
 ## Fechas
 

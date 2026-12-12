@@ -2,6 +2,7 @@ package org.app.spacepassport.service.impl;
 
 import org.app.spacepassport.exception.RecursoNoEncontradoException;
 import org.app.spacepassport.ficha.CalculadoraFicha;
+import org.app.spacepassport.ficha.ModeloMasaRadio;
 import org.app.spacepassport.model.Estrella;
 import org.app.spacepassport.model.Planeta;
 import org.app.spacepassport.model.Sello;
@@ -54,7 +55,7 @@ class PasaporteServiceImplTest {
     @BeforeEach
     void crearServicio() {
         pasaporteService = new PasaporteServiceImpl(
-                viajeroService, selloRepository, planetaService, new CalculadoraFicha(), new CalculadoraRuta(), RELOJ);
+                viajeroService, selloRepository, planetaService, new CalculadoraFicha(ModeloMasaRadio.desdeDatosNasa()), new CalculadoraRuta(), RELOJ);
     }
 
     @Test
