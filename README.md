@@ -135,6 +135,18 @@ El ajuste de Kopparapu vale para estrellas de 2.600 a 7.200 K. Fuera de ese rang
 
 Es el borde prudente. Para planetas que dan siempre la misma cara a una enana roja, los modelos en 3D que cita Kopparapu llevan el borde interior más cerca de la estrella: con ellos, alguno que aquí queda fuera (como Teegarden's Star b, que recibe 1,08 veces la energía de la Tierra alrededor de una estrella de 3.034 K, frente a un borde de 0,92) podría quedar dentro.
 
+### Por qué no es habitable
+
+El servidor no solo dice sí o no: `Espacio.motivoHabitable` dice por qué, y la ficha, `GET /api/planetas` y el MCP lo devuelven como `motivoHabitable`, junto con los bordes de la zona habitable de su estrella (`zonaHabitable`). La tarjeta lo cuenta con palabras. Con los 6.477 planetas de la NASA (12 de diciembre de 2026):
+
+| `motivoHabitable` | Planetas | En la tarjeta, por ejemplo |
+|---|---|---|
+| `DEMASIADA_ENERGIA` | 5.270 | Teegarden's Star b: "demasiada energía: recibe 1,08 veces la de la Tierra, y su zona habitable llega hasta 0,92" |
+| `DEMASIADO_POCA_ENERGIA` | 417 | TRAPPIST-1 h: "demasiado poca energía: recibe 0,14 veces la de la Tierra, y su zona habitable empieza en 0,22" |
+| `DEMASIADO_GRANDE` | 165 | Kepler-22 b: "en la zona habitable, pero con 2,10 radios terrestres probablemente no es rocoso" |
+| `PODRIA_SERLO` | 20 | TRAPPIST-1 e: "recibe 0,65 veces la energía de la Tierra; su zona habitable va de 0,22 a 0,91" |
+| `SIN_ENERGIA`, `SIN_TEMPERATURA_DE_LA_ESTRELLA`, `SIN_RADIO` | 598, 2 y 5 | "la NASA no da…" |
+
 ## El sistema solar
 
 Los ocho planetas están en el catálogo desde el arranque (`DatosIniciales`, con los datos de `sistemasolar/SistemaSolar`). NASA Exoplanet Archive no los tiene, porque no son exoplanetas: sus datos salen de la **Planetary Fact Sheet** de la NASA, que la tarjeta cita como fuente. Plutón no está: es un planeta enano desde 2006.

@@ -3,7 +3,9 @@ package org.app.spacepassport.controller.api;
 import org.app.spacepassport.exception.OperacionNoPermitidaException;
 import org.app.spacepassport.exception.RecursoNoEncontradoException;
 import org.app.spacepassport.ficha.Ficha;
+import org.app.spacepassport.ficha.MotivoHabitable;
 import org.app.spacepassport.ficha.TipoPlaneta;
+import org.app.spacepassport.ficha.ZonaHabitable;
 import org.app.spacepassport.pasaporte.Pasaporte;
 import org.app.spacepassport.pasaporte.PlanetaResumen;
 import org.app.spacepassport.pasaporte.SelloPasaporte;
@@ -50,6 +52,7 @@ class PasaporteApiControllerTest {
                     new PlanetaResumen(7L, "TRAPPIST-1 e", "TRAPPIST-1", 0.92, 6.101013, 0.646, 12.43, 2017, "Transit",
                             false, false, false, false, false),
                     new Ficha("TRAPPIST-1 e", "TRAPPIST-1", TipoPlaneta.ROCOSO, true, true,
+                            MotivoHabitable.PODRIA_SERLO, new ZonaHabitable(0.223, 0.913),
                             1197.34, 0.8176, 49.05, false, null, null, 40.54, 714_931.0, null))));
 
     @Test
@@ -70,6 +73,9 @@ class PasaporteApiControllerTest {
                 .andExpect(jsonPath("$.sellos[0].ficha.tipo").value("Rocoso"))
                 .andExpect(jsonPath("$.sellos[0].ficha.habitable").value(true))
                 .andExpect(jsonPath("$.sellos[0].ficha.enZonaHabitable").value(true))
+                .andExpect(jsonPath("$.sellos[0].ficha.motivoHabitable").value("PODRIA_SERLO"))
+                .andExpect(jsonPath("$.sellos[0].ficha.zonaHabitable.desde").value(0.223))
+                .andExpect(jsonPath("$.sellos[0].ficha.zonaHabitable.hasta").value(0.913))
                 .andExpect(jsonPath("$.sellos[0].ficha.pesoEnElPlaneta").value(49.05))
                 .andExpect(jsonPath("$.sellos[0].ficha.pesoEstimado").value(false));
     }

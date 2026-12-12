@@ -8,6 +8,10 @@ public record Ficha(
         // No dice que tenga agua, aire ni vida: solo que podría
         Boolean habitable,
         Boolean enZonaHabitable,
+        // por qué habitable es true, false o null: "DEMASIADA_ENERGIA", "DEMASIADO_GRANDE"…
+        MotivoHabitable motivoHabitable,
+        // los bordes de la zona habitable de su estrella; null si no se sabe su temperatura
+        ZonaHabitable zonaHabitable,
         // años del planeta vividos
         Double edadEnElPlaneta,
         // veces la gravedad de la Tierra

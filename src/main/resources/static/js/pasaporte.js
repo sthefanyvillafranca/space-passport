@@ -217,9 +217,10 @@ function textoHabitable(ficha) {
     return ficha.habitable ? 'Podría serlo' : 'No';
 }
 
-// Habitable = en la zona habitable y rocoso: un "No" puede venir de cualquiera de las dos cosas.
+// El servidor decide por qué (motivoHabitable, en Espacio.java); aquí solo se cuenta con palabras.
+// La zona habitable depende de la estrella: por eso se dice dónde empieza o acaba la suya, no la de la Tierra.
 // Por encima de 1,6 radios terrestres la mayoría de los planetas no son rocosos (Rogers 2015): "probablemente", no "seguro".
-// Del sistema solar se sabe más que la regla: Marte está en la zona y es rocoso, pero casi no tiene atmósfera
+// Del sistema solar se sabe más que la regla: la Tierra está habitada y Marte casi no tiene atmósfera
 function detalleHabitable(planeta, ficha) {
     const solar = ficha.sistemaSolar;
     if (solar?.habitado === true) {
@@ -228,11 +229,30 @@ function detalleHabitable(planeta, ficha) {
     if (hayDato(solar?.notaHabitable)) {
         return solar.notaHabitable;
     }
-    if (ficha.enZonaHabitable === true && ficha.habitable === false) {
-        return 'en la zona habitable, pero por su tamaño probablemente no es rocoso';
+    const energia = hayDato(planeta.energiaRecibida) ? textoEnergia(planeta.energiaRecibida) : SIN_DATO;
+    const zona = ficha.zonaHabitable;
+    switch (ficha.motivoHabitable) {
+        case 'DEMASIADA_ENERGIA':
+            return `demasiada energía: recibe ${energia} veces la de la Tierra, y su zona habitable `
+                + `llega hasta ${textoEnergia(zona.hasta)}`;
+        case 'DEMASIADO_POCA_ENERGIA':
+            return `demasiado poca energía: recibe ${energia} veces la de la Tierra, y su zona habitable `
+                + `empieza en ${textoEnergia(zona.desde)}`;
+        case 'DEMASIADO_GRANDE':
+            return `en la zona habitable, pero con ${dosDecimales.format(planeta.radio)} radios terrestres `
+                + 'probablemente no es rocoso';
+        case 'PODRIA_SERLO':
+            return `recibe ${energia} veces la energía de la Tierra; su zona habitable va `
+                + `de ${textoEnergia(zona.desde)} a ${textoEnergia(zona.hasta)}`;
+        case 'SIN_ENERGIA':
+            return 'la NASA no da la energía que recibe';
+        case 'SIN_TEMPERATURA_DE_LA_ESTRELLA':
+            return 'la NASA no da la temperatura de su estrella';
+        case 'SIN_RADIO':
+            return 'en la zona habitable, pero la NASA no da su radio';
+        default:
+            return '';
     }
-    return detalle(planeta.energiaRecibida,
-        `recibe ${textoEnergia(planeta.energiaRecibida)} veces la energía de la Tierra`);
 }
 
 // Con dos decimales, Neptuno (0,0011) saldría "0,00": como si no le llegara nada. Por debajo de 0,1, dos cifras
