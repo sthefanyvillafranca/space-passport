@@ -90,13 +90,13 @@ class CuriosidadesTest {
     }
 
     private static PlanetaNasa planeta(Double radio, Double periodo, Double energia, Double distancia, String metodo) {
-        return new PlanetaNasa("Planeta", "Estrella", radio, null, periodo, energia, null, distancia, null, null, 2006, metodo,
-                null, null);
+        return new PlanetaNasa("Planeta", "Estrella", radio, null, periodo, energia, null, distancia, null, null, 2006,
+                null, metodo, null, null);
     }
 
     private static PlanetaNasa alrededorDe(Double temperaturaEstrella, Double radio, Double periodo, Double energia,
                                            Double distancia) {
         return new PlanetaNasa("Planeta", "Estrella", radio, null, periodo, energia, temperaturaEstrella, distancia,
-                null, null, 2017, "Transit", null, null);
+                null, null, 2017, null, "Transit", null, null);
     }
 }

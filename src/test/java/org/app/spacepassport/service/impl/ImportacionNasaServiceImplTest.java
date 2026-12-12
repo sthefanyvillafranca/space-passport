@@ -37,12 +37,12 @@ class ImportacionNasaServiceImplTest {
     // Datos reales de NASA Exoplanet Archive (tabla pscomppars)
     private static final PlanetaNasa KEPLER_22_B = new PlanetaNasa(
             "Kepler-22 b", "Kepler-22", 2.1, 9.1, 289.863876, 1.013, 5596.0, 194.642,
-            289.2172051, 47.8841427, 2011, "Transit", "Mass",
+            289.2172051, 47.8841427, 2011, null, "Transit", "Mass",
             "<a refstr=BONOMO_ET_AL_2023 href=https://ui.adsabs.harvard.edu/abs/2023A&A...677A..33B/abstract"
                     + " target=ref>Bonomo et al. 2023</a>", 1, 0);
     private static final PlanetaNasa TEEGARDENS_STAR_B = new PlanetaNasa(
             "Teegarden's Star b", "Teegarden's Star", 1.05, 1.16, 4.90634, 1.08, 3034.0, 3.83078,
-            43.2691449, 16.8649024, 2019, "Radial Velocity", "Msini",
+            43.2691449, 16.8649024, 2019, null, "Radial Velocity", "Msini",
             "<a refstr=CALCULATED_VALUE href=/docs/pscp_calc.html target=_blank>Calculated Value</a>");
 
     @Mock

@@ -13,8 +13,11 @@ public final class ConsultaNasa {
     private static final Pattern TEXTO_PERMITIDO = Pattern.compile("[A-Za-z0-9 .+'\\-]{3,40}");
 
     private static final String COLUMNAS_BUSQUEDA = "pl_name,hostname,disc_year";
-    // Lo que necesitan Curiosidades y el orden por cercanía
-    private static final String COLUMNAS_POR_ANIO = COLUMNAS_BUSQUEDA + ",pl_rade,pl_orbper,pl_insol,sy_dist,discoverymethod";
+    // Datos para las tarjetas del resumen anual; con la procedencia y los límites, para no dar por medida
+    // una masa que la NASA estima o solo acota (igual que en la tarjeta del pasaporte)
+    private static final String COLUMNAS_POR_ANIO = COLUMNAS_BUSQUEDA
+            + ",disc_pubdate,pl_rade,pl_bmasse,pl_orbper,pl_insol,sy_dist,discoverymethod"
+            + ",pl_bmassprov,pl_bmasselim,pl_rade_reflink,pl_radelim";
     // pl_bmassprov y pl_rade_reflink dicen si la masa y el radio son medidos o estimados
     private static final String COLUMNAS_COMPLETAS = "pl_name,hostname,pl_rade,pl_bmasse,pl_orbper,pl_insol,st_teff,sy_dist,"
             + "ra,dec,disc_year,discoverymethod,pl_bmassprov,pl_rade_reflink,pl_bmasselim,pl_radelim";

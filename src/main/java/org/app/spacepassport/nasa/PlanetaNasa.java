@@ -17,6 +17,7 @@ public record PlanetaNasa(
         @JsonProperty("ra") Double ascensionRecta,
         @JsonProperty("dec") Double declinacion,
         @JsonProperty("disc_year") Integer anioDescubrimiento,
+        @JsonProperty("disc_pubdate") String fechaDescubrimiento,
         @JsonProperty("discoverymethod") String metodo,
         // "Mass", "Msini", "Msin(i)/sin(i)" o "M-R relationship"
         @JsonProperty("pl_bmassprov") String procedenciaMasa,
@@ -44,10 +45,11 @@ public record PlanetaNasa(
     // Sin los límites: para los datos de las pruebas, que se escribieron antes de pedirlos. Sin límite = valor central
     public PlanetaNasa(String nombre, String estrella, Double radio, Double masa, Double periodoOrbital,
                        Double energiaRecibida, Double temperaturaEstrella, Double distancia, Double ascensionRecta,
-                       Double declinacion, Integer anioDescubrimiento, String metodo, String procedenciaMasa,
-                       String referenciaRadio) {
+                       Double declinacion, Integer anioDescubrimiento, String fechaDescubrimiento, String metodo,
+                       String procedenciaMasa, String referenciaRadio) {
         this(nombre, estrella, radio, masa, periodoOrbital, energiaRecibida, temperaturaEstrella, distancia,
-                ascensionRecta, declinacion, anioDescubrimiento, metodo, procedenciaMasa, referenciaRadio, null, null);
+                ascensionRecta, declinacion, anioDescubrimiento, fechaDescubrimiento, metodo, procedenciaMasa,
+                referenciaRadio, null, null);
     }
 
     // Estimada = no es un valor medido: sale del radio, es un mínimo o es un límite

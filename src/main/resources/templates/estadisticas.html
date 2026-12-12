@@ -13,6 +13,39 @@
             <canvas id="grafico-descubrimientos" aria-label="Planetas descubiertos por año" role="img"></canvas>
         </div>
     </div>
+
+    <section class="mt-5" aria-labelledby="wrapped-titulo">
+        <div class="d-flex flex-column flex-md-row align-items-md-end justify-content-between gap-3 mb-3">
+            <div>
+                <p class="text-uppercase small fw-semibold text-primary mb-1">Tu año en el universo</p>
+                <h2 class="h3 mb-1" id="wrapped-titulo">Wrapped de descubrimientos</h2>
+                <p class="text-body-secondary mb-0">Elige un año y descubre todos los planetas anunciados entonces.</p>
+            </div>
+            <div class="d-flex flex-column flex-sm-row gap-3">
+                <div style="min-width: 190px">
+                    <label class="form-label" for="anio-wrapped">Año de descubrimiento</label>
+                    <select class="form-select" id="anio-wrapped" disabled>
+                        <option value="">Cargando años disponibles…</option>
+                    </select>
+                </div>
+                <div style="min-width: 190px">
+                    <label class="form-label" for="mes-wrapped">Mes de publicación</label>
+                    <select class="form-select" id="mes-wrapped" disabled>
+                        <option value="0">Todos los meses</option>
+                        <option value="1">Enero</option><option value="2">Febrero</option>
+                        <option value="3">Marzo</option><option value="4">Abril</option>
+                        <option value="5">Mayo</option><option value="6">Junio</option>
+                        <option value="7">Julio</option><option value="8">Agosto</option>
+                        <option value="9">Septiembre</option><option value="10">Octubre</option>
+                        <option value="11">Noviembre</option><option value="12">Diciembre</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        <div class="alert alert-danger d-none" id="error-wrapped" role="alert"></div>
+        <div class="text-body-secondary py-3" id="estado-wrapped" aria-live="polite">Elige un año para ver sus planetas.</div>
+        <div class="row g-3" id="planetas-wrapped"></div>
+    </section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 <script>
@@ -22,6 +55,16 @@
             return respuesta.json();
         })
         .then(datos => {
+            const selectorAnio = document.getElementById('anio-wrapped');
+            const selectorMes = document.getElementById('mes-wrapped');
+            const anios = [...new Set(datos.map(fila => fila.anio).filter(Boolean))].sort((a, b) => b - a);
+            selectorAnio.innerHTML = '<option value="">Selecciona un año…</option>'
+                + anios.map(anio => `<option value="${anio}">${anio}</option>`).join('');
+            selectorAnio.disabled = false;
+            selectorAnio.addEventListener('change', () => cargarWrapped(selectorAnio.value));
+            selectorMes.disabled = false;
+            selectorMes.addEventListener('change', renderizarWrapped);
+
             new Chart(document.getElementById('grafico-descubrimientos'), {
                 type: 'bar',
                 data: {
@@ -37,6 +80,21 @@
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false,
+                        axis: 'x'
+                    },
+                    plugins: {
+                        tooltip: {
+                            enabled: true,
+                            callbacks: {
+                                title: elementos => 'Año ' + elementos[0].label,
+                                label: elemento => 'Planetas descubiertos: '
+                                    + new Intl.NumberFormat('es-ES').format(elemento.parsed.y)
+                            }
+                        }
+                    },
                     scales: {
                         x: { title: { display: true, text: 'Año de descubrimiento' } },
                         y: { beginAtZero: true, title: { display: true, text: 'Número de planetas' } }
@@ -48,7 +106,135 @@
             const aviso = document.getElementById('error-estadisticas');
             aviso.textContent = error.message;
             aviso.classList.remove('d-none');
+            document.getElementById('anio-wrapped').innerHTML = '<option value="">Años no disponibles</option>';
         });
+
+    let planetasDelAnio = [];
+
+    async function cargarWrapped(anio) {
+        const estado = document.getElementById('estado-wrapped');
+        const lista = document.getElementById('planetas-wrapped');
+        const aviso = document.getElementById('error-wrapped');
+        planetasDelAnio = [];
+        aviso.classList.add('d-none');
+        lista.replaceChildren();
+        if (!anio) {
+            estado.textContent = 'Elige un año para ver sus planetas.';
+            return;
+        }
+        estado.textContent = 'Buscando los descubrimientos de ' + anio + '…';
+        try {
+            const respuesta = await fetch('/api/nasa/planetas/descubiertos/' + encodeURIComponent(anio));
+            if (!respuesta.ok) throw new Error('No se pudieron cargar los planetas (' + respuesta.status + ').');
+            const datos = await respuesta.json();
+            planetasDelAnio = datos.planetas;
+            renderizarWrapped();
+        } catch (error) {
+            estado.textContent = '';
+            aviso.textContent = error.message;
+            aviso.classList.remove('d-none');
+        }
+    }
+
+    function renderizarWrapped() {
+        const estado = document.getElementById('estado-wrapped');
+        const lista = document.getElementById('planetas-wrapped');
+        const anio = document.getElementById('anio-wrapped').value;
+        const mes = Number(document.getElementById('mes-wrapped').value);
+        lista.replaceChildren();
+        if (!anio) {
+            estado.textContent = 'Elige un año para ver sus planetas.';
+            return;
+        }
+        const planetas = mes === 0 ? planetasDelAnio : planetasDelAnio.filter(planeta => {
+            const fecha = planeta.fechaDescubrimiento;
+            if (!fecha) return false;
+            const numeroMes = Number(fecha.slice(5, 7));
+            return Number.isInteger(numeroMes) && numeroMes === mes;
+        });
+        const nombreMes = new Intl.DateTimeFormat('es-ES', { month: 'long' }).format(new Date(2000, mes - 1, 1));
+        estado.textContent = planetas.length === 0
+            ? (mes === 0 ? 'No hay planetas registrados para ' + anio + '.' : 'No hay descubrimientos con fecha de publicación en ' + nombreMes + ' de ' + anio + '.')
+            : planetas.length + (planetas.length === 1 ? ' planeta en ' : ' planetas en ')
+                + (mes === 0 ? anio + ' (todos los meses)' : nombreMes + ' de ' + anio);
+        planetas.forEach(planeta => {
+                const columna = document.createElement('div');
+                columna.className = 'col-12 col-md-6 col-xl-4';
+                const tarjeta = document.createElement('article');
+                tarjeta.className = 'card h-100 p-3';
+                const titulo = document.createElement('h3');
+                titulo.className = 'h5 mb-1';
+                titulo.textContent = planeta.nombre;
+                tarjeta.append(titulo);
+                if (planeta.estrella) {
+                    const estrella = document.createElement('p');
+                    estrella.className = 'text-body-secondary mb-3';
+                    estrella.textContent = 'Estrella: ' + planeta.estrella;
+                    tarjeta.append(estrella);
+                }
+                const detalles = [
+                    ['Año', planeta.anioDescubrimiento],
+                    ['Fecha de publicación', planeta.fechaDescubrimiento],
+                    ['Radio', textoRadio(planeta)],
+                    ['Masa', textoMasa(planeta)],
+                    ['Periodo orbital', planeta.periodoOrbital == null ? null : numero.format(planeta.periodoOrbital) + ' días'],
+                    ['Energía recibida', planeta.energiaRecibida == null ? null : textoEnergia(planeta.energiaRecibida) + ' veces la de la Tierra'],
+                    ['Distancia', planeta.distanciaAniosLuz == null ? null : unDecimal.format(planeta.distanciaAniosLuz) + ' años luz'],
+                    ['Método', planeta.metodo]
+                ].filter(([, valor]) => valor != null);
+                if (detalles.length) {
+                    const listaDetalles = document.createElement('dl');
+                    listaDetalles.className = 'row small mb-0';
+                    detalles.forEach(([etiqueta, valor]) => {
+                        const termino = document.createElement('dt');
+                        termino.className = 'col-5 text-body-secondary fw-normal';
+                        termino.textContent = etiqueta;
+                        const dato = document.createElement('dd');
+                        dato.className = 'col-7 mb-2';
+                        dato.textContent = valor;
+                        listaDetalles.append(termino, dato);
+                    });
+                    tarjeta.append(listaDetalles);
+                }
+                if (planeta.curiosidad) {
+                    const curiosidad = document.createElement('p');
+                    curiosidad.className = 'small border-top pt-3 mt-2 mb-0';
+                    curiosidad.textContent = planeta.curiosidad;
+                    tarjeta.append(curiosidad);
+                }
+                columna.append(tarjeta);
+                lista.append(columna);
+        });
+    }
+
+    // Como en la tarjeta del pasaporte: casi la mitad de las masas de la NASA no están medidas. Las saca del radio
+    // (≈, estimada), son un mínimo (≥) o un límite (≤ o ≥); y algunos radios los calcula ella o son un mínimo
+    const numero = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 2 });
+    // 634.8365615199999 años luz aparentaba una precisión que el dato no tiene; con un decimal, como en el pasaporte
+    const unDecimal = new Intl.NumberFormat('es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    const dosCifras = new Intl.NumberFormat('es-ES', { maximumSignificantDigits: 2 });
+
+    // Como en el pasaporte: por debajo de 0,1, dos cifras, para que 0,0011 no salga "0"
+    function textoEnergia(energia) {
+        return energia < 0.1 ? dosCifras.format(energia) : numero.format(energia);
+    }
+
+    function textoMasa(planeta) {
+        if (planeta.masa == null) return null;
+        const masa = numero.format(planeta.masa) + ' masas terrestres';
+        if (planeta.masaMaxima) return '≤ ' + masa + ' (como mucho)';
+        if (planeta.masaMinima) return '≥ ' + masa + ' (mínima)';
+        if (planeta.masaEstimada) return '≈ ' + masa + ' (la estima la NASA)';
+        return masa;
+    }
+
+    function textoRadio(planeta) {
+        if (planeta.radio == null) return null;
+        const radio = numero.format(planeta.radio) + ' radios terrestres';
+        if (planeta.radioMinimo) return '≥ ' + radio + ' (como poco)';
+        if (planeta.radioEstimado) return '≈ ' + radio + ' (lo estima la NASA)';
+        return radio;
+    }
 </script>
 </body>
 </html>

@@ -112,13 +112,13 @@ class PlanetaNasaTest {
     }
 
     private static PlanetaNasa conProcedencia(String procedenciaMasa, String referenciaRadio) {
-        return new PlanetaNasa("Planeta", "Estrella", null, null, null, null, null, null, null, null, 2017, null,
+        return new PlanetaNasa("Planeta", "Estrella", null, null, null, null, null, null, null, null, 2017, null, null,
                 procedenciaMasa, referenciaRadio);
     }
 
     private static PlanetaNasa conLimites(String procedenciaMasa, Integer limiteMasa, String referenciaRadio,
                                           Integer limiteRadio) {
-        return new PlanetaNasa("Planeta", "Estrella", null, null, null, null, null, null, null, null, 2017, null,
+        return new PlanetaNasa("Planeta", "Estrella", null, null, null, null, null, null, null, null, 2017, null, null,
                 procedenciaMasa, referenciaRadio, limiteMasa, limiteRadio);
     }
 }
