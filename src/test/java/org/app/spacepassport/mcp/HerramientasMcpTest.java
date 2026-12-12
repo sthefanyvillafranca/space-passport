@@ -3,6 +3,8 @@ package org.app.spacepassport.mcp;
 import org.app.spacepassport.glosario.Glosario;
 import org.app.spacepassport.model.Planeta;
 import org.app.spacepassport.model.Viajero;
+import org.app.spacepassport.nasa.Descubierto;
+import org.app.spacepassport.nasa.Descubrimientos;
 import org.app.spacepassport.nasa.ResultadoNasa;
 import org.app.spacepassport.pasaporte.Pasaporte;
 import org.app.spacepassport.ruta.Ruta;
@@ -25,6 +27,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -88,6 +91,31 @@ class HerramientasMcpTest {
 
         assertEquals(false, quitar.annotations().readOnlyHint());
         assertEquals(true, quitar.annotations().destructiveHint());
+    }
+
+    // 2016: más de 1.500 planetas. A la IA le llega el total de verdad, pero solo los 20 más cercanos
+    @Test
+    void planetasDelAnioDaElTotalYSoloLosMasCercanos() {
+        List<Descubierto> mil = IntStream.rangeClosed(1, 1000)
+                .mapToObj(numero -> new Descubierto("Planeta " + numero, "Estrella", null, null, (double) numero,
+                        2016, null, null, null, null, null, null, null, null, null, null, null))
+                .toList();
+        when(busquedaNasaService.descubiertosEn(2016)).thenReturn(new Descubrimientos(2016, 1532, mil));
+
+        Descubrimientos paraLaIa = herramientas.planetasDelAnio(2016);
+
+        assertEquals(1532, paraLaIa.total());
+        assertEquals(HerramientasMcp.MAXIMO_DESCUBIERTOS_PARA_LA_IA, paraLaIa.planetas().size());
+        assertEquals("Planeta 1", paraLaIa.planetas().get(0).nombre());
+    }
+
+    @Test
+    void enUnAnioConPocosPlanetasLosDaTodos() {
+        List<Descubierto> pocos = List.of(new Descubierto("GJ 849 b", "GJ 849", null, null, 28.7,
+                2006, null, null, null, null, null, null, null, null, null, null, null));
+        when(busquedaNasaService.descubiertosEn(2006)).thenReturn(new Descubrimientos(2006, 1, pocos));
+
+        assertEquals(pocos, herramientas.planetasDelAnio(2006).planetas());
     }
 
     @Test

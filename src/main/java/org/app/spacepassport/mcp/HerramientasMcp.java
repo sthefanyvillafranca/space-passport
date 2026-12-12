@@ -24,6 +24,10 @@ import java.util.List;
 @Component
 public class HerramientasMcp {
 
+    // El Wrapped de la página enseña todos los planetas de un año, pero en 2016 son más de 1.500: a una IA le
+    // llegaría una respuesta enorme, que puede no caberle. Le basta con el total y los más cercanos
+    static final int MAXIMO_DESCUBIERTOS_PARA_LA_IA = 20;
+
     private final BusquedaNasaService busquedaNasaService;
     private final ImportacionNasaService importacionNasaService;
     private final PasaporteService pasaporteService;
@@ -57,12 +61,14 @@ public class HerramientasMcp {
     }
 
     @McpTool(name = "planetas_del_anio",
-            description = "Exoplanetas descubiertos en un año (por ejemplo, el año en que nació el viajero): "
-                    + "todos, ordenados de más cerca a más lejos, cada uno con una curiosidad. En algunos años son "
-                    + "más de mil. Antes de 1992 no hay ninguno.",
+            description = "Exoplanetas descubiertos en un año (por ejemplo, el año en que nació el viajero): el total "
+                    + "del año y los " + MAXIMO_DESCUBIERTOS_PARA_LA_IA + " más cercanos, cada uno con una curiosidad. "
+                    + "Antes de 1992 no hay ninguno.",
             annotations = @McpAnnotations(readOnlyHint = true, destructiveHint = false))
     public Descubrimientos planetasDelAnio(@McpToolParam(description = "Año, por ejemplo 2006") int anio) {
-        return busquedaNasaService.descubiertosEn(anio);
+        Descubrimientos todos = busquedaNasaService.descubiertosEn(anio);
+        return new Descubrimientos(todos.anio(), todos.total(),
+                todos.planetas().stream().limit(MAXIMO_DESCUBIERTOS_PARA_LA_IA).toList());
     }
 
     // Las mismas definiciones que la página /glosario: así la IA explica cada término con las mismas palabras
