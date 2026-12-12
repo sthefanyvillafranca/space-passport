@@ -22,5 +22,7 @@ public record Ficha(
         Double pesoMaximo,
         Double distanciaAniosLuz,
         // años a la velocidad de la Voyager 1
-        Double viajeEnAnios) {
+        Double viajeEnAnios,
+        // solo en los planetas del sistema solar; entonces distanciaAniosLuz y viajeEnAnios van en null
+        DatosSistemaSolar sistemaSolar) {
 }

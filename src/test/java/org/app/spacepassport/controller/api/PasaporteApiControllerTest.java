@@ -50,7 +50,7 @@ class PasaporteApiControllerTest {
                     new PlanetaResumen(7L, "TRAPPIST-1 e", "TRAPPIST-1", 0.92, 6.101013, 0.646, 12.43, 2017, "Transit",
                             false, false, false, false, false),
                     new Ficha("TRAPPIST-1 e", "TRAPPIST-1", TipoPlaneta.ROCOSO, true, true,
-                            1197.34, 0.8176, 49.05, false, null, null, 40.54, 714_931.0))));
+                            1197.34, 0.8176, 49.05, false, null, null, 40.54, 714_931.0, null))));
 
     @Test
     void devuelveElPasaporteEnJson() throws Exception {

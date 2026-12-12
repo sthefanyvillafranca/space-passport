@@ -52,8 +52,9 @@ public class CalculadoraRuta {
         return Espacio.aniosLuz(origen.posicion().distanciaA(destino.posicion()));
     }
 
+    // Si el último destino está en el sistema solar, no hay viaje directo entre estrellas que comparar
     private Double distanciaDirecta(Parada ultima) {
-        if (ultima.esTierra() || ultima.distanciaTierra() == null) {
+        if (ultima.mismoSistemaQue(Parada.TIERRA) || ultima.distanciaTierra() == null) {
             return null;
         }
         return Espacio.aniosLuz(ultima.distanciaTierra());

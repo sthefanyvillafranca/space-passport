@@ -37,8 +37,12 @@ public class ImportacionNasaServiceImpl implements ImportacionNasaService {
 
     @Override
     public Planeta importar(String nombre) {
+        // Primero el catálogo: "Júpiter" está en él (SistemaSolar), pero su tilde no pasa la validación de la NASA
+        Optional<Planeta> existente = planetaRepository.findByNombreIgnoreCase(nombre == null ? "" : nombre.trim());
+        if (existente.isPresent() && procedenciaCompleta(existente.get())) {
+            return existente.get();
+        }
         String consulta = ConsultaNasa.obtenerPorNombreExacto(nombre);
-        Optional<Planeta> existente = planetaRepository.findByNombreIgnoreCase(nombre.trim());
         if (existente.isPresent()) {
             return completarProcedencia(existente.get(), consulta);
         }

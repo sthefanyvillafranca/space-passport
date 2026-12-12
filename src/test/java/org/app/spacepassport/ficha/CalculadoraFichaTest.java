@@ -2,6 +2,8 @@ package org.app.spacepassport.ficha;
 
 import org.app.spacepassport.model.Estrella;
 import org.app.spacepassport.model.Planeta;
+import org.app.spacepassport.sistemasolar.PlanetaSolar;
+import org.app.spacepassport.sistemasolar.SistemaSolar;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -134,9 +136,10 @@ class CalculadoraFichaTest {
 
         Ficha ficha = calculadora.calcular(kepler257d, viajera);
 
+        // tipo Neptuno: ×/÷ 2,00
         assertEquals(53.14, ficha.pesoEnElPlaneta(), 0.01);
-        assertEquals(19.39, ficha.pesoMinimo(), 0.01);
-        assertEquals(145.64, ficha.pesoMaximo(), 0.01);
+        assertEquals(26.60, ficha.pesoMinimo(), 0.01);
+        assertEquals(106.15, ficha.pesoMaximo(), 0.01);
     }
 
     @Test
@@ -163,13 +166,17 @@ class CalculadoraFichaTest {
     }
 
     @Test
-    void unGiganteNoTieneMargenPorqueElDeLaNasaSoloAciertaLaMitadDeLasVeces() {
-        // Kepler-693 b: 10,18 radios y 73,8 Tierras sacadas del radio
+    void unGiganteTieneSuPropioMargen() {
+        // Kepler-693 b: 10,18 radios y 73,8 Tierras sacadas del radio; gigante: ×/÷ 2,99
         Planeta kepler693b = new Planeta("Kepler-693 b", 10.18, 73.8, 15.37, 30.0, 2016, "Transit",
                 new Estrella("Kepler-693", 4600.0, null));
         masaSacadaDelRadio(kepler693b);
 
-        assertNull(calculadora.calcular(kepler693b, viajera).pesoMinimo());
+        Ficha ficha = calculadora.calcular(kepler693b, viajera);
+
+        assertEquals(TipoPlaneta.GIGANTE_GASEOSO, ficha.tipo());
+        assertEquals(14.29, ficha.pesoMinimo(), 0.01);
+        assertEquals(127.74, ficha.pesoMaximo(), 0.01);
     }
 
     @Test
@@ -217,6 +224,76 @@ class CalculadoraFichaTest {
 
         assertFalse(ficha.enZonaHabitable());
         assertFalse(ficha.habitable());
+    }
+
+    @Test
+    void enMarteLaFichaUsaLaGravedadMedidaYUnaMisionReal() {
+        Ficha ficha = calculadora.calcular(delSistemaSolar("Marte"), viajera);
+
+        // 60 kg × 0,377
+        assertEquals(22.62, ficha.pesoEnElPlaneta(), 0.01);
+        assertFalse(ficha.pesoEstimado());
+        assertNull(ficha.pesoMinimo());
+        assertEquals(TipoPlaneta.ROCOSO, ficha.tipo());
+        // sin años luz ni Voyager en línea recta
+        assertNull(ficha.distanciaAniosLuz());
+        assertNull(ficha.viajeEnAnios());
+        DatosSistemaSolar solar = ficha.sistemaSolar();
+        // 54,6 millones de km a la velocidad de la luz
+        assertEquals(3.04, solar.distanciaMinimaMinutosLuz(), 0.01);
+        assertEquals(22.32, solar.distanciaMaximaMinutosLuz(), 0.01);
+        assertEquals(203, solar.diasDeViaje());
+        assertEquals("el róver Perseverance", solar.mision());
+    }
+
+    // Está en la zona habitable (recibe 0,43) y es rocoso: la regla dice "podría"; la nota dice lo que se sabe
+    @Test
+    void marteCumpleLaReglaDeHabitableYLlevaSuNota() {
+        Ficha ficha = calculadora.calcular(delSistemaSolar("Marte"), viajera);
+
+        assertTrue(ficha.habitable());
+        assertFalse(ficha.sistemaSolar().habitado());
+        assertTrue(ficha.sistemaSolar().notaHabitable().contains("160 veces menos presión"));
+    }
+
+    @Test
+    void laTierraEstaHabitadaYEnEllaPesasLoMismo() {
+        Ficha ficha = calculadora.calcular(delSistemaSolar("Tierra"), viajera);
+
+        assertEquals(60.0, ficha.pesoEnElPlaneta(), 1e-9);
+        assertEquals(20.0, ficha.edadEnElPlaneta(), 0.01);
+        assertTrue(ficha.habitable());
+        assertTrue(ficha.sistemaSolar().habitado());
+        assertTrue(ficha.sistemaSolar().esLaTierra());
+        assertNull(ficha.sistemaSolar().diasDeViaje());
+    }
+
+    // Con masa / radio² saldrían 64 kg; la NASA mide 0,916 contando el giro
+    @Test
+    void enSaturnoPesasLoQueDiceLaGravedadMedida() {
+        Ficha ficha = calculadora.calcular(delSistemaSolar("Saturno"), viajera);
+
+        assertEquals(54.96, ficha.pesoEnElPlaneta(), 0.01);
+        assertEquals(TipoPlaneta.GIGANTE_GASEOSO, ficha.tipo());
+        assertFalse(ficha.habitable());
+    }
+
+    @Test
+    void neptunoEsTipoNeptuno() {
+        assertEquals(TipoPlaneta.TIPO_NEPTUNO, calculadora.calcular(delSistemaSolar("Neptuno"), viajera).tipo());
+    }
+
+    @Test
+    void unExoplanetaNoTieneDatosDelSistemaSolar() {
+        assertNull(calculadora.calcular(trappist1e, viajera).sistemaSolar());
+    }
+
+    private static Planeta delSistemaSolar(String nombre) {
+        PlanetaSolar solar = SistemaSolar.PLANETAS.stream()
+                .filter(planeta -> planeta.nombre().equals(nombre))
+                .findFirst()
+                .orElseThrow();
+        return SistemaSolar.nuevoPlaneta(solar, SistemaSolar.sol());
     }
 
     // La masa sale de un radio medido: ni mínimo ni límite

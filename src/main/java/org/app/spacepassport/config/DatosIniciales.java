@@ -6,6 +6,7 @@ import org.app.spacepassport.model.Viajero;
 import org.app.spacepassport.repository.EstrellaRepository;
 import org.app.spacepassport.repository.PlanetaRepository;
 import org.app.spacepassport.repository.ViajeroRepository;
+import org.app.spacepassport.sistemasolar.SistemaSolar;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -13,7 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.util.List;
 
-// Cada bloque solo se carga si su tabla está vacía
+// Cada bloque solo se carga si su tabla está vacía; el sistema solar, si le falta algún planeta
 @Component
 public class DatosIniciales implements CommandLineRunner {
 
@@ -55,6 +56,7 @@ public class DatosIniciales implements CommandLineRunner {
         cargarEstrellasYPlanetas();
         completarPosicionesIniciales();
         completarProcedenciasIniciales();
+        cargarSistemaSolar();
         cargarViajeroDeEjemplo();
     }
 
@@ -113,6 +115,16 @@ public class DatosIniciales implements CommandLineRunner {
         if (mismoRadioQueLaNasa && planeta.getRadioMinimo() == null) {
             planeta.setRadioMinimo(false);
         }
+    }
+
+    // El Sol y sus ocho planetas (SistemaSolar), también en bases de datos que ya tienen otros planetas.
+    // Se añade el que falte (también si se borró: vuelve al arrancar); los que ya están no se tocan
+    private void cargarSistemaSolar() {
+        Estrella sol = estrellaRepository.findByNombreIgnoreCase(SistemaSolar.NOMBRE_DEL_SOL)
+                .orElseGet(() -> estrellaRepository.save(SistemaSolar.sol()));
+        SistemaSolar.PLANETAS.stream()
+                .filter(solar -> planetaRepository.findByNombreIgnoreCase(solar.nombre()).isEmpty())
+                .forEach(solar -> planetaRepository.save(SistemaSolar.nuevoPlaneta(solar, sol)));
     }
 
     // Viajera de la ficha de ejemplo de la propuesta: 20 años y 60 kg

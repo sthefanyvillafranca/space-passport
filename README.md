@@ -54,13 +54,14 @@ Claude    ──▶ mcp/             (herramientas para una IA)
 | `nasa/` | Consultas a NASA Exoplanet Archive, caché y curiosidades |
 | `ficha/`, `ruta/` | Los cálculos: edad y peso en el planeta, margen del peso estimado, distancia en 3D entre estrellas |
 | `prediccion/` | El algoritmo que aprende de los datos: una recta de mínimos cuadrados (`RegresionLineal`). No sabe nada de planetas |
+| `sistemasolar/` | El Sol y sus ocho planetas con datos de la NASA, que no están en su archivo de exoplanetas (`SistemaSolar`) |
 | `pasaporte/` | Los datos que se devuelven en JSON |
 | `config/`, `exception/` | Arranque, datos iniciales y errores con nombre |
 
 ## Qué se guarda y qué se calcula
 
 **Se guarda en MySQL:**
-- `estrella` y `planeta`: los datos de la NASA, al traer un planeta.
+- `estrella` y `planeta`: los datos de la NASA, al traer un planeta. El Sol y sus ocho planetas se añaden al arrancar.
 - `viajero`: nombre, fecha de nacimiento y peso.
 - `sello`: qué viajero selló qué planeta y cuándo. Es la tabla intermedia de la relación N:M entre viajero y planeta.
 
@@ -93,22 +94,26 @@ Cuando la masa sale de un radio medido, la ficha da el peso que sale de la masa 
 Cómo se calcula:
 
 1. Al arrancar, `ModeloMasaRadio` lee 1.305 planetas con masa **y** radio medidos y ajusta, por cada `TipoPlaneta`, una recta `log10(masa) = a + b · log10(radio)` (`RegresionLineal`).
-2. De cada recta guarda `sigma`: cuánto se apartan de ella las masas reales. El margen es ×/÷ 10^sigma: hoy ×/÷ 1,48 en los rocosos, 1,69 en los subneptunos, 2,74 en los tipo Neptuno y 2,77 en los gigantes.
-3. `CalculadoraFicha` divide y multiplica el peso por ese factor. Por eso el margen no es simétrico en kilos: en Kepler-257 d, 53 kg ÷ 2,74 = 19,4 kg y 53 kg × 2,74 = 146 kg.
+2. De cada recta guarda `sigma`: cuánto se apartan de ella las masas reales. El margen es ×/÷ 10^sigma: hoy ×/÷ 1,48 en los rocosos, 1,66 en los subneptunos, 2,00 en los tipo Neptuno y 2,99 en los gigantes.
+3. `CalculadoraFicha` divide y multiplica el peso por ese factor. Por eso el margen no es simétrico en kilos: en Kepler-257 d, 53 kg ÷ 2,00 = 26,6 kg y 53 kg × 2,00 = 106 kg.
 
 Qué planetas entran en el modelo, y por qué:
 
 - **Ningún límite.** "Como mucho 9,1 Tierras" no es una masa. Antes entraban 194 límites contados como medidas: solo con quitarlos, el margen de los rocosos baja de ×/÷ 4,1 a ×/÷ 2,5.
 - **Solo medidas precisas:** masa y radio al menos 3 veces mayores que su error, el mismo criterio que Chen & Kipping (2017), los autores de la fórmula que usa la NASA. Si no, el margen mediría sobre todo cuánto fallan las medidas, no cuánto cambian los planetas. Con esto, el de los rocosos baja de ×/÷ 2,5 a ×/÷ 1,5.
 
-Lo hemos comprobado con los propios planetas medidos: la masa real cae dentro del margen alrededor de la masa de la NASA en el 66 % de los rocosos, el 67 % de los subneptunos y el 80 % de los tipo Neptuno. Es lo que se espera de un margen de una sigma (68 %): "suele estar" quiere decir unas dos de cada tres veces, o algo más.
+Lo hemos comprobado con los propios planetas medidos: la masa real cae dentro del margen alrededor de la masa de la NASA en el 66 % de los rocosos, el 67 % de los subneptunos, el 64 % de los tipo Neptuno y el 68 % de los gigantes. Es lo que se espera de un margen de una sigma (68 %): "suele estar" quiere decir unas dos de cada tres veces.
 
 Dos cosas que no sabemos resolver y preferimos decir:
 
-- En los planetas pequeños, la masa medida es de mediana un 22–26 % mayor que la que da la fórmula de la NASA para el mismo radio. Puede ser que los planetas más pesados sean más fáciles de medir (un sesgo de selección), pero con estos datos no lo podemos separar de otras causas.
-- Los gigantes no llevan margen. La NASA solo saca del radio la masa de 5 gigantes (de 10,2 a 10,7 radios), al borde de su fórmula, y a ese tamaño la masa medida suele ser 2,6 veces mayor: el margen solo acertaría la mitad de las veces.
+- En los planetas hasta 6 radios, la masa medida es de mediana un 17–27 % mayor que la que da la fórmula de la NASA para el mismo radio. Puede ser que los planetas más pesados sean más fáciles de medir (un sesgo de selección), pero con estos datos no lo podemos separar de otras causas.
+- En los gigantes la diferencia es mayor: la masa medida es de mediana 1,7 veces la de la fórmula. La NASA usa para ellos la rama neptuniana de Chen & Kipping hasta 11,1 radios, y a ese tamaño los planetas reales suelen pesar más de lo que supone esa rama. El margen se sigue cumpliendo en el 68 % de los casos porque es más ancho (×/÷ 2,99).
 
 La edad no lleva margen: el periodo orbital se mide con mucha precisión. Tampoco lo llevan los planetas cuyo radio estima la NASA a partir de la masa (como 51 Peg b), las masas mínimas ni los límites: el modelo ha aprendido la masa a partir de un radio medido, y nada más.
+
+### Los tipos de planeta
+
+Se clasifican por el radio (`TipoPlaneta`): rocoso hasta 1,6 radios terrestres (Rogers 2015), subneptuno hasta 3,5 (Fulton et al. 2017 llaman así a los de 1,75 a 3,5), tipo Neptuno hasta 6 y gigante desde 6 (la clase "Jupiter-size" de Kepler, de 6 a 15 radios, Borucki et al. 2011). Antes los cortes eran 4 y 10, y Neptuno (3,88 radios) salía subneptuno y Saturno (9,45), tipo Neptuno; con los planetas del sistema solar se vio el fallo.
 
 Para regenerar los datos de entrenamiento con el catálogo del día:
 
@@ -129,6 +134,26 @@ La tarjeta dice **"Podría serlo"**, no "Sí": ningún exoplaneta se sabe habita
 El ajuste de Kopparapu vale para estrellas de 2.600 a 7.200 K. Fuera de ese rango usamos el borde más cercano: es una aproximación nuestra, porque el artículo no da límites ahí. Afecta a 67 de los 5.879 planetas con energía recibida, entre ellos TRAPPIST-1 (2.566 K). Sin la temperatura de la estrella, la tarjeta dice "Sin datos".
 
 Es el borde prudente. Para planetas que dan siempre la misma cara a una enana roja, los modelos en 3D que cita Kopparapu llevan el borde interior más cerca de la estrella: con ellos, alguno que aquí queda fuera (como Teegarden's Star b, que recibe 1,08 veces la energía de la Tierra alrededor de una estrella de 3.034 K, frente a un borde de 0,92) podría quedar dentro.
+
+## El sistema solar
+
+Los ocho planetas están en el catálogo desde el arranque (`DatosIniciales`, con los datos de `sistemasolar/SistemaSolar`). NASA Exoplanet Archive no los tiene, porque no son exoplanetas: sus datos salen de la **Planetary Fact Sheet** de la NASA, que la tarjeta cita como fuente. Plutón no está: es un planeta enano desde 2006.
+
+La tarjeta usa la misma física que con un exoplaneta (edad, tipo, ¿habitable?) y solo cambia lo que significa otra cosa:
+
+| Casilla | Exoplaneta | Planeta del sistema solar |
+|---|---|---|
+| Peso | masa / radio² | la gravedad que mide la NASA, en el ecuador y contando el giro (en Saturno, 0,92 en vez de 1,07) |
+| Distancia | años luz hasta su estrella | entre cuánto y cuánto se acerca y se aleja de la Tierra, en minutos u horas luz |
+| Duración | a la velocidad de la Voyager 1 en línea recta | lo que tardó una misión real: Perseverance, 203 días hasta Marte; la Voyager 2, 12 años hasta Neptuno |
+| ¿Habitable? | la regla | la regla, y la Tierra dice "Sí": es el único planeta que sabemos habitado. Marte cumple la regla y lo dice ("Podría serlo"), con una nota: su atmósfera tiene unas 160 veces menos presión que la de la Tierra |
+| Descubierto | año y método | "Prehistoria" para los que se ven a simple vista; Urano, 1781, con telescopio; Neptuno, 1846, predicho con cálculos |
+
+En los tipo Neptuno y los gigantes, la tarjeta añade "sin suelo: en lo alto de su atmósfera": no tienen superficie donde ponerse de pie, y la NASA da su gravedad a 1 bar de presión.
+
+En la ruta, ir de la Tierra a Marte es "mismo sistema estelar": no hay viaje entre estrellas, y un viaje que no sale del sistema solar no se resume como "0 años".
+
+Cada número está citado en `SistemaSolar.java`. `SistemaSolarTest` comprueba que cuadran entre sí: en los rocosos, masa / radio² tiene que dar la gravedad medida, así que un dato mal copiado salta.
 
 ## API (JSON)
 

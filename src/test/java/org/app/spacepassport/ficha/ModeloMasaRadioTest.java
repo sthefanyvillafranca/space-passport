@@ -18,9 +18,9 @@ class ModeloMasaRadioTest {
     @Test
     void conLosDatosDeLaNasaCadaTipoTieneSuMargen() {
         assertEquals(1.48, conDatosNasa.factorMargen(TipoPlaneta.ROCOSO), 0.01);
-        assertEquals(1.69, conDatosNasa.factorMargen(TipoPlaneta.SUBNEPTUNO), 0.01);
-        assertEquals(2.74, conDatosNasa.factorMargen(TipoPlaneta.TIPO_NEPTUNO), 0.01);
-        assertEquals(2.77, conDatosNasa.factorMargen(TipoPlaneta.GIGANTE_GASEOSO), 0.01);
+        assertEquals(1.66, conDatosNasa.factorMargen(TipoPlaneta.SUBNEPTUNO), 0.01);
+        assertEquals(2.00, conDatosNasa.factorMargen(TipoPlaneta.TIPO_NEPTUNO), 0.01);
+        assertEquals(2.99, conDatosNasa.factorMargen(TipoPlaneta.GIGANTE_GASEOSO), 0.01);
     }
 
     @Test
