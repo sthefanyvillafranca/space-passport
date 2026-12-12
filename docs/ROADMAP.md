@@ -3,7 +3,7 @@
 Qué hay hecho, dónde está y qué falta. Todo lo que aparece aquí está en GitHub: cada fase tiene su commit y las grandes, su issue y su pull request. Para arrancar el proyecto, mira el [README](../README.md).
 
 **Estado (12 de diciembre de 2026)**
-- **La versión mínima de la propuesta está completa**, y además hay cinco ampliaciones. Lo que queda es preparar la entrega.
+- **La versión mínima de la propuesta está completa**, y además hay seis ampliaciones. Lo que queda es preparar la entrega.
 - `main` tiene todo lo hecho:
   - las fases 0 a 7, con el [PR #2](https://github.com/vvillalbamartinez1501-glitch/springboot-space-passport/pull/2);
   - las fases 8 y 9 y el README, con el [PR #9](https://github.com/vvillalbamartinez1501-glitch/springboot-space-passport/pull/9);
@@ -14,8 +14,9 @@ Qué hay hecho, dónde está y qué falta. Todo lo que aparece aquí está en Gi
   - los tipos de planeta y el sistema solar, con el [PR #17](https://github.com/vvillalbamartinez1501-glitch/springboot-space-passport/pull/17);
   - el Wrapped de descubrimientos, con el [PR #15](https://github.com/vvillalbamartinez1501-glitch/springboot-space-passport/pull/15) y el [PR #18](https://github.com/vvillalbamartinez1501-glitch/springboot-space-passport/pull/18);
   - por qué un planeta no es habitable, con el [PR #20](https://github.com/vvillalbamartinez1501-glitch/springboot-space-passport/pull/20);
-  - el glosario, con el [PR #21](https://github.com/vvillalbamartinez1501-glitch/springboot-space-passport/pull/21).
-- 277 pruebas automáticas en verde.
+  - el glosario, con el [PR #21](https://github.com/vvillalbamartinez1501-glitch/springboot-space-passport/pull/21);
+  - quitar sellos y ver la ruta desde el MCP, con el [PR #25](https://github.com/vvillalbamartinez1501-glitch/springboot-space-passport/pull/25).
+- 280 pruebas automáticas en verde.
 
 ## Lo que está hecho
 
@@ -179,6 +180,15 @@ Cómo arrancar el proyecto, cómo está organizado, qué se guarda y qué se cal
 
 *Commit `78a127b`.*
 
+### 18 · Quitar sellos y ver la ruta desde el MCP · [PR #25](https://github.com/vvillalbamartinez1501-glitch/springboot-space-passport/pull/25)
+- `quitar_sello` hace lo mismo que el botón "Quitar sello" de la página; está marcada como destructiva, para que la IA pida confirmación.
+- `ver_ruta` devuelve el viaje con escalas de la página. Solo lee.
+- El MCP pasa a tener 10 herramientas.
+- **Dónde:** `mcp/HerramientasMcp`.
+- **Cómo verlo:** el paso 7 y la limpieza final de `docs/guion-demo-mcp.md`.
+
+*Commit `c0cf1da`.*
+
 ## Lo que falta
 
 **Reparto acordado inicialmente:**
@@ -196,7 +206,7 @@ Las fechas son una propuesta, contando con entregar hacia el 21 de diciembre.
 3. **Si se vuelve a entregar la propuesta** · Sthef
    - Marcar como hechos los listados, el gráfico y Postman, que en la versión 2 aún salen "en curso".
    - La zona habitable ya no es la de Kasting y otros (1993) con 0,35–1,1, sino la de Kopparapu et al. (2014), que la actualiza y depende de la temperatura de la estrella. Citarla también en la presentación.
-   - Contar las cinco ampliaciones (fases 13 a 17) y sus fuentes, que están en el README.
+   - Contar las seis ampliaciones (fases 13 a 18) y sus fuentes, que están en el README.
 
 **Si sobra tiempo** (ampliaciones de la propuesta, ninguna obligatoria):
 - Más gráficos: planetas por método de descubrimiento y por tipo.

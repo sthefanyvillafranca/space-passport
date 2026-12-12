@@ -6,6 +6,7 @@ import org.app.spacepassport.nasa.Descubrimientos;
 import org.app.spacepassport.nasa.ResultadoNasa;
 import org.app.spacepassport.pasaporte.Pasaporte;
 import org.app.spacepassport.pasaporte.VistaPrevia;
+import org.app.spacepassport.ruta.Ruta;
 import org.app.spacepassport.service.BusquedaNasaService;
 import org.app.spacepassport.service.ImportacionNasaService;
 import org.app.spacepassport.service.PasaporteService;
@@ -118,6 +119,31 @@ public class HerramientasMcp {
             String nombrePlaneta) {
         selloService.sellar(viajeroId, idDelPlaneta(nombrePlaneta));
         return pasaporteService.obtener(viajeroId);
+    }
+
+    // Lo mismo que el botón "Quitar sello" de la página. Borra, así que va marcada como destructiva: la IA debe avisar
+    @McpTool(name = "quitar_sello",
+            description = "Quita un sello del pasaporte de un viajero y devuelve el pasaporte actualizado. Borra: "
+                    + "confírmalo antes con el usuario. El selloId es el id de cada sello en ver_pasaporte (sellos[].id), "
+                    + "no el id del planeta.",
+            annotations = @McpAnnotations(readOnlyHint = false, destructiveHint = true, idempotentHint = false,
+                    openWorldHint = false))
+    public Pasaporte quitarSello(
+            @McpToolParam(description = "Id del viajero (ver listar_viajeros)") Long viajeroId,
+            @McpToolParam(description = "Id del sello que se quita (ver ver_pasaporte, sellos[].id)") Long selloId) {
+        selloService.eliminar(viajeroId, selloId);
+        return pasaporteService.obtener(viajeroId);
+    }
+
+    // La misma ruta que "Tu viaje con escalas" de la página
+    @McpTool(name = "ver_ruta",
+            description = "Viaje con escalas de un viajero: de la Tierra a cada planeta sellado, en el orden en que se "
+                    + "sellaron, con la distancia en años luz y la duración a la velocidad de la Voyager 1 de cada tramo, "
+                    + "el total y la comparación con ir directo. Los tramos dentro del mismo sistema estelar (también "
+                    + "dentro del sistema solar) no son un viaje entre estrellas.",
+            annotations = @McpAnnotations(readOnlyHint = true, destructiveHint = false, openWorldHint = false))
+    public Ruta verRuta(@McpToolParam(description = "Id del viajero (ver listar_viajeros)") Long viajeroId) {
+        return pasaporteService.obtenerRuta(viajeroId);
     }
 
     // Devuelve el planeta del catálogo, o lo trae de la NASA si todavía no está

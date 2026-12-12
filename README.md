@@ -198,7 +198,7 @@ Los errores llegan como JSON con un campo `detail`: 404 (no existe), 409 (ya est
 
 ## Usarlo desde una IA (MCP)
 
-La aplicación también es un **servidor MCP** en `http://localhost:8080/mcp`: una IA como Claude puede buscar planetas, ver un pasaporte o sellar un planeta usando los mismos servicios que la página. La herramienta `glosario` le da las mismas definiciones que la página `/glosario` (están en `glosario/Glosario`), para que explique cada término con las mismas palabras. Con la aplicación arrancada, al abrir el proyecto con Claude Code el archivo `.mcp.json` lo conecta solo. Prueba con: *"Enséñame el pasaporte de la Viajera de ejemplo en Space-Passport"*. Hay un guion de demo, paso a paso y con lo que debería contestar la IA, en [docs/guion-demo-mcp.md](docs/guion-demo-mcp.md).
+La aplicación también es un **servidor MCP** en `http://localhost:8080/mcp`: una IA como Claude puede buscar planetas, ver un pasaporte y su ruta, o sellar un planeta y quitar un sello, usando los mismos servicios que la página. La herramienta `glosario` le da las mismas definiciones que la página `/glosario` (están en `glosario/Glosario`), para que explique cada término con las mismas palabras. Con la aplicación arrancada, al abrir el proyecto con Claude Code el archivo `.mcp.json` lo conecta solo. Prueba con: *"Enséñame el pasaporte de la Viajera de ejemplo en Space-Passport"*. Hay un guion de demo, paso a paso y con lo que debería contestar la IA, en [docs/guion-demo-mcp.md](docs/guion-demo-mcp.md).
 
 El proyecto no usa ninguna clave de IA: es la IA la que llama al servidor. Por seguridad, la aplicación solo acepta conexiones desde el propio ordenador.
 
@@ -215,9 +215,9 @@ MCP es un estándar abierto: el servidor no sabe qué IA le habla. Funciona con 
 | Claude Desktop | Sí, con un puente | Necesita Node.js. En `%APPDATA%\Claude\claude_desktop_config.json`: `{ "mcpServers": { "space-passport": { "command": "npx", "args": ["mcp-remote", "http://localhost:8080/mcp"] } } }`. Si no conecta, añadir `"--allow-http"` al final de `args` |
 | ChatGPT | No | Se conecta desde los servidores de OpenAI, no desde este ordenador: necesita una URL pública con HTTPS (su ayuda: *"Not directly. ChatGPT connects to remote MCP servers"*). Además, los conectores propios solo están en los planes Business, Enterprise y Edu |
 
-**Por qué no lo abrimos a internet para ChatGPT.** Se podría, con un túnel que publique el servidor. Pero `sellar_planeta` escribe en la base de datos sin pedir contraseña: con el servidor en internet, cualquiera podría sellar o consultar pasaportes. Por eso la aplicación solo escucha en el propio ordenador.
+**Por qué no lo abrimos a internet para ChatGPT.** Se podría, con un túnel que publique el servidor. Pero `sellar_planeta` y `quitar_sello` escriben en la base de datos sin pedir contraseña: con el servidor en internet, cualquiera podría sellar, borrar sellos o consultar pasaportes. Por eso la aplicación solo escucha en el propio ordenador.
 
-Para comprobar la conexión con cualquiera de ellas: arrancar la aplicación en el puerto 8080 y preguntar *"¿Qué herramientas de Space-Passport tienes?"*. Tiene que nombrar 8. Con Claude Code está probado; con las demás, los pasos salen de su documentación. Hay instrucciones paso a paso para Claude y para Gemini en [docs/instrucciones-mcp.md](docs/instrucciones-mcp.md).
+Para comprobar la conexión con cualquiera de ellas: arrancar la aplicación en el puerto 8080 y preguntar *"¿Qué herramientas de Space-Passport tienes?"*. Tiene que nombrar 10. Con Claude Code está probado; con las demás, los pasos salen de su documentación. Hay instrucciones paso a paso para Claude y para Gemini en [docs/instrucciones-mcp.md](docs/instrucciones-mcp.md).
 
 Fuentes, consultadas el 12 de diciembre de 2026: la documentación de MCP de Claude Code, VS Code, Gemini CLI y Antigravity CLI, el README del paquete `mcp-remote` y el artículo de ayuda de OpenAI *"Developer mode and full MCP connectors in ChatGPT"*.
 
