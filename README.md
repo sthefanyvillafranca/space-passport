@@ -198,7 +198,7 @@ Los errores llegan como JSON con un campo `detail`: 404 (no existe), 409 (ya est
 
 ## Usarlo desde una IA (MCP)
 
-La aplicación también es un **servidor MCP** en `http://localhost:8080/mcp`: una IA como Claude puede buscar planetas, ver un pasaporte o sellar un planeta usando los mismos servicios que la página. La herramienta `glosario` le da las mismas definiciones que la página `/glosario` (están en `glosario/Glosario`), para que explique cada término con las mismas palabras. Con la aplicación arrancada, al abrir el proyecto con Claude Code el archivo `.mcp.json` lo conecta solo. Prueba con: *"Enséñame el pasaporte de la Viajera de ejemplo en Space-Passport"*.
+La aplicación también es un **servidor MCP** en `http://localhost:8080/mcp`: una IA como Claude puede buscar planetas, ver un pasaporte o sellar un planeta usando los mismos servicios que la página. La herramienta `glosario` le da las mismas definiciones que la página `/glosario` (están en `glosario/Glosario`), para que explique cada término con las mismas palabras. Con la aplicación arrancada, al abrir el proyecto con Claude Code el archivo `.mcp.json` lo conecta solo. Prueba con: *"Enséñame el pasaporte de la Viajera de ejemplo en Space-Passport"*. Hay un guion de demo, paso a paso y con lo que debería contestar la IA, en [docs/guion-demo-mcp.md](docs/guion-demo-mcp.md).
 
 El proyecto no usa ninguna clave de IA: es la IA la que llama al servidor. Por seguridad, la aplicación solo acepta conexiones desde el propio ordenador.
 
