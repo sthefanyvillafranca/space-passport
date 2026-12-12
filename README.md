@@ -202,6 +202,24 @@ La aplicación también es un **servidor MCP** en `http://localhost:8080/mcp`: u
 
 El proyecto no usa ninguna clave de IA: es la IA la que llama al servidor. Por seguridad, la aplicación solo acepta conexiones desde el propio ordenador.
 
+### Con qué IAs funciona
+
+MCP es un estándar abierto: el servidor no sabe qué IA le habla. Funciona con cualquier programa que hable MCP y **corra en el mismo ordenador** que la aplicación, porque la aplicación solo acepta conexiones desde él (`server.address=127.0.0.1`).
+
+| IA | ¿Funciona? | Cómo |
+|---|---|---|
+| Claude Code | Sí | Abrir la carpeta del proyecto: el `.mcp.json` lo conecta solo (la primera vez pide aprobarlo) |
+| VS Code con Copilot | Sí | Abrir la carpeta: lee el mismo `.mcp.json`. Si no aparece, *Chat: Open Customizations → MCP Servers → Add Server → HTTP* con `http://localhost:8080/mcp`. Según el plan, se puede elegir un modelo de OpenAI |
+| Gemini CLI | Sí | Crear `.gemini/settings.json` en la carpeta: `{ "mcpServers": { "space-passport": { "httpUrl": "http://localhost:8080/mcp" } } }` |
+| Claude Desktop | Sí, con un puente | Necesita Node.js. En `%APPDATA%\Claude\claude_desktop_config.json`: `{ "mcpServers": { "space-passport": { "command": "npx", "args": ["mcp-remote", "http://localhost:8080/mcp"] } } }`. Si no conecta, añadir `"--allow-http"` al final de `args` |
+| ChatGPT | No | Se conecta desde los servidores de OpenAI, no desde este ordenador: necesita una URL pública con HTTPS (su ayuda: *"Not directly. ChatGPT connects to remote MCP servers"*). Además, los conectores propios solo están en los planes Business, Enterprise y Edu |
+
+**Por qué no lo abrimos a internet para ChatGPT.** Se podría, con un túnel que publique el servidor. Pero `sellar_planeta` escribe en la base de datos sin pedir contraseña: con el servidor en internet, cualquiera podría sellar o consultar pasaportes. Por eso la aplicación solo escucha en el propio ordenador.
+
+Para comprobar la conexión con cualquiera de ellas: arrancar la aplicación en el puerto 8080 y preguntar *"¿Qué herramientas de Space-Passport tienes?"*. Tiene que nombrar 8.
+
+Fuentes, consultadas el 12 de diciembre de 2026: la documentación de MCP de Claude Code, VS Code y Gemini CLI, el README del paquete `mcp-remote` y el artículo de ayuda de OpenAI *"Developer mode and full MCP connectors in ChatGPT"*.
+
 ## Pruebas
 
 ```
