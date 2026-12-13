@@ -10,13 +10,14 @@
         <a class="btn btn-primary" th:href="@{/viajeros/nuevo}">Nuevo viajero</a>
     </div>
     <div th:replace="~{fragments/layout :: avisos}"></div>
+    <div th:replace="~{fragments/layout :: busquedaListado}"></div>
 
     <div class="table-responsive">
-        <table class="table table-hover align-middle">
+        <table id="resultados-busqueda" class="table table-hover align-middle">
             <thead><tr><th>Nombre</th><th>Fecha de nacimiento</th><th class="text-end">Peso (kg)</th><th></th></tr></thead>
             <tbody>
             <tr th:each="viajero : ${viajeros}">
-                <td th:text="${viajero.nombre}"></td>
+                <td data-nombre th:text="${viajero.nombre}"></td>
                 <td th:text="${#temporals.format(viajero.fechaNacimiento, 'dd/MM/yyyy')}"></td>
                 <td class="text-end" th:text="${#numbers.formatDecimal(viajero.peso, 1, 'POINT', 2, 'COMMA')}"></td>
                 <td class="text-end text-nowrap">

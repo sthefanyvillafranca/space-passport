@@ -11,9 +11,10 @@
     </div>
 
     <div th:replace="~{fragments/layout :: avisos}"></div>
+    <div th:replace="~{fragments/layout :: busquedaListado}"></div>
 
     <div class="table-responsive">
-        <table class="table table-hover align-middle">
+        <table id="resultados-busqueda" class="table table-hover align-middle">
             <thead>
             <tr>
                 <th>Nombre</th>
@@ -29,7 +30,7 @@
             </thead>
             <tbody>
             <tr th:each="planeta : ${planetas}">
-                <td th:text="${planeta.nombre}"></td>
+                <td data-nombre th:text="${planeta.nombre}"></td>
                 <td th:text="${planeta.estrella.nombre}"></td>
                 <td class="text-end"
                     th:text="${planeta.radio != null} ? ${#numbers.formatDecimal(planeta.radio, 1, 'POINT', 2, 'COMMA')} : '—'"></td>
