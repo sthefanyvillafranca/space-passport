@@ -58,13 +58,15 @@ class BusquedaNasaServiceImplTest {
 
     @Test
     void laBusquedaPoneElNombreExactoPrimeroAunqueLaNasaLoDevuelvaDespues() {
+        List<ResultadoNasa> resultados;
+
         when(clienteNasa.consultar(anyString())).thenReturn(List.of(
                 soloNombre("Kepler-221 b", "Kepler-221"),
                 soloNombre("Kepler-220 c", "Kepler-220"),
                 soloNombre("Kepler-22 b", "Kepler-22")));
         when(planetaRepository.findByNombreIgnoreCase(anyString())).thenReturn(Optional.empty());
 
-        List<ResultadoNasa> resultados = busquedaNasaService.buscar("Kepler-22");
+        resultados = busquedaNasaService.buscar("Kepler-22");
 
         assertEquals(List.of("Kepler-22 b", "Kepler-220 c", "Kepler-221 b"),
                 resultados.stream().map(ResultadoNasa::nombre).toList());
@@ -82,6 +84,8 @@ class BusquedaNasaServiceImplTest {
 
     @Test
     void elSorteoDevuelveElPlanetaQueMarcaElGenerador() {
+        ResultadoNasa sorteado;
+
         when(catalogoNasa.conFichaCompleta()).thenReturn(List.of(
                 soloNombre("TRAPPIST-1 e", "TRAPPIST-1"),
                 soloNombre("Kepler-16 b", "Kepler-16"),
@@ -89,7 +93,7 @@ class BusquedaNasaServiceImplTest {
         when(azar.nextInt(3)).thenReturn(1);
         when(planetaRepository.findByNombreIgnoreCase("Kepler-16 b")).thenReturn(Optional.empty());
 
-        ResultadoNasa sorteado = busquedaNasaService.aleatorio();
+        sorteado = busquedaNasaService.aleatorio();
 
         assertEquals("Kepler-16 b", sorteado.nombre());
         assertNull(sorteado.planetaId());
@@ -104,13 +108,15 @@ class BusquedaNasaServiceImplTest {
 
     @Test
     void losDescubiertosDeUnAnioSalenDelMasCercanoAlMasLejanoYSinDistanciaAlFinal() {
+        Descubrimientos descubrimientos;
+
         when(catalogoNasa.descubiertosEn(1999)).thenReturn(List.of(
                 conDistancia("Lejano b", 300.0),
                 conDistancia("Sin distancia b", null),
                 conDistancia("Cercano b", 15.0)));
         when(planetaRepository.findByNombreIgnoreCase(anyString())).thenReturn(Optional.empty());
 
-        Descubrimientos descubrimientos = busquedaNasaService.descubiertosEn(1999);
+        descubrimientos = busquedaNasaService.descubiertosEn(1999);
 
         assertEquals(1999, descubrimientos.anio());
         assertEquals(List.of("Cercano b", "Lejano b", "Sin distancia b"),
@@ -129,12 +135,14 @@ class BusquedaNasaServiceImplTest {
     // 2016: la NASA tiene más de 1.500; el resumen incluye todos los planetas, no solo el total
     @Test
     void losDescubiertosIncluyenTodosLosPlanetasYLosOrdenanPorCercania() {
+        Descubrimientos descubrimientos;
+
         when(catalogoNasa.descubiertosEn(2016)).thenReturn(IntStream.rangeClosed(1, 20)
                 .mapToObj(numero -> conDistancia("Planeta " + numero, (double) numero))
                 .toList());
         when(planetaRepository.findByNombreIgnoreCase(anyString())).thenReturn(Optional.empty());
 
-        Descubrimientos descubrimientos = busquedaNasaService.descubiertosEn(2016);
+        descubrimientos = busquedaNasaService.descubiertosEn(2016);
 
         assertEquals(20, descubrimientos.total());
         assertEquals(20, descubrimientos.planetas().size());
@@ -143,9 +151,11 @@ class BusquedaNasaServiceImplTest {
 
     @Test
     void unAnioSinDescubrimientosDevuelveTotalCero() {
+        Descubrimientos descubrimientos;
+
         when(catalogoNasa.descubiertosEn(1993)).thenReturn(List.of());
 
-        Descubrimientos descubrimientos = busquedaNasaService.descubiertosEn(1993);
+        descubrimientos = busquedaNasaService.descubiertosEn(1993);
 
         assertEquals(0, descubrimientos.total());
         assertEquals(List.of(), descubrimientos.planetas());
@@ -193,10 +203,12 @@ class BusquedaNasaServiceImplTest {
     void cadaDescubiertoDiceSiSuMasaEsUnLimite() {
         PlanetaNasa kepler22b = new PlanetaNasa("Kepler-22 b", "Kepler-22", 2.1, 9.1, 289.863876, 1.013, 5596.0,
                 194.642, null, null, 2011, "2011-12", "Transit", "Mass", "Bonomo et al. 2023", 1, 0);
+        Descubierto descubierto;
+
         when(catalogoNasa.descubiertosEn(2011)).thenReturn(List.of(kepler22b));
         when(planetaRepository.findByNombreIgnoreCase("Kepler-22 b")).thenReturn(Optional.empty());
 
-        Descubierto descubierto = busquedaNasaService.descubiertosEn(2011).planetas().get(0);
+        descubierto = busquedaNasaService.descubiertosEn(2011).planetas().get(0);
 
         assertEquals(true, descubierto.masaEstimada());
         assertEquals(true, descubierto.masaMaxima());

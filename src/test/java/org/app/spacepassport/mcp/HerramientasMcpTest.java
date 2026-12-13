@@ -15,6 +15,7 @@ import org.app.spacepassport.service.SelloService;
 import org.app.spacepassport.service.ViajeroService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InOrder;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -74,11 +75,13 @@ class HerramientasMcpTest {
 
     @Test
     void quitarSelloBorraElSelloDelViajeroYDevuelveElPasaporte() {
+        InOrder orden;
+
         when(pasaporteService.obtener(1L)).thenReturn(pasaporte);
 
         assertSame(pasaporte, herramientas.quitarSello(1L, 19L));
 
-        var orden = inOrder(selloService, pasaporteService);
+        orden = inOrder(selloService, pasaporteService);
         orden.verify(selloService).eliminar(1L, 19L);
         orden.verify(pasaporteService).obtener(1L);
     }
@@ -100,9 +103,11 @@ class HerramientasMcpTest {
                 .mapToObj(numero -> new Descubierto("Planeta " + numero, "Estrella", null, null, (double) numero,
                         2016, null, null, null, null, null, null, null, null, null, null, null))
                 .toList();
+        Descubrimientos paraLaIa;
+
         when(busquedaNasaService.descubiertosEn(2016)).thenReturn(new Descubrimientos(2016, 1532, mil));
 
-        Descubrimientos paraLaIa = herramientas.planetasDelAnio(2016);
+        paraLaIa = herramientas.planetasDelAnio(2016);
 
         assertEquals(1532, paraLaIa.total());
         assertEquals(HerramientasMcp.MAXIMO_DESCUBIERTOS_PARA_LA_IA, paraLaIa.planetas().size());
@@ -147,13 +152,16 @@ class HerramientasMcpTest {
 
     @Test
     void sellarTraeElPlanetaPorSuNombreLoSellaYDevuelveElPasaporte() {
+        Pasaporte resultado;
+        InOrder orden;
+
         when(importacionNasaService.importar("TRAPPIST-1 e")).thenReturn(planetaConId(7L));
         when(pasaporteService.obtener(1L)).thenReturn(pasaporte);
 
-        Pasaporte resultado = herramientas.sellarPlaneta(1L, "TRAPPIST-1 e");
+        resultado = herramientas.sellarPlaneta(1L, "TRAPPIST-1 e");
 
         assertSame(pasaporte, resultado);
-        var orden = inOrder(importacionNasaService, selloService, pasaporteService);
+        orden = inOrder(importacionNasaService, selloService, pasaporteService);
         orden.verify(importacionNasaService).importar("TRAPPIST-1 e");
         orden.verify(selloService).sellar(1L, 7L);
         orden.verify(pasaporteService).obtener(1L);

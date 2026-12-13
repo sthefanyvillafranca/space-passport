@@ -76,11 +76,13 @@ class PlanetaServiceImplTest {
     void crearAsignaLaEstrellaElegida() {
         Estrella trappist1 = new Estrella("TRAPPIST-1", 2566.0, 12.43);
         Planeta planeta = new Planeta("TRAPPIST-1 e", 0.92, 0.692, 6.10, 0.646, 2017, "Transit", null);
+        Planeta guardado;
+
         when(planetaRepository.existsByNombreIgnoreCase("TRAPPIST-1 e")).thenReturn(false);
         when(estrellaService.obtenerPorId(1L)).thenReturn(trappist1);
         when(planetaRepository.save(planeta)).thenReturn(planeta);
 
-        Planeta guardado = planetaService.crear(planeta, 1L);
+        guardado = planetaService.crear(planeta, 1L);
 
         assertSame(trappist1, guardado.getEstrella());
     }
@@ -97,9 +99,11 @@ class PlanetaServiceImplTest {
     @Test
     void cambiarLaMasaAManoOlvidaSiEraEstimadaPeroNoTocaElRadio() {
         Planeta guardado = new Planeta("Proxima Cen b", 1.02, 1.055, 11.18, 0.641, 2016, "Radial Velocity", null);
+        Planeta editado;
+
         guardado.setMasaEstimada(true);
         guardado.setRadioEstimado(true);
-        Planeta editado = new Planeta("Proxima Cen b", 1.02, 1.3, 11.18, 0.641, 2016, "Radial Velocity", null);
+        editado = new Planeta("Proxima Cen b", 1.02, 1.3, 11.18, 0.641, 2016, "Radial Velocity", null);
         when(planetaRepository.findById(2L)).thenReturn(Optional.of(guardado));
         when(planetaRepository.save(guardado)).thenReturn(guardado);
 
@@ -112,9 +116,11 @@ class PlanetaServiceImplTest {
     @Test
     void cambiarElRadioAManoOlvidaSiEraEstimado() {
         Planeta guardado = new Planeta("51 Peg b", 14.1, 150.0, 4.23, 506.2, 1995, "Radial Velocity", null);
+        Planeta editado;
+
         guardado.setMasaEstimada(false);
         guardado.setRadioEstimado(true);
-        Planeta editado = new Planeta("51 Peg b", 13.0, 150.0, 4.23, 506.2, 1995, "Radial Velocity", null);
+        editado = new Planeta("51 Peg b", 13.0, 150.0, 4.23, 506.2, 1995, "Radial Velocity", null);
         when(planetaRepository.findById(4L)).thenReturn(Optional.of(guardado));
         when(planetaRepository.save(guardado)).thenReturn(guardado);
 

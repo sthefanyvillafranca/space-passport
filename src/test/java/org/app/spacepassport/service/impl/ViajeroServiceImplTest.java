@@ -39,18 +39,22 @@ class ViajeroServiceImplTest {
 
     @Test
     void obtenerUnViajeroQueNoExisteLanzaExcepcionConElId() {
+        RecursoNoEncontradoException excepcion;
+
         when(viajeroRepository.findById(99L)).thenReturn(Optional.empty());
 
-        RecursoNoEncontradoException excepcion =
+        excepcion =
                 assertThrows(RecursoNoEncontradoException.class, () -> viajeroService.obtenerPorId(99L));
         assertEquals("No existe el viajero con id 99", excepcion.getMessage());
     }
 
     @Test
     void crearGuardaUnViajeroConSusDatos() {
+        Viajero creado;
+
         when(viajeroRepository.save(any(Viajero.class))).thenAnswer(invocacion -> invocacion.getArgument(0));
 
-        Viajero creado = viajeroService.crear("Viajera de prueba", LocalDate.of(2004, 3, 14), 58.0);
+        creado = viajeroService.crear("Viajera de prueba", LocalDate.of(2004, 3, 14), 58.0);
 
         assertEquals("Viajera de prueba", creado.getNombre());
         assertEquals(LocalDate.of(2004, 3, 14), creado.getFechaNacimiento());
@@ -72,11 +76,13 @@ class ViajeroServiceImplTest {
     // El sello tiene una clave foránea hacia el viajero: si se borrara antes al viajero, MySQL lo rechazaría
     @Test
     void eliminarBorraPrimeroSusSellosYDespuesAlViajero() {
+        InOrder orden;
+
         when(viajeroRepository.findById(1L)).thenReturn(Optional.of(viajera));
 
         viajeroService.eliminar(1L);
 
-        InOrder orden = inOrder(selloRepository, viajeroRepository);
+        orden = inOrder(selloRepository, viajeroRepository);
         orden.verify(selloRepository).deleteByViajeroId(1L);
         orden.verify(viajeroRepository).delete(viajera);
     }
