@@ -18,6 +18,9 @@ import csv
 import sys
 
 
+PRECISION_MINIMA = 3
+
+
 def numero(valor):
     try:
         return float(valor)
@@ -32,11 +35,8 @@ def es_limite(valor):
 
 # Valor / error >= 3, con el mayor de los dos errores (+ y -). Sin error no se puede saber: fuera
 def preciso(valor, error_superior, error_inferior):
-    errores = [abs(e) for e in (numero(error_superior), numero(error_inferior)) if e is not None]
+    errores = [abs(error) for error in (numero(error_superior), numero(error_inferior)) if error is not None]
     return bool(errores) and max(errores) > 0 and valor / max(errores) >= PRECISION_MINIMA
-
-
-PRECISION_MINIMA = 3
 
 
 def main(entrada, salida):

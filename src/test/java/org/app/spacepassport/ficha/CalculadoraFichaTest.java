@@ -370,5 +370,19 @@ class CalculadoraFichaTest {
 
         assertNull(ficha.enZonaHabitable());
         assertNull(ficha.habitable());
+        assertEquals(MotivoHabitable.SIN_ENERGIA, ficha.motivoHabitable());
+        assertEquals(Espacio.zonaHabitable(trappist1.getTemperatura()), ficha.zonaHabitable());
+    }
+
+    @Test
+    void elBordeDeLaZonaHabitableSeIncluyeEnLaFicha() {
+        ZonaHabitable zona = Espacio.zonaHabitable(trappist1.getTemperatura());
+        trappist1e.setEnergiaRecibida(zona.hasta());
+
+        Ficha ficha = calculadora.calcular(trappist1e, viajera);
+
+        assertEquals(zona, ficha.zonaHabitable());
+        assertTrue(ficha.enZonaHabitable());
+        assertEquals(MotivoHabitable.PODRIA_SERLO, ficha.motivoHabitable());
     }
 }

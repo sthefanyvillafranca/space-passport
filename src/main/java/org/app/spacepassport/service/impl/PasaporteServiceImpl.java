@@ -47,10 +47,10 @@ public class PasaporteServiceImpl implements PasaporteService {
 
     @Override
     public Pasaporte obtener(Long viajeroId) {
-        Viajero viajero = buscarViajero(viajeroId);
+        Viajero viajero = viajeroService.obtenerPorId(viajeroId);
         LocalDate hoy = LocalDate.now(reloj);
         DatosViajero datos = datosDe(viajero, hoy);
-        List<SelloPasaporte> sellos = selloRepository.findByViajeroIdOrderByFechaAscIdAsc(viajeroId).stream()
+        List<SelloPasaporte> sellos = obtenerSellosEnOrden(viajeroId).stream()
                 .map(sello -> SelloPasaporte.desde(sello, calculadora.calcular(sello.getPlaneta(), datos)))
                 .toList();
         return new Pasaporte(
@@ -64,22 +64,22 @@ public class PasaporteServiceImpl implements PasaporteService {
 
     @Override
     public VistaPrevia vistaPrevia(Long viajeroId, Long planetaId) {
-        DatosViajero datos = datosDe(buscarViajero(viajeroId), LocalDate.now(reloj));
+        DatosViajero datos = datosDe(viajeroService.obtenerPorId(viajeroId), LocalDate.now(reloj));
         Planeta planeta = planetaService.obtenerPorId(planetaId);
         return new VistaPrevia(PlanetaResumen.desde(planeta), calculadora.calcular(planeta, datos));
     }
 
     @Override
     public Ruta obtenerRuta(Long viajeroId) {
-        buscarViajero(viajeroId);
-        List<Planeta> destinos = selloRepository.findByViajeroIdOrderByFechaAscIdAsc(viajeroId).stream()
+        viajeroService.obtenerPorId(viajeroId);
+        List<Planeta> destinos = obtenerSellosEnOrden(viajeroId).stream()
                 .map(Sello::getPlaneta)
                 .toList();
         return calculadoraRuta.calcular(destinos);
     }
 
-    private Viajero buscarViajero(Long viajeroId) {
-        return viajeroService.obtenerPorId(viajeroId);
+    private List<Sello> obtenerSellosEnOrden(Long viajeroId) {
+        return selloRepository.findByViajeroIdOrderByFechaAscIdAsc(viajeroId);
     }
 
     private DatosViajero datosDe(Viajero viajero, LocalDate hoy) {

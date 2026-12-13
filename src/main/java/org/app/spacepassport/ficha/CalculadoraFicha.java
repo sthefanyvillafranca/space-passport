@@ -27,7 +27,7 @@ public class CalculadoraFicha {
         Double temperaturaEstrella = estrella == null ? null : estrella.getTemperatura();
         TipoPlaneta tipo = TipoPlaneta.segunRadio(planeta.getRadio());
         Double gravedad = solar.map(PlanetaSolar::gravedad).orElseGet(() -> gravedad(planeta.getMasa(), planeta.getRadio()));
-        Double peso = pesoEnElPlaneta(viajero.pesoKg(), gravedad);
+        Double peso = calcularPeso(viajero.pesoKg(), gravedad);
         Boolean pesoEstimado = pesoEstimado(planeta.getMasaEstimada(), planeta.getRadioEstimado());
         Double factorMargen = factorMargen(planeta, tipo);
         Double distanciaAniosLuz = solar.isPresent() ? null : distanciaAniosLuz(estrella);
@@ -89,7 +89,7 @@ public class CalculadoraFicha {
         return masa / (radio * radio);
     }
 
-    private Double pesoEnElPlaneta(double pesoKg, Double gravedad) {
+    private Double calcularPeso(double pesoKg, Double gravedad) {
         if (gravedad == null) {
             return null;
         }

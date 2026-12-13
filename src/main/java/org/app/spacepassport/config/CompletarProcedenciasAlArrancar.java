@@ -13,7 +13,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class CompletarProcedenciasAlArrancar {
 
-    private static final Logger log = LoggerFactory.getLogger(CompletarProcedenciasAlArrancar.class);
+    private static final Logger LOGGER = LoggerFactory.getLogger(CompletarProcedenciasAlArrancar.class);
 
     private final ImportacionNasaService importacionNasaService;
 
@@ -34,10 +34,10 @@ public class CompletarProcedenciasAlArrancar {
         try {
             int completados = importacionNasaService.completarProcedencias();
             if (completados > 0) {
-                log.info("Procedencia de la NASA completada en {} planetas", completados);
+                LOGGER.info("Procedencia de la NASA completada en {} planetas", completados);
             }
-        } catch (RuntimeException e) {
-            log.warn("No se ha podido completar la procedencia de los planetas: {}", e.getMessage());
+        } catch (RuntimeException error) {
+            LOGGER.warn("No se ha podido completar la procedencia de los planetas: {}", error.getMessage());
         }
     }
 }

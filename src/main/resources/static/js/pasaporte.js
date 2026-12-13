@@ -1,10 +1,11 @@
 'use strict';
 
 const pagina = document.querySelector('[data-viajero-id]');
-const urlPasaporte = `/api/viajeros/${pagina.dataset.viajeroId}/pasaporte`;
-const urlSellos = `/api/viajeros/${pagina.dataset.viajeroId}/sellos`;
-const urlFichas = `/api/viajeros/${pagina.dataset.viajeroId}/fichas`;
-const urlRuta = `/api/viajeros/${pagina.dataset.viajeroId}/ruta`;
+const urlViajero = `/api/viajeros/${pagina.dataset.viajeroId}`;
+const urlPasaporte = `${urlViajero}/pasaporte`;
+const urlSellos = `${urlViajero}/sellos`;
+const urlFichas = `${urlViajero}/fichas`;
+const urlRuta = `${urlViajero}/ruta`;
 const urlNasa = '/api/nasa/planetas';
 const urlAzar = `${urlNasa}/aleatorio`;
 const urlDescubiertos = `${urlNasa}/descubiertos`;
@@ -192,8 +193,6 @@ function textoFechaLarga(fecha) {
     return fechaLarga.format(fecha).toUpperCase();
 }
 
-// En la zona habitable y de tamaño rocoso no quiere decir que haya vida, ni agua, ni aire: solo que podría.
-// Ningún exoplaneta se sabe habitable, así que "Sí" sería decir más de lo que se sabe
 // Como en la Tierra, la edad cuenta los años cumplidos: con 20,6 años tienes 20, no 21. Por debajo de 10, con un
 // decimal (también sin redondear hacia arriba), para que en Saturno no salga "0 años" ni, redondeando, "1 años"
 function textoEdad(edad) {
@@ -206,6 +205,8 @@ function textoEdad(edad) {
     return `${enteros.format(Math.floor(edad))} años`;
 }
 
+// En la zona habitable y de tamaño rocoso no quiere decir que haya vida, ni agua, ni aire: solo que podría.
+// Ningún exoplaneta se sabe habitable, así que "Sí" sería decir más de lo que se sabe.
 // La Tierra es la excepción: el único planeta que sabemos habitado
 function textoHabitable(ficha) {
     if (ficha.sistemaSolar?.habitado === true) {
