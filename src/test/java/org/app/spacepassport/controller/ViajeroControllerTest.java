@@ -12,6 +12,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.time.LocalDate;
 import java.util.List;
 
+import static org.hamcrest.Matchers.containsString;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyDouble;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -20,6 +21,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
@@ -67,7 +69,9 @@ class ViajeroControllerTest {
                         .param("peso", "60"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("viajeros/formulario"))
-                .andExpect(model().attributeHasFieldErrors("viajero", "nombre"));
+                .andExpect(model().attributeHasFieldErrors("viajero", "nombre"))
+                .andExpect(content().string(containsString("aria-current=\"page\"")))
+                .andExpect(content().string(containsString(">Nuevo viajero</span>")));
         verify(viajeroService, never()).crear(anyString(), any(), anyDouble());
     }
 
@@ -78,7 +82,22 @@ class ViajeroControllerTest {
         mockMvc.perform(get("/viajeros/7/editar"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("viajeros/formulario"))
-                .andExpect(model().attribute("accion", "/viajeros/7"));
+                .andExpect(model().attribute("accion", "/viajeros/7"))
+                .andExpect(content().string(containsString(">Editar Ada</span>")));
+    }
+
+    @Test
+    void editarConErroresConservaElNombreGuardadoEnLasMigas() throws Exception {
+        when(viajeroService.obtenerPorId(7L)).thenReturn(viajeroConId(7L));
+
+        mockMvc.perform(post("/space/viajeros/7").contextPath("/space")
+                        .param("nombre", "Otro nombre")
+                        .param("peso", "60"))
+                .andExpect(status().isOk())
+                .andExpect(model().attributeHasFieldErrors("viajero", "fechaNacimiento"))
+                .andExpect(content().string(containsString("<a href=\"/space/\">Inicio</a>")))
+                .andExpect(content().string(containsString("<a href=\"/space/viajeros\">Viajeros</a>")))
+                .andExpect(content().string(containsString(">Editar Ada</span>")));
     }
 
     @Test

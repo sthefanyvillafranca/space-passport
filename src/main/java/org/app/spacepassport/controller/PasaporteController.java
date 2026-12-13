@@ -38,6 +38,7 @@ public class PasaporteController {
     // Sirve la página; los sellos los pide y los pinta pasaporte.js a través de la API
     @GetMapping("/viajeros/{viajeroId}/pasaporte")
     public String pasaporte(@PathVariable Long viajeroId, Model model) {
+        MigaNavegacion.mostrar(model, "Pasaporte", MigaNavegacion.VIAJEROS);
         model.addAttribute("viajeroId", viajeroId);
         model.addAttribute("planetas", planetaService.obtenerTodos());
         return "pasaporte";

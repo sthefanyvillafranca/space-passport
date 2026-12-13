@@ -5,6 +5,7 @@
 <nav th:replace="~{fragments/layout :: menu}"></nav>
 
 <main class="container" style="max-width: 640px">
+    <nav th:replace="~{fragments/layout :: migasNavegacion}"></nav>
     <h1 class="h3 mb-3" th:text="${titulo}">Planeta</h1>
 
     <div class="alert alert-warning" th:if="${#lists.isEmpty(estrellas)}">

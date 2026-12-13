@@ -23,6 +23,9 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class EstrellaController {
 
     private static final String RUTA = "/estrellas";
+    private static final MigaNavegacion SECCION = new MigaNavegacion("Estrellas", RUTA);
+    private static final String TITULO_NUEVA = "Nueva estrella";
+    private static final String TITULO_EDITAR = "Editar estrella";
     private static final String VISTA_LISTA = "estrellas/lista";
     private static final String VISTA_FORMULARIO = "estrellas/formulario";
     private static final String REDIRECCION_LISTA = "redirect:" + RUTA;
@@ -43,26 +46,27 @@ public class EstrellaController {
     @GetMapping
     public String listar(Model model) {
         model.addAttribute("estrellas", estrellaService.obtenerTodas());
+        MigaNavegacion.mostrar(model, SECCION.etiqueta());
         return VISTA_LISTA;
     }
 
     @GetMapping("/nueva")
     public String nueva(Model model) {
         model.addAttribute("estrella", new Estrella());
-        return mostrarFormulario(model, "Nueva estrella", RUTA);
+        return mostrarFormulario(model, TITULO_NUEVA, RUTA, TITULO_NUEVA);
     }
 
     @PostMapping
     public String crear(@Valid @ModelAttribute("estrella") Estrella estrella, BindingResult resultado,
                         Model model, RedirectAttributes redireccion) {
         if (resultado.hasErrors()) {
-            return mostrarFormulario(model, "Nueva estrella", RUTA);
+            return mostrarFormulario(model, TITULO_NUEVA, RUTA, TITULO_NUEVA);
         }
         try {
             estrellaService.crear(estrella);
         } catch (NombreDuplicadoException e) {
             resultado.rejectValue("nombre", "duplicado", e.getMessage());
-            return mostrarFormulario(model, "Nueva estrella", RUTA);
+            return mostrarFormulario(model, TITULO_NUEVA, RUTA, TITULO_NUEVA);
         }
         redireccion.addFlashAttribute("mensaje", "Estrella creada: " + estrella.getNombre());
         return REDIRECCION_LISTA;
@@ -70,24 +74,25 @@ public class EstrellaController {
 
     @GetMapping("/{id}/editar")
     public String editar(@PathVariable Long id, Model model) {
-        model.addAttribute("estrella", estrellaService.obtenerPorId(id));
-        return mostrarFormulario(model, "Editar estrella", RUTA + "/" + id);
+        Estrella estrella = estrellaService.obtenerPorId(id);
+        model.addAttribute("estrella", estrella);
+        return mostrarFormulario(model, TITULO_EDITAR, RUTA + "/" + id, "Editar " + estrella.getNombre());
     }
 
     @PostMapping("/{id}")
     public String actualizar(@PathVariable Long id, @Valid @ModelAttribute("estrella") Estrella estrella,
                              BindingResult resultado, Model model, RedirectAttributes redireccion) {
-        if (resultado.hasErrors()) {
-            return mostrarFormulario(model, "Editar estrella", RUTA + "/" + id);
+        if (!resultado.hasErrors()) {
+            try {
+                estrellaService.actualizar(id, estrella);
+                redireccion.addFlashAttribute("mensaje", "Estrella actualizada: " + estrella.getNombre());
+                return REDIRECCION_LISTA;
+            } catch (NombreDuplicadoException e) {
+                resultado.rejectValue("nombre", "duplicado", e.getMessage());
+            }
         }
-        try {
-            estrellaService.actualizar(id, estrella);
-        } catch (NombreDuplicadoException e) {
-            resultado.rejectValue("nombre", "duplicado", e.getMessage());
-            return mostrarFormulario(model, "Editar estrella", RUTA + "/" + id);
-        }
-        redireccion.addFlashAttribute("mensaje", "Estrella actualizada: " + estrella.getNombre());
-        return REDIRECCION_LISTA;
+        Estrella guardada = estrellaService.obtenerPorId(id);
+        return mostrarFormulario(model, TITULO_EDITAR, RUTA + "/" + id, "Editar " + guardada.getNombre());
     }
 
     @PostMapping("/{id}/eliminar")
@@ -101,7 +106,8 @@ public class EstrellaController {
         return REDIRECCION_LISTA;
     }
 
-    private String mostrarFormulario(Model model, String titulo, String accion) {
+    private String mostrarFormulario(Model model, String titulo, String accion, String paginaActual) {
+        MigaNavegacion.mostrar(model, paginaActual, SECCION);
         model.addAttribute("titulo", titulo);
         model.addAttribute("accion", accion);
         return VISTA_FORMULARIO;

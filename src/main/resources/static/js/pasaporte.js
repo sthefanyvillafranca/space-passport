@@ -41,6 +41,7 @@ const botonImprimirPasaporte = pagina.querySelector('[data-imprimir-pasaporte]')
 const botonGuardarPng = pagina.querySelector('[data-guardar-png]');
 const cabeceraPasaporte = pagina.querySelector('[data-cabecera-pasaporte]');
 const nombreViajero = pagina.querySelector('[data-viajero-nombre]');
+const migaActual = pagina.querySelector('[data-miga-actual]');
 const datosViajero = pagina.querySelector('[data-viajero-datos]');
 const botonAzar = pagina.querySelector('[data-boton-azar]');
 const textoAzar = pagina.querySelector('[data-texto-azar]');
@@ -521,7 +522,9 @@ function crearTarjetaVistaPrevia(vistaPrevia, pasaporte) {
 
 function pintarPasaporte(pasaporte) {
     pasaporteActual = pasaporte;
-    nombreViajero.textContent = `Pasaporte de ${pasaporte.viajero}`;
+    const titulo = `Pasaporte de ${pasaporte.viajero}`;
+    nombreViajero.textContent = titulo;
+    migaActual.textContent = titulo;
     datosViajero.textContent = `${pasaporte.edad} años · ${formatear(pasaporte.peso, enteros, 'kg')}`;
     // Los sellos llegan en el orden del viaje, el mismo de la ruta
     contenedorSellos.replaceChildren(
