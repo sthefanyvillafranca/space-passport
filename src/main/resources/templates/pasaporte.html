@@ -3,6 +3,7 @@
 <head>
     <th:block th:replace="~{fragments/layout :: recursos('Pasaporte')}"></th:block>
     <link rel="stylesheet" th:href="@{/css/pasaporte.css}">
+    <script th:src="@{/js/vendor/html-to-image-1.11.13/html-to-image.js}" defer></script>
     <script th:src="@{/js/pasaporte.js}" defer></script>
 </head>
 <body>
@@ -10,7 +11,7 @@
 
 <main class="container pasaporte" th:attr="data-viajero-id=${viajeroId}">
     <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
-        <div>
+        <div data-cabecera-pasaporte>
             <p class="pasaporte-etiqueta mb-1">Pasaporte interestelar</p>
             <h1 class="h3 mb-0" data-viajero-nombre>Cargando pasaporte…</h1>
             <p class="text-body-secondary mb-0" data-viajero-datos></p>
@@ -20,6 +21,9 @@
             <a class="link-secondary" th:href="@{/glosario}">¿Qué significa cada dato? Glosario</a>
             <button class="btn btn-outline-secondary" type="button" data-imprimir-pasaporte>
                 Imprimir pasaporte
+            </button>
+            <button class="btn btn-outline-secondary" type="button" data-guardar-png disabled>
+                Guardar como PNG
             </button>
         </div>
     </div>
