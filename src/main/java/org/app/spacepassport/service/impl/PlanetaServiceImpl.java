@@ -9,9 +9,11 @@ import org.app.spacepassport.repository.PlanetaRepository;
 import org.app.spacepassport.repository.SelloRepository;
 import org.app.spacepassport.service.EstrellaService;
 import org.app.spacepassport.service.PlanetaService;
+import org.app.spacepassport.sistemasolar.SistemaSolar;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 
@@ -33,6 +35,23 @@ public class PlanetaServiceImpl implements PlanetaService {
     @Override
     public List<Planeta> obtenerTodos() {
         return planetaRepository.findAllByOrderByNombreAsc();
+    }
+
+    // Para elegir destino en el pasaporte: primero los del sistema solar, del más cercano al Sol al más lejano
+    // (el orden de SistemaSolar.PLANETAS), y después los exoplanetas, que siguen por nombre porque sorted no
+    // cambia el orden de los que empatan
+    @Override
+    public List<Planeta> obtenerConElSistemaSolarPrimero() {
+        return obtenerTodos().stream()
+                .sorted(Comparator.comparingInt(PlanetaServiceImpl::posicionDesdeElSol))
+                .toList();
+    }
+
+    // De 0 (Mercurio) a 7 (Neptuno); un exoplaneta va detrás de todos ellos
+    private static int posicionDesdeElSol(Planeta planeta) {
+        return SistemaSolar.de(planeta)
+                .map(SistemaSolar.PLANETAS::indexOf)
+                .orElse(SistemaSolar.PLANETAS.size());
     }
 
     @Override
