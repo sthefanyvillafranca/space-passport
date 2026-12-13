@@ -15,6 +15,7 @@ public class InicioController {
     @GetMapping("/estadisticas")
     public String estadisticas(Model model) {
         model.addAttribute("titulo", "Estadísticas NASA");
+        MigaNavegacion.mostrar(model, "Estadísticas");
         return "estadisticas";
     }
 }

@@ -38,20 +38,21 @@ public class ViajeroController {
     @GetMapping
     public String listar(Model model) {
         model.addAttribute("viajeros", viajeroService.obtenerTodos());
+        MigaNavegacion.mostrar(model, MigaNavegacion.VIAJEROS.etiqueta());
         return VISTA_LISTA;
     }
 
     @GetMapping("/nuevo")
     public String nuevo(Model model) {
         model.addAttribute("viajero", new FormularioViajero());
-        return mostrarFormulario(model, "Nuevo viajero", "/viajeros");
+        return mostrarFormulario(model, "Nuevo viajero", "/viajeros", "Nuevo viajero");
     }
 
     @PostMapping
     public String crear(@Valid @ModelAttribute("viajero") FormularioViajero formulario, BindingResult resultado,
                         Model model, RedirectAttributes redireccion) {
         if (resultado.hasErrors()) {
-            return mostrarFormulario(model, "Nuevo viajero", "/viajeros");
+            return mostrarFormulario(model, "Nuevo viajero", "/viajeros", "Nuevo viajero");
         }
         Viajero viajero = viajeroService.crear(
                 formulario.getNombre(), formulario.getFechaNacimiento(), formulario.getPeso());
@@ -67,14 +68,15 @@ public class ViajeroController {
         formulario.setFechaNacimiento(viajero.getFechaNacimiento());
         formulario.setPeso(viajero.getPeso());
         model.addAttribute("viajero", formulario);
-        return mostrarFormulario(model, "Editar viajero", "/viajeros/" + id);
+        return mostrarFormulario(model, "Editar viajero", "/viajeros/" + id, "Editar " + viajero.getNombre());
     }
 
     @PostMapping("/{id}")
     public String actualizar(@PathVariable Long id, @Valid @ModelAttribute("viajero") FormularioViajero formulario,
                              BindingResult resultado, Model model, RedirectAttributes redireccion) {
         if (resultado.hasErrors()) {
-            return mostrarFormulario(model, "Editar viajero", "/viajeros/" + id);
+            Viajero viajero = viajeroService.obtenerPorId(id);
+            return mostrarFormulario(model, "Editar viajero", "/viajeros/" + id, "Editar " + viajero.getNombre());
         }
         Viajero viajero = viajeroService.actualizar(
                 id, formulario.getNombre(), formulario.getFechaNacimiento(), formulario.getPeso());
@@ -89,7 +91,8 @@ public class ViajeroController {
         return "redirect:/viajeros";
     }
 
-    private String mostrarFormulario(Model model, String titulo, String accion) {
+    private String mostrarFormulario(Model model, String titulo, String accion, String paginaActual) {
+        MigaNavegacion.mostrar(model, paginaActual, MigaNavegacion.VIAJEROS);
         model.addAttribute("titulo", titulo);
         model.addAttribute("accion", accion);
         return VISTA_FORMULARIO;

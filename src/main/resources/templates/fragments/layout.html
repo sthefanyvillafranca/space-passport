@@ -25,6 +25,17 @@
     </div>
 </nav>
 
+<nav th:fragment="migasNavegacion" aria-label="Migas de pan" class="d-print-none">
+    <ol class="breadcrumb small text-break" style="--bs-breadcrumb-divider: '›'">
+        <li class="breadcrumb-item"><a th:href="@{/}">Inicio</a></li>
+        <li th:each="miga, estado : ${migas}" class="breadcrumb-item"
+            th:classappend="${estado.last} ? 'active'" th:aria-current="${estado.last} ? 'page'">
+            <a th:unless="${estado.last}" th:href="@{${miga.ruta()}}" th:text="${miga.etiqueta()}"></a>
+            <span th:if="${estado.last}" th:text="${miga.etiqueta()}" data-miga-actual></span>
+        </li>
+    </ol>
+</nav>
+
 <div th:fragment="avisos">
     <div class="alert alert-success" th:if="${mensaje}" th:text="${mensaje}"></div>
     <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>

@@ -12,6 +12,7 @@ public class GlosarioController {
     @GetMapping("/glosario")
     public String glosario(Model model) {
         model.addAttribute("secciones", Glosario.SECCIONES);
+        MigaNavegacion.mostrar(model, "Glosario");
         return "glosario";
     }
 }

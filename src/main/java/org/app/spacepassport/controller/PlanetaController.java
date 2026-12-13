@@ -25,6 +25,9 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class PlanetaController {
 
     private static final String RUTA = "/planetas";
+    private static final MigaNavegacion SECCION = new MigaNavegacion("Planetas", RUTA);
+    private static final String TITULO_NUEVO = "Nuevo planeta";
+    private static final String TITULO_EDITAR = "Editar planeta";
     private static final String VISTA_LISTA = "planetas/lista";
     private static final String VISTA_FORMULARIO = "planetas/formulario";
     private static final String REDIRECCION_LISTA = "redirect:" + RUTA;
@@ -48,13 +51,14 @@ public class PlanetaController {
     @GetMapping
     public String listar(Model model) {
         model.addAttribute("planetas", planetaService.obtenerTodos());
+        MigaNavegacion.mostrar(model, SECCION.etiqueta());
         return VISTA_LISTA;
     }
 
     @GetMapping("/nuevo")
     public String nuevo(Model model) {
         model.addAttribute("planeta", new Planeta());
-        return mostrarFormulario(model, "Nuevo planeta", RUTA, null);
+        return mostrarFormulario(model, TITULO_NUEVO, RUTA, null, TITULO_NUEVO);
     }
 
     @PostMapping
@@ -63,13 +67,13 @@ public class PlanetaController {
                         Model model, RedirectAttributes redireccion) {
         comprobarEstrellaElegida(estrellaId, resultado);
         if (resultado.hasErrors()) {
-            return mostrarFormulario(model, "Nuevo planeta", RUTA, estrellaId);
+            return mostrarFormulario(model, TITULO_NUEVO, RUTA, estrellaId, TITULO_NUEVO);
         }
         try {
             planetaService.crear(planeta, estrellaId);
         } catch (NombreDuplicadoException e) {
             resultado.rejectValue("nombre", "duplicado", e.getMessage());
-            return mostrarFormulario(model, "Nuevo planeta", RUTA, estrellaId);
+            return mostrarFormulario(model, TITULO_NUEVO, RUTA, estrellaId, TITULO_NUEVO);
         }
         redireccion.addFlashAttribute("mensaje", "Planeta creado: " + planeta.getNombre());
         return REDIRECCION_LISTA;
@@ -79,7 +83,8 @@ public class PlanetaController {
     public String editar(@PathVariable Long id, Model model) {
         Planeta planeta = planetaService.obtenerPorId(id);
         model.addAttribute("planeta", planeta);
-        return mostrarFormulario(model, "Editar planeta", RUTA + "/" + id, planeta.getEstrella().getId());
+        return mostrarFormulario(model, TITULO_EDITAR, RUTA + "/" + id, planeta.getEstrella().getId(),
+                "Editar " + planeta.getNombre());
     }
 
     @PostMapping("/{id}")
@@ -87,17 +92,17 @@ public class PlanetaController {
                              BindingResult resultado, @RequestParam(required = false) Long estrellaId,
                              Model model, RedirectAttributes redireccion) {
         comprobarEstrellaElegida(estrellaId, resultado);
-        if (resultado.hasErrors()) {
-            return mostrarFormulario(model, "Editar planeta", RUTA + "/" + id, estrellaId);
+        if (!resultado.hasErrors()) {
+            try {
+                planetaService.actualizar(id, planeta, estrellaId);
+                redireccion.addFlashAttribute("mensaje", "Planeta actualizado: " + planeta.getNombre());
+                return REDIRECCION_LISTA;
+            } catch (NombreDuplicadoException e) {
+                resultado.rejectValue("nombre", "duplicado", e.getMessage());
+            }
         }
-        try {
-            planetaService.actualizar(id, planeta, estrellaId);
-        } catch (NombreDuplicadoException e) {
-            resultado.rejectValue("nombre", "duplicado", e.getMessage());
-            return mostrarFormulario(model, "Editar planeta", RUTA + "/" + id, estrellaId);
-        }
-        redireccion.addFlashAttribute("mensaje", "Planeta actualizado: " + planeta.getNombre());
-        return REDIRECCION_LISTA;
+        Planeta guardado = planetaService.obtenerPorId(id);
+        return mostrarFormulario(model, TITULO_EDITAR, RUTA + "/" + id, estrellaId, "Editar " + guardado.getNombre());
     }
 
     @PostMapping("/{id}/eliminar")
@@ -117,7 +122,8 @@ public class PlanetaController {
         }
     }
 
-    private String mostrarFormulario(Model model, String titulo, String accion, Long estrellaId) {
+    private String mostrarFormulario(Model model, String titulo, String accion, Long estrellaId, String paginaActual) {
+        MigaNavegacion.mostrar(model, paginaActual, SECCION);
         model.addAttribute("titulo", titulo);
         model.addAttribute("accion", accion);
         model.addAttribute("estrellaId", estrellaId);

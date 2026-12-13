@@ -5,6 +5,7 @@
 <nav th:replace="~{fragments/layout :: menu}"></nav>
 
 <main class="container" style="max-width: 720px">
+    <nav th:replace="~{fragments/layout :: migasNavegacion}"></nav>
     <h1 class="h3 mb-4" th:text="${titulo}"></h1>
     <form method="post" th:action="${accion}" th:object="${viajero}" novalidate>
         <div class="mb-3">
