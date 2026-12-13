@@ -30,5 +30,13 @@
     <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
 </div>
 
+<div th:fragment="busquedaListado" class="mb-3" role="search">
+    <label class="form-label" for="busqueda-nombre">Buscar por nombre</label>
+    <input class="form-control" id="busqueda-nombre" type="search" autocomplete="off"
+           aria-controls="resultados-busqueda">
+    <div id="estado-busqueda" class="text-body-secondary" role="status"></div>
+    <script th:src="@{/js/busqueda-listado.js}" defer></script>
+</div>
+
 </body>
 </html>

@@ -11,9 +11,10 @@
     </div>
 
     <div th:replace="~{fragments/layout :: avisos}"></div>
+    <div th:replace="~{fragments/layout :: busquedaListado}"></div>
 
     <div class="table-responsive">
-        <table class="table table-hover align-middle">
+        <table id="resultados-busqueda" class="table table-hover align-middle">
             <thead>
             <tr>
                 <th>Nombre</th>
@@ -24,7 +25,7 @@
             </thead>
             <tbody>
             <tr th:each="estrella : ${estrellas}">
-                <td th:text="${estrella.nombre}"></td>
+                <td data-nombre th:text="${estrella.nombre}"></td>
                 <td class="text-end"
                     th:text="${estrella.temperatura != null} ? ${#numbers.formatInteger(estrella.temperatura, 1, 'POINT')} : '—'"></td>
                 <td class="text-end"
