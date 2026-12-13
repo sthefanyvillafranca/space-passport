@@ -2,8 +2,8 @@
 
 Qué hay hecho, dónde está y qué falta. Todo lo que aparece aquí está en GitHub: cada fase tiene su commit y las grandes, su issue y su pull request. Para arrancar el proyecto, mira el [README](../README.md).
 
-**Estado (12 de diciembre de 2026)**
-- **La versión mínima de la propuesta está completa**, y además hay seis ampliaciones. Lo que queda es preparar la entrega.
+**Estado (13 de diciembre de 2026)**
+- **La versión mínima de la propuesta está completa**, y además hay seis ampliaciones y varias mejoras de uso. Lo que queda es preparar la entrega.
 - `main` tiene todo lo hecho:
   - las fases 0 a 7, con el [PR #2](https://github.com/vvillalbamartinez1501-glitch/springboot-space-passport/pull/2);
   - las fases 8 y 9 y el README, con el [PR #9](https://github.com/vvillalbamartinez1501-glitch/springboot-space-passport/pull/9);
@@ -15,8 +15,15 @@ Qué hay hecho, dónde está y qué falta. Todo lo que aparece aquí está en Gi
   - el Wrapped de descubrimientos, con el [PR #15](https://github.com/vvillalbamartinez1501-glitch/springboot-space-passport/pull/15) y el [PR #18](https://github.com/vvillalbamartinez1501-glitch/springboot-space-passport/pull/18);
   - por qué un planeta no es habitable, con el [PR #20](https://github.com/vvillalbamartinez1501-glitch/springboot-space-passport/pull/20);
   - el glosario, con el [PR #21](https://github.com/vvillalbamartinez1501-glitch/springboot-space-passport/pull/21);
-  - quitar sellos y ver la ruta desde el MCP, con el [PR #25](https://github.com/vvillalbamartinez1501-glitch/springboot-space-passport/pull/25).
-- 287 pruebas automáticas en verde.
+  - quitar sellos y ver la ruta desde el MCP, con el [PR #25](https://github.com/vvillalbamartinez1501-glitch/springboot-space-passport/pull/25);
+  - dos arreglos antes de congelar el código, con el [PR #26](https://github.com/vvillalbamartinez1501-glitch/springboot-space-passport/pull/26);
+  - la refactorización, con el [PR #27](https://github.com/vvillalbamartinez1501-glitch/springboot-space-passport/pull/27);
+  - guardar el pasaporte como PNG, con el [PR #28](https://github.com/vvillalbamartinez1501-glitch/springboot-space-passport/pull/28);
+  - la búsqueda por nombre en los listados, con el [PR #29](https://github.com/vvillalbamartinez1501-glitch/springboot-space-passport/pull/29);
+  - las migas de pan, con el [PR #30](https://github.com/vvillalbamartinez1501-glitch/springboot-space-passport/pull/30);
+  - las buenas prácticas de clase, con el [PR #33](https://github.com/vvillalbamartinez1501-glitch/springboot-space-passport/pull/33);
+  - el sistema solar primero al elegir destino, con el [PR #34](https://github.com/vvillalbamartinez1501-glitch/springboot-space-passport/pull/34).
+- 291 pruebas automáticas en verde.
 
 ## Lo que está hecho
 
@@ -189,10 +196,55 @@ Cómo arrancar el proyecto, cómo está organizado, qué se guarda y qué se cal
 
 *Commit `c0cf1da`.*
 
-### 19 · Dos arreglos antes de congelar el código
+### 19 · Dos arreglos antes de congelar el código · [PR #26](https://github.com/vvillalbamartinez1501-glitch/springboot-space-passport/pull/26)
 - **Planetas importados antes del 12 de diciembre:** al arrancar, la aplicación les pide a la NASA si su masa es un mínimo o un límite, en segundo plano y uno a uno. Sin conexión arranca igual y lo intenta la próxima vez. Kepler-22 b ya sale con "≤ 113 kg".
 - **`planetas_del_anio` en el MCP:** da el total del año y los 20 más cercanos. En 2016 son 1.503, y la respuesta pasa a ocupar 9 KB en vez de una lista entera que podía no caberle a la IA. El Wrapped de la página sigue enseñando todos.
 - **Dónde:** `config/CompletarProcedenciasAlArrancar`, `service/ImportacionNasaService`, `mcp/HerramientasMcp`.
+
+*Commit `9826cae`.*
+
+### 20 · Refactorización · [PR #27](https://github.com/vvillalbamartinez1501-glitch/springboot-space-passport/pull/27)
+- Nombres más claros (en `RegresionLineal`: `pendiente`, `interseccion`, `residuo`), las estrellas iniciales en un record `EstrellaInicial` y las rectas de `ModeloMasaRadio` en un mapa que no se puede modificar (`Map.copyOf`).
+- El archivo de datos de `ModeloMasaRadio` se cierra a mano, sin try-with-resources, como se pide en clase.
+- El comentario de por qué la tarjeta dice "Podría serlo" y no "Sí" pasa a estar encima de `textoHabitable`, la función que explica.
+- **Dónde:** `config/DatosIniciales`, `ficha/ModeloMasaRadio`, `prediccion/RegresionLineal`, `static/js/pasaporte.js`.
+
+*Commits `cfce3f7` y `45ba8fd`.*
+
+### 21 · Guardar el pasaporte como PNG · [PR #28](https://github.com/vvillalbamartinez1501-glitch/springboot-space-passport/pull/28)
+- El botón "Guardar como PNG" descarga una imagen con todo el pasaporte. Los pasaportes largos se reducen para que quepan todas las tarjetas.
+- Usa html-to-image 1.11.13 (licencia MIT), guardada en el proyecto, así que no depende de internet.
+- **Dónde:** `static/js/pasaporte.js`, `static/js/vendor/html-to-image-1.11.13/`, `templates/pasaporte.html`.
+- **Cómo verlo:** el pasaporte de un viajero con sellos → "Guardar como PNG".
+
+*Commit `f0f9562`.*
+
+### 22 · Búsqueda por nombre en los listados · [PR #29](https://github.com/vvillalbamartinez1501-glitch/springboot-space-passport/pull/29)
+- El campo "Buscar por nombre" filtra las tablas de viajeros, planetas y estrellas mientras se escribe, sin distinguir mayúsculas ni tildes: "jupiter" encuentra "Júpiter".
+- **Dónde:** `static/js/busqueda-listado.js` y el fragmento `busquedaListado` de `templates/fragments/layout.html`.
+- **Cómo verlo:** "Planetas" en el menú → "jupiter".
+
+*Commits `ae4b927` y `450c9dd`.*
+
+### 23 · Migas de pan · [PR #30](https://github.com/vvillalbamartinez1501-glitch/springboot-space-passport/pull/30)
+- Todas las páginas menos la de inicio dicen dónde estás y dejan volver atrás con un clic: Inicio › Viajeros › Pasaporte de… En el pasaporte, la última miga lleva el nombre del viajero.
+- **Dónde:** `controller/MigaNavegacion` y el fragmento `migasNavegacion` de `templates/fragments/layout.html`.
+
+*Commit `0086d2d`.*
+
+### 24 · Buenas prácticas de clase · [PR #33](https://github.com/vvillalbamartinez1501-glitch/springboot-space-passport/pull/33)
+- **Zona declarativa y zona ejecutiva:** en cada método, las variables locales se declaran arriba y después va el código.
+- **Bucles:** ninguna variable se declara dentro de un bucle. Los contadores de los `for` siguen en su cabecera.
+- En 16 clases de la aplicación y 9 de pruebas. Lo que hace cada método no cambia: solo dónde se declaran sus variables.
+
+*Commits `7330079` y `5b112a9`.*
+
+### 25 · El sistema solar primero al elegir destino · [PR #34](https://github.com/vvillalbamartinez1501-glitch/springboot-space-passport/pull/34)
+- En "Elige un planeta de tu catálogo" salen primero los ocho planetas del sistema solar, del más cercano al Sol al más lejano (de Mercurio a Neptuno), y después los exoplanetas por nombre. Las demás listas siguen por nombre.
+- **Dónde:** `service/PlanetaService`, `controller/PasaporteController`.
+- **Cómo verlo:** "Elegir destino" en el pasaporte.
+
+*Commit `567ca1b`.*
 
 ## Lo que falta
 
@@ -208,6 +260,7 @@ Las fechas son una propuesta, contando con entregar hacia el 21 de diciembre.
 2. **Presentación y demo** · las dos · presentación hacia el 18 de diciembre
    - La demo de la propuesta: importar un planeta, sellarlo y ver el gráfico; y, como el MCP entra, pedirle algo a la IA.
    - Guion de la parte del MCP, con lo que debería contestar cada paso: [docs/guion-demo-mcp.md](guion-demo-mcp.md).
+   - Antes del ensayo, una pasada por la app con todo junto: importar, sellar, guardar el PNG, buscar en los listados y las migas de pan.
 3. **Si se vuelve a entregar la propuesta** · Sthef
    - Marcar como hechos los listados, el gráfico y Postman, que en la versión 2 aún salen "en curso".
    - La zona habitable ya no es la de Kasting y otros (1993) con 0,35–1,1, sino la de Kopparapu et al. (2014), que la actualiza y depende de la temperatura de la estrella. Citarla también en la presentación.
