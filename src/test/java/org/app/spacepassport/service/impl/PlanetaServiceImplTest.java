@@ -8,6 +8,8 @@ import org.app.spacepassport.model.Planeta;
 import org.app.spacepassport.repository.PlanetaRepository;
 import org.app.spacepassport.repository.SelloRepository;
 import org.app.spacepassport.service.EstrellaService;
+import org.app.spacepassport.sistemasolar.PlanetaSolar;
+import org.app.spacepassport.sistemasolar.SistemaSolar;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -60,6 +62,26 @@ class PlanetaServiceImplTest {
                 .thenReturn(List.of(rocosoEnLaZona, subneptunoEnLaZona, rocosoAbrasado, sinEnergia));
 
         assertEquals(List.of(rocosoEnLaZona), planetaService.obtenerHabitables());
+    }
+
+    @Test
+    void paraElegirDestinoVanPrimeroLosDelSistemaSolarDesdeElSolYLuegoLosExoplanetasPorNombre() {
+        Estrella sol = SistemaSolar.sol();
+        Estrella pegaso51 = new Estrella("51 Peg", 5768.0, 15.47);
+        Estrella kepler22 = new Estrella("Kepler-22", 5596.0, 194.4);
+        Planeta peg51b = new Planeta("51 Peg b", 14.1, 193.9, 4.23, 506.2, 1995, "Radial Velocity", pegaso51);
+        Planeta jupiter = SistemaSolar.nuevoPlaneta(planetaSolar("Júpiter"), sol);
+        Planeta kepler22b = new Planeta("Kepler-22 b", 2.4, 9.1, 289.9, 1.0, 2011, "Transit", kepler22);
+        Planeta marte = SistemaSolar.nuevoPlaneta(planetaSolar("Marte"), sol);
+        Planeta mercurio = SistemaSolar.nuevoPlaneta(planetaSolar("Mercurio"), sol);
+        Planeta tierra = SistemaSolar.nuevoPlaneta(planetaSolar("Tierra"), sol);
+
+        // Como los da la base de datos: por nombre
+        when(planetaRepository.findAllByOrderByNombreAsc())
+                .thenReturn(List.of(peg51b, jupiter, kepler22b, marte, mercurio, tierra));
+
+        assertEquals(List.of(mercurio, tierra, marte, jupiter, peg51b, kepler22b),
+                planetaService.obtenerConElSistemaSolarPrimero());
     }
 
     @Test
@@ -128,5 +150,12 @@ class PlanetaServiceImplTest {
 
         assertEquals(false, guardado.getMasaEstimada());
         assertNull(guardado.getRadioEstimado());
+    }
+
+    private static PlanetaSolar planetaSolar(String nombre) {
+        return SistemaSolar.PLANETAS.stream()
+                .filter(solar -> solar.nombre().equals(nombre))
+                .findFirst()
+                .orElseThrow();
     }
 }

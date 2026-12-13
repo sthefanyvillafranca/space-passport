@@ -40,7 +40,7 @@ public class PasaporteController {
     public String pasaporte(@PathVariable Long viajeroId, Model model) {
         MigaNavegacion.mostrar(model, "Pasaporte", MigaNavegacion.VIAJEROS);
         model.addAttribute("viajeroId", viajeroId);
-        model.addAttribute("planetas", planetaService.obtenerTodos());
+        model.addAttribute("planetas", planetaService.obtenerConElSistemaSolarPrimero());
         return "pasaporte";
     }
 
