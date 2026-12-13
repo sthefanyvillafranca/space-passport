@@ -38,6 +38,8 @@ const selectorPlaneta = pagina.querySelector('[data-selector-planeta]');
 const formularioNasa = pagina.querySelector('[data-formulario-nasa]');
 const botonBuscar = pagina.querySelector('[data-boton-buscar]');
 const botonImprimirPasaporte = pagina.querySelector('[data-imprimir-pasaporte]');
+const botonGuardarPng = pagina.querySelector('[data-guardar-png]');
+const cabeceraPasaporte = pagina.querySelector('[data-cabecera-pasaporte]');
 const nombreViajero = pagina.querySelector('[data-viajero-nombre]');
 const datosViajero = pagina.querySelector('[data-viajero-datos]');
 const botonAzar = pagina.querySelector('[data-boton-azar]');
@@ -98,6 +100,8 @@ let vistaPreviaPedida = '';
 
 // Cada sello o sello quitado vuelve a pedir la ruta: solo se pinta la respuesta de la última petición
 let rutasPedidas = 0;
+let rutaPendiente = null;
+let guardandoPng = false;
 
 // Vista previa en pantalla: se vuelve a pintar cuando cambia el pasaporte
 let vistaPreviaActual = null;
@@ -525,9 +529,10 @@ function pintarPasaporte(pasaporte) {
     mensajeSinSellos.classList.toggle('d-none', pasaporte.sellos.length > 0);
     contadorSellos.textContent = pasaporte.sellos.length;
     botonImprimirPasaporte.disabled = pasaporte.sellos.length === 0;
+    botonGuardarPng.disabled = guardandoPng || pasaporte.sellos.length === 0;
     marcarSellados();
     repintarVistaPrevia();
-    cargarRuta();
+    rutaPendiente = cargarRuta();
 }
 
 // Los sellos van en orden de viaje: el recién sellado es el último
@@ -704,6 +709,7 @@ function mostrarPasaporteNoDisponible() {
     navPestanas.classList.add('d-none');
     panelDestino.classList.add('d-none');
     botonImprimirPasaporte.classList.add('d-none');
+    botonGuardarPng.classList.add('d-none');
 }
 
 function esLaUltimaPedida(planetaId) {
@@ -1054,6 +1060,83 @@ function terminarImpresion() {
     seccionRuta.open = rutaAbiertaAntesDeImprimir;
 }
 
+// ---------- Guardar como PNG ----------
+
+function prepararCopiaPng() {
+    const marco = document.createElement('div');
+    marco.className = 'captura-pasaporte d-print-none';
+    marco.inert = true;
+    marco.setAttribute('aria-hidden', 'true');
+
+    const contenido = document.createElement('div');
+    contenido.className = 'pasaporte-png';
+    const cabecera = cabeceraPasaporte.cloneNode(true);
+    cabecera.classList.add('mb-4');
+    contenido.append(cabecera, contenedorSellos.cloneNode(true));
+
+    if (!seccionRuta.classList.contains('d-none')) {
+        const ruta = seccionRuta.cloneNode(true);
+        ruta.open = true;
+        contenido.append(ruta);
+    }
+
+    contenido.querySelectorAll('.d-print-none').forEach(elemento => elemento.remove());
+    marco.append(contenido);
+    document.body.append(marco);
+    return marco;
+}
+
+function descargarPng(archivo) {
+    const url = URL.createObjectURL(archivo);
+    const enlace = document.createElement('a');
+    enlace.href = url;
+    enlace.download = 'pasaporte.png';
+    document.body.append(enlace);
+    try {
+        enlace.click();
+    } finally {
+        enlace.remove();
+        // El navegador necesita tiempo para leer el archivo de la descarga.
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+}
+
+async function guardarPasaportePng() {
+    guardandoPng = true;
+    botonGuardarPng.disabled = true;
+    botonGuardarPng.setAttribute('aria-busy', 'true');
+    let marco;
+    try {
+        // Si cambian los sellos mientras llega la ruta, se espera la del último pasaporte.
+        let ultimaRuta;
+        do {
+            ultimaRuta = rutaPendiente;
+            await ultimaRuta;
+        } while (ultimaRuta !== rutaPendiente);
+        if (!pasaporteActual.sellos.length) {
+            return;
+        }
+
+        marco = prepararCopiaPng();
+        const contenido = marco.firstElementChild;
+        const { width, height } = contenido.getBoundingClientRect();
+        // Los pasaportes largos se reducen para conservar todas las tarjetas en un lienzo.
+        const pixelRatio = Math.min(2, 16000 / height, Math.sqrt(16000000 / (width * height)));
+        const archivo = await window.htmlToImage.toBlob(contenido, { pixelRatio, skipFonts: true });
+        if (!archivo?.size) {
+            throw new Error('El PNG está vacío');
+        }
+        descargarPng(archivo);
+    } catch (error) {
+        mostrarAviso('No se pudo guardar el pasaporte como PNG. Inténtalo de nuevo.', 'danger');
+    } finally {
+        marco?.remove();
+        guardandoPng = false;
+        botonGuardarPng.removeAttribute('aria-busy');
+        botonGuardarPng.disabled = pasaporteActual.sellos.length === 0;
+    }
+}
+
 // ---------- Inicio ----------
 
 // Sin sellos todavía, la página empieza en "Elegir destino"
@@ -1082,6 +1165,7 @@ botonesDestacados.forEach(boton => boton.addEventListener('click', () => abrirDe
 seccionDescubiertos.addEventListener('toggle', cargarDescubiertos);
 botonCerrarAviso.addEventListener('click', ocultarAviso);
 botonImprimirPasaporte.addEventListener('click', () => window.print());
+botonGuardarPng.addEventListener('click', guardarPasaportePng);
 window.addEventListener('beforeprint', prepararImpresion);
 window.addEventListener('afterprint', terminarImpresion);
 iniciar();

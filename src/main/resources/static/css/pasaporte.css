@@ -422,6 +422,52 @@
     }
 }
 
+/* La copia usa el mismo ancho y composición en cualquier pantalla. */
+.captura-pasaporte {
+    position: fixed;
+    top: 0;
+    right: 100%;
+    pointer-events: none;
+}
+
+.pasaporte-png {
+    box-sizing: border-box;
+    width: 1000px;
+    padding: 24px;
+    background: #fff;
+    overflow-wrap: anywhere;
+}
+
+.pasaporte-png .h3 {
+    font-size: 1.75rem;
+}
+
+.pasaporte-png .ruta {
+    padding: 1rem 1.5rem;
+}
+
+.pasaporte-png .tarjeta {
+    grid-template-columns: minmax(0, 1fr) 190px;
+}
+
+.pasaporte-png .tarjeta-campos {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.pasaporte-png .tarjeta-talon {
+    border-top: 0;
+    border-left: 2px dashed var(--pasaporte-linea);
+}
+
+.pasaporte-png .tarjeta-ruta {
+    grid-template-columns: auto minmax(0, 1fr) fit-content(60%);
+}
+
+.pasaporte-png .tarjeta-ruta .lugar {
+    font-size: 1.6rem;
+    white-space: normal;
+}
+
 /* Va al final para mandar sobre el bloque de pantallas estrechas:
    al imprimir, Chrome puede calcular un ancho menor y la tarjeta se partiría en dos páginas */
 @media print {
