@@ -31,8 +31,10 @@ public class CompletarProcedenciasAlArrancar {
     }
 
     void completar() {
+        int completados;
+
         try {
-            int completados = importacionNasaService.completarProcedencias();
+            completados = importacionNasaService.completarProcedencias();
             if (completados > 0) {
                 LOGGER.info("Procedencia de la NASA completada en {} planetas", completados);
             }

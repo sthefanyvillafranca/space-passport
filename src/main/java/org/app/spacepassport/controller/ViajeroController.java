@@ -51,10 +51,12 @@ public class ViajeroController {
     @PostMapping
     public String crear(@Valid @ModelAttribute("viajero") FormularioViajero formulario, BindingResult resultado,
                         Model model, RedirectAttributes redireccion) {
+        Viajero viajero;
+
         if (resultado.hasErrors()) {
             return mostrarFormulario(model, "Nuevo viajero", "/viajeros", "Nuevo viajero");
         }
-        Viajero viajero = viajeroService.crear(
+        viajero = viajeroService.crear(
                 formulario.getNombre(), formulario.getFechaNacimiento(), formulario.getPeso());
         redireccion.addFlashAttribute("mensaje", "Viajero creado: " + viajero.getNombre());
         return "redirect:/viajeros";
@@ -74,11 +76,13 @@ public class ViajeroController {
     @PostMapping("/{id}")
     public String actualizar(@PathVariable Long id, @Valid @ModelAttribute("viajero") FormularioViajero formulario,
                              BindingResult resultado, Model model, RedirectAttributes redireccion) {
+        Viajero viajero;
+
         if (resultado.hasErrors()) {
-            Viajero viajero = viajeroService.obtenerPorId(id);
+            viajero = viajeroService.obtenerPorId(id);
             return mostrarFormulario(model, "Editar viajero", "/viajeros/" + id, "Editar " + viajero.getNombre());
         }
-        Viajero viajero = viajeroService.actualizar(
+        viajero = viajeroService.actualizar(
                 id, formulario.getNombre(), formulario.getFechaNacimiento(), formulario.getPeso());
         redireccion.addFlashAttribute("mensaje", "Viajero actualizado: " + viajero.getNombre());
         return "redirect:/viajeros";

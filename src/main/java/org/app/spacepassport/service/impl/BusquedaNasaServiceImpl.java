@@ -73,14 +73,18 @@ public class BusquedaNasaServiceImpl implements BusquedaNasaService {
     // Los más cercanos primero; los que no tienen distancia, al final
     @Override
     public Descubrimientos descubiertosEn(int anio) {
+        List<PlanetaNasa> descubiertos;
+        Comparator<PlanetaNasa> porCercania;
+        List<Descubierto> masCercanos;
+
         if (!puedeTenerDescubrimientos(anio)) {
             return new Descubrimientos(anio, 0, List.of());
         }
-        List<PlanetaNasa> descubiertos = catalogoNasa.descubiertosEn(anio);
-        Comparator<PlanetaNasa> porCercania = Comparator
+        descubiertos = catalogoNasa.descubiertosEn(anio);
+        porCercania = Comparator
                 .comparing(PlanetaNasa::distancia, Comparator.nullsLast(Comparator.naturalOrder()))
                 .thenComparing(PlanetaNasa::nombre);
-        List<Descubierto> masCercanos = descubiertos.stream()
+        masCercanos = descubiertos.stream()
                 .sorted(porCercania)
                 .map(this::aDescubierto)
                 .toList();

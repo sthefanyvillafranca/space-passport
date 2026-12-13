@@ -69,16 +69,22 @@ public class DatosIniciales implements CommandLineRunner {
     }
 
     private void cargarEstrellasYPlanetas() {
+        List<Estrella> estrellas;
+        Estrella trappist1;
+        Estrella proximaCen;
+        Estrella kepler452;
+        Estrella peg51;
+
         if (estrellaRepository.count() > 0) {
             return;
         }
 
-        List<Estrella> estrellas = estrellaRepository.saveAll(
+        estrellas = estrellaRepository.saveAll(
                 ESTRELLAS_INICIALES.stream().map(EstrellaInicial::nuevaEntidad).toList());
-        Estrella trappist1 = estrellas.get(0);
-        Estrella proximaCen = estrellas.get(1);
-        Estrella kepler452 = estrellas.get(2);
-        Estrella peg51 = estrellas.get(3);
+        trappist1 = estrellas.get(0);
+        proximaCen = estrellas.get(1);
+        kepler452 = estrellas.get(2);
+        peg51 = estrellas.get(3);
 
         planetaRepository.saveAll(List.of(
                 new Planeta("TRAPPIST-1 e", 0.92, 0.692, 6.101013, 0.646, 2017, "Transit", trappist1),
@@ -106,6 +112,9 @@ public class DatosIniciales implements CommandLineRunner {
     }
 
     private void completarProcedencia(Planeta planeta, Procedencia conocida) {
+        boolean mismaMasaQueLaNasa;
+        boolean mismoRadioQueLaNasa;
+
         if (planeta.getMasaEstimada() == null || planeta.getRadioEstimado() == null) {
             planeta.setMasaEstimada(conocida.masaEstimada());
             planeta.setRadioEstimado(conocida.radioEstimado());
@@ -113,14 +122,14 @@ public class DatosIniciales implements CommandLineRunner {
         // Las bases de datos creadas antes de guardar mínimos y límites los reciben, pero solo si la masa o el radio
         // siguen siendo los de la NASA: si alguien cambió masaEstimada, el mínimo de la NASA ya no le corresponde.
         // Ninguno de los cuatro es un límite (pl_bmasselim y pl_radelim = 0, consultados el 2026-12-12)
-        boolean mismaMasaQueLaNasa = Boolean.valueOf(conocida.masaEstimada()).equals(planeta.getMasaEstimada());
+        mismaMasaQueLaNasa = Boolean.valueOf(conocida.masaEstimada()).equals(planeta.getMasaEstimada());
         if (mismaMasaQueLaNasa && planeta.getMasaMinima() == null) {
             planeta.setMasaMinima(conocida.masaMinima());
         }
         if (mismaMasaQueLaNasa && planeta.getMasaMaxima() == null) {
             planeta.setMasaMaxima(false);
         }
-        boolean mismoRadioQueLaNasa = Boolean.valueOf(conocida.radioEstimado()).equals(planeta.getRadioEstimado());
+        mismoRadioQueLaNasa = Boolean.valueOf(conocida.radioEstimado()).equals(planeta.getRadioEstimado());
         if (mismoRadioQueLaNasa && planeta.getRadioMinimo() == null) {
             planeta.setRadioMinimo(false);
         }

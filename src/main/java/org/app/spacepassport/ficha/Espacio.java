@@ -41,10 +41,12 @@ public final class Espacio {
 
     // Los dos bordes para una estrella; null si no se sabe su temperatura
     public static ZonaHabitable zonaHabitable(Double temperaturaEstrella) {
+        double t;
+
         if (temperaturaEstrella == null) {
             return null;
         }
-        double t = Math.max(TEMPERATURA_MINIMA, Math.min(TEMPERATURA_MAXIMA, temperaturaEstrella)) - TEMPERATURA_SOL;
+        t = Math.max(TEMPERATURA_MINIMA, Math.min(TEMPERATURA_MAXIMA, temperaturaEstrella)) - TEMPERATURA_SOL;
         return new ZonaHabitable(energiaLimite(BORDE_EXTERIOR, t), energiaLimite(BORDE_INTERIOR, t));
     }
 
@@ -78,10 +80,13 @@ public final class Espacio {
     // La misma regla, pero diciendo por qué. El orden importa: fuera de la zona ya no es habitable aunque no se sepa
     // el radio, así que el radio solo se mira dentro de la zona
     public static MotivoHabitable motivoHabitable(Double energiaRecibida, Double radio, Double temperaturaEstrella) {
+        ZonaHabitable zona;
+        TipoPlaneta tipo;
+
         if (energiaRecibida == null) {
             return MotivoHabitable.SIN_ENERGIA;
         }
-        ZonaHabitable zona = zonaHabitable(temperaturaEstrella);
+        zona = zonaHabitable(temperaturaEstrella);
         if (zona == null) {
             return MotivoHabitable.SIN_TEMPERATURA_DE_LA_ESTRELLA;
         }
@@ -91,7 +96,7 @@ public final class Espacio {
         if (energiaRecibida < zona.desde()) {
             return MotivoHabitable.DEMASIADO_POCA_ENERGIA;
         }
-        TipoPlaneta tipo = TipoPlaneta.segunRadio(radio);
+        tipo = TipoPlaneta.segunRadio(radio);
         if (tipo == null) {
             return MotivoHabitable.SIN_RADIO;
         }

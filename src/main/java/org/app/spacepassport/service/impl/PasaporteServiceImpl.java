@@ -71,8 +71,10 @@ public class PasaporteServiceImpl implements PasaporteService {
 
     @Override
     public Ruta obtenerRuta(Long viajeroId) {
+        List<Planeta> destinos;
+
         viajeroService.obtenerPorId(viajeroId);
-        List<Planeta> destinos = obtenerSellosEnOrden(viajeroId).stream()
+        destinos = obtenerSellosEnOrden(viajeroId).stream()
                 .map(Sello::getPlaneta)
                 .toList();
         return calculadoraRuta.calcular(destinos);

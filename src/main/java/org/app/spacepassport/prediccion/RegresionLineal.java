@@ -7,14 +7,22 @@ public record RegresionLineal(double a, double b, double sigma) {
 
     public static RegresionLineal ajustar(double[] x, double[] y) {
         int cantidadPuntos = x.length;
+        double mediaX;
+        double mediaY;
+        double covarianza = 0;
+        double varianzaX = 0;
+        double pendiente;
+        double interseccion;
+        double sumaResiduosCuadrados = 0;
+        double residuo;
+        double sigma;
+
         if (cantidadPuntos < 3 || y.length != cantidadPuntos) {
             throw new IllegalArgumentException("Hacen falta al menos 3 puntos, cada uno con su x y su y");
         }
-        double mediaX = media(x);
-        double mediaY = media(y);
+        mediaX = media(x);
+        mediaY = media(y);
 
-        double covarianza = 0;
-        double varianzaX = 0;
         for (int indice = 0; indice < cantidadPuntos; indice++) {
             covarianza += (x[indice] - mediaX) * (y[indice] - mediaY);
             varianzaX += (x[indice] - mediaX) * (x[indice] - mediaX);
@@ -23,16 +31,15 @@ public record RegresionLineal(double a, double b, double sigma) {
             throw new IllegalArgumentException("Si todas las x son iguales no hay una recta");
         }
         // La pendiente que hace mínima la suma de los restos al cuadrado; la recta pasa por el punto medio
-        double pendiente = covarianza / varianzaX;
-        double interseccion = mediaY - pendiente * mediaX;
+        pendiente = covarianza / varianzaX;
+        interseccion = mediaY - pendiente * mediaX;
 
-        double sumaResiduosCuadrados = 0;
         for (int indice = 0; indice < cantidadPuntos; indice++) {
-            double residuo = y[indice] - predecir(interseccion, pendiente, x[indice]);
+            residuo = y[indice] - predecir(interseccion, pendiente, x[indice]);
             sumaResiduosCuadrados += residuo * residuo;
         }
         // Se descuentan dos grados de libertad porque la pendiente y la intersección se ajustan con estos puntos.
-        double sigma = Math.sqrt(sumaResiduosCuadrados / (cantidadPuntos - 2));
+        sigma = Math.sqrt(sumaResiduosCuadrados / (cantidadPuntos - 2));
         return new RegresionLineal(interseccion, pendiente, sigma);
     }
 

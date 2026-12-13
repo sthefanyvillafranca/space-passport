@@ -82,6 +82,8 @@ public class EstrellaController {
     @PostMapping("/{id}")
     public String actualizar(@PathVariable Long id, @Valid @ModelAttribute("estrella") Estrella estrella,
                              BindingResult resultado, Model model, RedirectAttributes redireccion) {
+        Estrella guardada;
+
         if (!resultado.hasErrors()) {
             try {
                 estrellaService.actualizar(id, estrella);
@@ -91,7 +93,7 @@ public class EstrellaController {
                 resultado.rejectValue("nombre", "duplicado", e.getMessage());
             }
         }
-        Estrella guardada = estrellaService.obtenerPorId(id);
+        guardada = estrellaService.obtenerPorId(id);
         return mostrarFormulario(model, TITULO_EDITAR, RUTA + "/" + id, "Editar " + guardada.getNombre());
     }
 

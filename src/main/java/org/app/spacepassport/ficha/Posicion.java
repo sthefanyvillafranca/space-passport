@@ -11,13 +11,17 @@ public record Posicion(double x, double y, double z) {
 
     // De coordenadas del cielo (ascensión recta y declinación, en grados) y distancia a coordenadas x, y, z
     public static Optional<Posicion> de(Estrella estrella) {
+        double ascensionRecta;
+        double declinacion;
+        double distancia;
+
         if (estrella == null || estrella.getAscensionRecta() == null
                 || estrella.getDeclinacion() == null || estrella.getDistancia() == null) {
             return Optional.empty();
         }
-        double ascensionRecta = Math.toRadians(estrella.getAscensionRecta());
-        double declinacion = Math.toRadians(estrella.getDeclinacion());
-        double distancia = estrella.getDistancia();
+        ascensionRecta = Math.toRadians(estrella.getAscensionRecta());
+        declinacion = Math.toRadians(estrella.getDeclinacion());
+        distancia = estrella.getDistancia();
         return Optional.of(new Posicion(
                 distancia * Math.cos(declinacion) * Math.cos(ascensionRecta),
                 distancia * Math.cos(declinacion) * Math.sin(ascensionRecta),
