@@ -205,7 +205,9 @@ function textoEdad(edad) {
     return `${enteros.format(Math.floor(edad))} años`;
 }
 
-// Se distingue la habitabilidad potencial de la presencia de vida confirmada en la Tierra.
+// En la zona habitable y de tamaño rocoso no quiere decir que haya vida, ni agua, ni aire: solo que podría.
+// Ningún exoplaneta se sabe habitable, así que "Sí" sería decir más de lo que se sabe.
+// La Tierra es la excepción: el único planeta que sabemos habitado
 function textoHabitable(ficha) {
     if (ficha.sistemaSolar?.habitado === true) {
         return 'Sí';
