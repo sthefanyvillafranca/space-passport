@@ -51,6 +51,9 @@ class DatosInicialesTest {
     @Test
     void losPlanetasInicialesSeCreanConLaProcedenciaDeLaNasa() {
         List<Planeta> guardados = new ArrayList<>();
+        Planeta kepler452b;
+        Planeta peg51b;
+
         when(estrellaRepository.count()).thenReturn(0L);
         when(estrellaRepository.saveAll(anyList())).thenAnswer(invocacion -> invocacion.getArgument(0));
         when(estrellaRepository.findByNombreIgnoreCase(anyString())).thenReturn(Optional.empty());
@@ -62,8 +65,8 @@ class DatosInicialesTest {
 
         datosIniciales.run();
 
-        Planeta kepler452b = buscar(guardados, "Kepler-452 b").orElseThrow();
-        Planeta peg51b = buscar(guardados, "51 Peg b").orElseThrow();
+        kepler452b = buscar(guardados, "Kepler-452 b").orElseThrow();
+        peg51b = buscar(guardados, "51 Peg b").orElseThrow();
         assertTrue(kepler452b.getMasaEstimada());
         assertFalse(kepler452b.getRadioEstimado());
         assertFalse(peg51b.getMasaEstimada());
@@ -127,8 +130,11 @@ class DatosInicialesTest {
     @Test
     void alArrancarSeAnadenElSolYLosPlanetasDelSistemaSolarQueFalten() {
         Planeta proximaCenB = new Planeta("Proxima Cen b", 1.02, 1.055, 11.18465, 0.641, 2016, "Radial Velocity", null);
+        Estrella sol;
+        ArgumentCaptor<Planeta> guardados;
+
         prepararBaseDeDatosExistente(proximaCenB);
-        Estrella sol = SistemaSolar.sol();
+        sol = SistemaSolar.sol();
         when(estrellaRepository.save(any(Estrella.class))).thenReturn(sol);
         // la Tierra ya estaba: no se vuelve a guardar
         when(planetaRepository.findByNombreIgnoreCase("Tierra"))
@@ -136,7 +142,7 @@ class DatosInicialesTest {
 
         datosIniciales.run();
 
-        ArgumentCaptor<Planeta> guardados = ArgumentCaptor.forClass(Planeta.class);
+        guardados = ArgumentCaptor.forClass(Planeta.class);
         verify(planetaRepository, times(7)).save(guardados.capture());
         assertTrue(guardados.getAllValues().stream().allMatch(planeta -> planeta.getEstrella() == sol));
         assertTrue(guardados.getAllValues().stream().noneMatch(planeta -> planeta.getNombre().equals("Tierra")));

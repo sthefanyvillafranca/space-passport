@@ -65,12 +65,14 @@ class PasaporteServiceImplTest {
                 new Estrella("TRAPPIST-1", 2566.0, 12.42988881, 346.6263919, -5.0434618));
         Planeta proximaCenB = new Planeta("Proxima Cen b", 1.02, 1.055, 11.18465, 0.641, 2016, "Radial Velocity",
                 new Estrella("Proxima Cen", 2900.0, 1.30119, 217.3934657, -62.6761821));
+        Ruta ruta;
+
         when(viajeroService.obtenerPorId(1L)).thenReturn(viajera);
         when(selloRepository.findByViajeroIdOrderByFechaAscIdAsc(1L)).thenReturn(List.of(
                 new Sello(LocalDate.of(2026, 12, 1), viajera, trappist1e),
                 new Sello(LocalDate.of(2026, 12, 3), viajera, proximaCenB)));
 
-        Ruta ruta = pasaporteService.obtenerRuta(1L);
+        ruta = pasaporteService.obtenerRuta(1L);
 
         assertEquals("TRAPPIST-1 e", ruta.tramos().get(0).destino());
         assertEquals("Proxima Cen b", ruta.tramos().get(1).destino());
@@ -82,10 +84,12 @@ class PasaporteServiceImplTest {
         Viajero viajera = new Viajero("Viajera de ejemplo", LocalDate.of(2006, 1, 1), 60.0);
         Planeta trappist1e = new Planeta("TRAPPIST-1 e", 0.92, 0.692, 6.101013, 0.646, 2017, "Transit",
                 new Estrella("TRAPPIST-1", 2566.0, 12.42988881));
+        VistaPrevia vistaPrevia;
+
         when(viajeroService.obtenerPorId(1L)).thenReturn(viajera);
         when(planetaService.obtenerPorId(7L)).thenReturn(trappist1e);
 
-        VistaPrevia vistaPrevia = pasaporteService.vistaPrevia(1L, 7L);
+        vistaPrevia = pasaporteService.vistaPrevia(1L, 7L);
 
         assertEquals("TRAPPIST-1 e", vistaPrevia.planeta().nombre());
         assertEquals(1197.34, vistaPrevia.ficha().edadEnElPlaneta(), 0.01);
@@ -95,20 +99,25 @@ class PasaporteServiceImplTest {
     @Test
     void elPasaporteCalculaLaFichaDeCadaSelloConLosDatosDelViajero() {
         Viajero viajera = new Viajero("Viajera de ejemplo", LocalDate.of(2006, 1, 1), 60.0);
+        Planeta trappist1e;
+        Sello sello;
+        Pasaporte pasaporte;
+        SelloPasaporte selloPasaporte;
+
         viajera.setId(1L);
-        Planeta trappist1e = new Planeta("TRAPPIST-1 e", 0.92, 0.692, 6.101013, 0.646, 2017, "Transit",
+        trappist1e = new Planeta("TRAPPIST-1 e", 0.92, 0.692, 6.101013, 0.646, 2017, "Transit",
                 new Estrella("TRAPPIST-1", 2566.0, 12.42988881));
-        Sello sello = new Sello(LocalDate.of(2025, 12, 31), viajera, trappist1e);
+        sello = new Sello(LocalDate.of(2025, 12, 31), viajera, trappist1e);
         when(viajeroService.obtenerPorId(1L)).thenReturn(viajera);
         when(selloRepository.findByViajeroIdOrderByFechaAscIdAsc(1L)).thenReturn(List.of(sello));
 
-        Pasaporte pasaporte = pasaporteService.obtener(1L);
+        pasaporte = pasaporteService.obtener(1L);
 
         assertEquals("Viajera de ejemplo", pasaporte.viajero());
         assertEquals(20, pasaporte.edad());
         assertEquals(2006, pasaporte.anioNacimiento());
         assertEquals(1, pasaporte.sellos().size());
-        SelloPasaporte selloPasaporte = pasaporte.sellos().get(0);
+        selloPasaporte = pasaporte.sellos().get(0);
         assertEquals("TRAPPIST-1 e", selloPasaporte.planeta().nombre());
         assertEquals(1197.34, selloPasaporte.ficha().edadEnElPlaneta(), 0.01);
         assertEquals(49.05, selloPasaporte.ficha().pesoEnElPlaneta(), 0.01);
@@ -121,12 +130,14 @@ class PasaporteServiceImplTest {
                 new Estrella("TRAPPIST-1", 2566.0, 12.42988881));
         Planeta proximaCenB = new Planeta("Proxima Cen b", 1.02, 1.055, 11.18465, 0.641, 2016, "Radial Velocity",
                 new Estrella("Proxima Cen", 2900.0, 1.30119));
+        Pasaporte pasaporte;
+
         when(viajeroService.obtenerPorId(1L)).thenReturn(viajera);
         when(selloRepository.findByViajeroIdOrderByFechaAscIdAsc(1L)).thenReturn(List.of(
                 new Sello(LocalDate.of(2025, 12, 1), viajera, trappist1e),
                 new Sello(LocalDate.of(2025, 12, 3), viajera, proximaCenB)));
 
-        Pasaporte pasaporte = pasaporteService.obtener(1L);
+        pasaporte = pasaporteService.obtener(1L);
 
         assertEquals(List.of("TRAPPIST-1 e", "Proxima Cen b"),
                 pasaporte.sellos().stream().map(sello -> sello.planeta().nombre()).toList());
@@ -136,10 +147,12 @@ class PasaporteServiceImplTest {
     @Test
     void elAnioDeNacimientoNoDependeDeSiYaHaCumplidoAnios() {
         Viajero nacidaEnDiciembre = new Viajero("Nacida en diciembre", LocalDate.of(2006, 12, 20), 60.0);
+        Pasaporte pasaporte;
+
         when(viajeroService.obtenerPorId(2L)).thenReturn(nacidaEnDiciembre);
         when(selloRepository.findByViajeroIdOrderByFechaAscIdAsc(2L)).thenReturn(List.of());
 
-        Pasaporte pasaporte = pasaporteService.obtener(2L);
+        pasaporte = pasaporteService.obtener(2L);
 
         assertEquals(19, pasaporte.edad());
         assertEquals(2006, pasaporte.anioNacimiento());

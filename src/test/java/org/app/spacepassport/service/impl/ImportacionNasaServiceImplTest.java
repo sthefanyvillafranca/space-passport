@@ -69,13 +69,15 @@ class ImportacionNasaServiceImplTest {
 
     @Test
     void importarUnPlanetaNuevoCreaTambienSuEstrella() {
+        Planeta planeta;
+
         when(planetaRepository.findByNombreIgnoreCase("Kepler-22 b")).thenReturn(Optional.empty());
         when(clienteNasa.consultar(anyString())).thenReturn(List.of(KEPLER_22_B));
         when(estrellaRepository.findByNombreIgnoreCase("Kepler-22")).thenReturn(Optional.empty());
         when(estrellaRepository.save(any(Estrella.class))).thenAnswer(invocacion -> invocacion.getArgument(0));
         when(planetaRepository.save(any(Planeta.class))).thenAnswer(invocacion -> invocacion.getArgument(0));
 
-        Planeta planeta = importacionNasaService.importar("Kepler-22 b");
+        planeta = importacionNasaService.importar("Kepler-22 b");
 
         assertEquals("Kepler-22 b", planeta.getNombre());
         assertEquals(289.863876, planeta.getPeriodoOrbital());
@@ -93,13 +95,15 @@ class ImportacionNasaServiceImplTest {
 
     @Test
     void importarGuardaQueLaMasaYElRadioSonEstimados() {
+        Planeta planeta;
+
         when(planetaRepository.findByNombreIgnoreCase("Teegarden's Star b")).thenReturn(Optional.empty());
         when(clienteNasa.consultar(anyString())).thenReturn(List.of(TEEGARDENS_STAR_B));
         when(estrellaRepository.findByNombreIgnoreCase("Teegarden's Star")).thenReturn(Optional.empty());
         when(estrellaRepository.save(any(Estrella.class))).thenAnswer(invocacion -> invocacion.getArgument(0));
         when(planetaRepository.save(any(Planeta.class))).thenAnswer(invocacion -> invocacion.getArgument(0));
 
-        Planeta planeta = importacionNasaService.importar("Teegarden's Star b");
+        planeta = importacionNasaService.importar("Teegarden's Star b");
 
         assertEquals("Teegarden's Star b", planeta.getNombre());
         assertTrue(planeta.getMasaEstimada());
@@ -124,12 +128,14 @@ class ImportacionNasaServiceImplTest {
     @Test
     void importarReutilizaLaEstrellaSiYaExiste() {
         Estrella kepler22 = new Estrella("Kepler-22", 5596.0, 194.642);
+        Planeta planeta;
+
         when(planetaRepository.findByNombreIgnoreCase("Kepler-22 b")).thenReturn(Optional.empty());
         when(clienteNasa.consultar(anyString())).thenReturn(List.of(KEPLER_22_B));
         when(estrellaRepository.findByNombreIgnoreCase("Kepler-22")).thenReturn(Optional.of(kepler22));
         when(planetaRepository.save(any(Planeta.class))).thenAnswer(invocacion -> invocacion.getArgument(0));
 
-        Planeta planeta = importacionNasaService.importar("Kepler-22 b");
+        planeta = importacionNasaService.importar("Kepler-22 b");
 
         assertSame(kepler22, planeta.getEstrella());
         verify(estrellaRepository, never()).save(any());
@@ -279,6 +285,8 @@ class ImportacionNasaServiceImplTest {
     @Test
     void importarALaVezQueOtroPlanetaDeLaMismaEstrellaLaReutiliza() {
         Estrella guardadaPorLaOtra = new Estrella("Kepler-22", 5596.0, 194.642, 289.2172051, 47.8841427);
+        Planeta planeta;
+
         when(planetaRepository.findByNombreIgnoreCase("Kepler-22 b")).thenReturn(Optional.empty());
         when(clienteNasa.consultar(anyString())).thenReturn(List.of(KEPLER_22_B));
         when(estrellaRepository.findByNombreIgnoreCase("Kepler-22"))
@@ -287,7 +295,7 @@ class ImportacionNasaServiceImplTest {
                 .thenThrow(new DataIntegrityViolationException("Duplicate entry 'Kepler-22' for key 'estrella'"));
         when(planetaRepository.save(any(Planeta.class))).thenAnswer(invocacion -> invocacion.getArgument(0));
 
-        Planeta planeta = importacionNasaService.importar("Kepler-22 b");
+        planeta = importacionNasaService.importar("Kepler-22 b");
 
         assertEquals("Kepler-22 b", planeta.getNombre());
         assertSame(guardadaPorLaOtra, planeta.getEstrella());

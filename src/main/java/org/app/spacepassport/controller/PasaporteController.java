@@ -53,10 +53,12 @@ public class PasaporteController {
     @PostMapping("/pasaporte")
     public String emitir(@Valid @ModelAttribute("formulario") FormularioViajero formulario, BindingResult resultado,
                          Model model, RedirectAttributes redireccion) {
+        Viajero viajero;
+
         if (resultado.hasErrors()) {
             return mostrarNuevo(model);
         }
-        Viajero viajero = viajeroService.crear(
+        viajero = viajeroService.crear(
                 formulario.getNombre(), formulario.getFechaNacimiento(), formulario.getPeso());
         redireccion.addFlashAttribute("mensaje", "Pasaporte emitido para " + viajero.getNombre());
         return "redirect:/viajeros/" + viajero.getId() + "/pasaporte";

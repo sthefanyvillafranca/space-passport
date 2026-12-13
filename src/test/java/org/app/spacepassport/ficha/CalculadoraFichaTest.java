@@ -118,10 +118,12 @@ class CalculadoraFichaTest {
 
     @Test
     void conMasaYRadioMedidosNoHayMargen() {
+        Ficha ficha;
+
         trappist1e.setMasaEstimada(false);
         trappist1e.setRadioEstimado(false);
 
-        Ficha ficha = calculadora.calcular(trappist1e, viajera);
+        ficha = calculadora.calcular(trappist1e, viajera);
 
         assertNull(ficha.pesoMinimo());
         assertNull(ficha.pesoMaximo());
@@ -132,9 +134,11 @@ class CalculadoraFichaTest {
         // Kepler-257 d: la NASA saca su masa (21,7 Tierras) del radio (4,95), "M-R relationship"
         Planeta kepler257d = new Planeta("Kepler-257 d", 4.95, 21.7, 24.664551, 15.2, 2014, "Transit",
                 new Estrella("Kepler-257", 5180.0, null));
+        Ficha ficha;
+
         masaSacadaDelRadio(kepler257d);
 
-        Ficha ficha = calculadora.calcular(kepler257d, viajera);
+        ficha = calculadora.calcular(kepler257d, viajera);
 
         // tipo Neptuno: ×/÷ 2,00
         assertEquals(53.14, ficha.pesoEnElPlaneta(), 0.01);
@@ -144,9 +148,11 @@ class CalculadoraFichaTest {
 
     @Test
     void elMargenEsElMismoFactorHaciaArribaQueHaciaAbajo() {
+        Ficha ficha;
+
         masaSacadaDelRadio(trappist1e);
 
-        Ficha ficha = calculadora.calcular(trappist1e, viajera);
+        ficha = calculadora.calcular(trappist1e, viajera);
 
         // 33,1 kg y 72,6 kg: en kilos parece torcido, pero son 49 kg ÷ 1,48 y 49 kg × 1,48
         assertEquals(ficha.pesoEnElPlaneta() / ficha.pesoMinimo(),
@@ -155,11 +161,13 @@ class CalculadoraFichaTest {
 
     @Test
     void conUnaMasaMaximaNoHayMargen() {
+        Ficha ficha;
+
         // Kepler-22 b: la NASA solo dice que su masa es como mucho 9,1 Tierras (pl_bmasselim = 1)
         masaSacadaDelRadio(trappist1e);
         trappist1e.setMasaMaxima(true);
 
-        Ficha ficha = calculadora.calcular(trappist1e, viajera);
+        ficha = calculadora.calcular(trappist1e, viajera);
 
         assertTrue(ficha.pesoEstimado());
         assertNull(ficha.pesoMinimo());
@@ -170,9 +178,11 @@ class CalculadoraFichaTest {
         // Kepler-693 b: 10,18 radios y 73,8 Tierras sacadas del radio; gigante: ×/÷ 2,99
         Planeta kepler693b = new Planeta("Kepler-693 b", 10.18, 73.8, 15.37, 30.0, 2016, "Transit",
                 new Estrella("Kepler-693", 4600.0, null));
+        Ficha ficha;
+
         masaSacadaDelRadio(kepler693b);
 
-        Ficha ficha = calculadora.calcular(kepler693b, viajera);
+        ficha = calculadora.calcular(kepler693b, viajera);
 
         assertEquals(TipoPlaneta.GIGANTE_GASEOSO, ficha.tipo());
         assertEquals(14.29, ficha.pesoMinimo(), 0.01);
@@ -181,12 +191,14 @@ class CalculadoraFichaTest {
 
     @Test
     void conElRadioEstimadoNoHayMargenPorqueElModeloAprendioLaMasaDesdeElRadio() {
+        Ficha ficha;
+
         // 51 Peg b: la NASA calcula el radio a partir de la masa. Su masa es medida, pero aunque fuese
         // estimada no habría margen: lo que lo impide es el radio
         peg51b.setMasaEstimada(true);
         peg51b.setRadioEstimado(true);
 
-        Ficha ficha = calculadora.calcular(peg51b, viajera);
+        ficha = calculadora.calcular(peg51b, viajera);
 
         assertTrue(ficha.pesoEstimado());
         assertNull(ficha.pesoMinimo());
@@ -195,12 +207,14 @@ class CalculadoraFichaTest {
 
     @Test
     void conUnaMasaMinimaNoHayMargenAunqueElRadioSeaMedido() {
+        Ficha ficha;
+
         // Como K2-266 c: radio medido (Rodriguez et al. 2018) y masa "Msin(i)/sin(i)", que no sale del radio
         trappist1e.setMasaEstimada(true);
         trappist1e.setMasaMinima(true);
         trappist1e.setRadioEstimado(false);
 
-        Ficha ficha = calculadora.calcular(trappist1e, viajera);
+        ficha = calculadora.calcular(trappist1e, viajera);
 
         assertTrue(ficha.pesoEstimado());
         assertNull(ficha.pesoMinimo());
@@ -229,6 +243,7 @@ class CalculadoraFichaTest {
     @Test
     void enMarteLaFichaUsaLaGravedadMedidaYUnaMisionReal() {
         Ficha ficha = calculadora.calcular(delSistemaSolar("Marte"), viajera);
+        DatosSistemaSolar solar;
 
         // 60 kg × 0,377
         assertEquals(22.62, ficha.pesoEnElPlaneta(), 0.01);
@@ -238,7 +253,7 @@ class CalculadoraFichaTest {
         // sin años luz ni Voyager en línea recta
         assertNull(ficha.distanciaAniosLuz());
         assertNull(ficha.viajeEnAnios());
-        DatosSistemaSolar solar = ficha.sistemaSolar();
+        solar = ficha.sistemaSolar();
         // 54,6 millones de km a la velocidad de la luz
         assertEquals(3.04, solar.distanciaMinimaMinutosLuz(), 0.01);
         assertEquals(22.32, solar.distanciaMaximaMinutosLuz(), 0.01);
@@ -332,9 +347,11 @@ class CalculadoraFichaTest {
     @Test
     void sinPesoNoHayMargenAunqueSeaEstimado() {
         Planeta sinMasa = new Planeta("Sin masa", 0.92, null, 6.101013, 0.646, 2017, "Transit", trappist1);
+        Ficha ficha;
+
         sinMasa.setMasaEstimada(true);
 
-        Ficha ficha = calculadora.calcular(sinMasa, viajera);
+        ficha = calculadora.calcular(sinMasa, viajera);
 
         assertNull(ficha.pesoMinimo());
         assertNull(ficha.pesoMaximo());
@@ -377,9 +394,11 @@ class CalculadoraFichaTest {
     @Test
     void elBordeDeLaZonaHabitableSeIncluyeEnLaFicha() {
         ZonaHabitable zona = Espacio.zonaHabitable(trappist1.getTemperatura());
+        Ficha ficha;
+
         trappist1e.setEnergiaRecibida(zona.hasta());
 
-        Ficha ficha = calculadora.calcular(trappist1e, viajera);
+        ficha = calculadora.calcular(trappist1e, viajera);
 
         assertEquals(zona, ficha.zonaHabitable());
         assertTrue(ficha.enZonaHabitable());

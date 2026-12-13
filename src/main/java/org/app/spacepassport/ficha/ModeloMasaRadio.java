@@ -49,8 +49,10 @@ public class ModeloMasaRadio {
 
     // Con la copia guardada en el proyecto: al arrancar no hace falta la NASA, y una demo sin red también tiene margen
     public static ModeloMasaRadio desdeDatosNasa() {
+        InputStream datos;
+
         try {
-            InputStream datos = ModeloMasaRadio.class.getClassLoader().getResourceAsStream(DATOS);
+            datos = ModeloMasaRadio.class.getClassLoader().getResourceAsStream(DATOS);
             if (datos == null) {
                 throw new IllegalStateException("Falta " + DATOS + " en src/main/resources");
             }
@@ -94,13 +96,15 @@ public class ModeloMasaRadio {
     private static List<PlanetaMedido> leer(InputStream datos) throws IOException {
         List<PlanetaMedido> medidos = new ArrayList<>();
         BufferedReader lector = new BufferedReader(new InputStreamReader(datos, StandardCharsets.UTF_8));
-        lector.readLine();
         String linea;
+        String[] campos;
+
+        lector.readLine();
         while ((linea = lector.readLine()) != null) {
             if (linea.isBlank()) {
                 continue;
             }
-            String[] campos = linea.split(",");
+            campos = linea.split(",");
             if (campos.length != 3) {
                 throw new IllegalStateException("Línea con " + campos.length + " campos en " + DATOS + ": " + linea);
             }

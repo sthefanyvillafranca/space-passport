@@ -91,6 +91,8 @@ public class PlanetaController {
     public String actualizar(@PathVariable Long id, @Valid @ModelAttribute("planeta") Planeta planeta,
                              BindingResult resultado, @RequestParam(required = false) Long estrellaId,
                              Model model, RedirectAttributes redireccion) {
+        Planeta guardado;
+
         comprobarEstrellaElegida(estrellaId, resultado);
         if (!resultado.hasErrors()) {
             try {
@@ -101,7 +103,7 @@ public class PlanetaController {
                 resultado.rejectValue("nombre", "duplicado", e.getMessage());
             }
         }
-        Planeta guardado = planetaService.obtenerPorId(id);
+        guardado = planetaService.obtenerPorId(id);
         return mostrarFormulario(model, TITULO_EDITAR, RUTA + "/" + id, estrellaId, "Editar " + guardado.getNombre());
     }
 

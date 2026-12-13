@@ -41,14 +41,17 @@ public class ImportacionNasaServiceImpl implements ImportacionNasaService {
     public Planeta importar(String nombre) {
         // Primero el catálogo: "Júpiter" está en él (SistemaSolar), pero su tilde no pasa la validación de la NASA
         Optional<Planeta> existente = planetaRepository.findByNombreIgnoreCase(nombre == null ? "" : nombre.trim());
+        String consulta;
+        PlanetaNasa datos;
+
         if (existente.isPresent() && procedenciaCompleta(existente.get())) {
             return existente.get();
         }
-        String consulta = ConsultaNasa.obtenerPorNombreExacto(nombre);
+        consulta = ConsultaNasa.obtenerPorNombreExacto(nombre);
         if (existente.isPresent()) {
             return completarProcedencia(existente.get(), consulta);
         }
-        PlanetaNasa datos = clienteNasa.consultar(consulta).stream()
+        datos = clienteNasa.consultar(consulta).stream()
                 .findFirst()
                 .orElseThrow(() -> new RecursoNoEncontradoException(
                         "La NASA no tiene ningún planeta llamado " + nombre.trim()));
@@ -62,11 +65,12 @@ public class ImportacionNasaServiceImpl implements ImportacionNasaService {
     @Override
     public int completarProcedencias() {
         int completados = 0;
+        String consulta;
+
         for (Planeta planeta : planetaRepository.findAll()) {
             if (procedenciaCompleta(planeta)) {
                 continue;
             }
-            String consulta;
             try {
                 consulta = ConsultaNasa.obtenerPorNombreExacto(planeta.getNombre());
             } catch (BusquedaNoValidaException e) {

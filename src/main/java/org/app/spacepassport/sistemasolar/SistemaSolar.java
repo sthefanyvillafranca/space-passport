@@ -25,6 +25,8 @@ public final class SistemaSolar {
     // Como en Parada.TIERRA: los planetas del Sol están en el mismo sistema que la Tierra
     public static final String NOMBRE_DEL_SISTEMA = "Sistema solar";
     public static final double TEMPERATURA_DEL_SOL = 5772;
+    // El Sol está a 1 UA de la Tierra, y un pársec son 648.000/π UA (definición de la IAU de 2015)
+    public static final double DISTANCIA_DEL_SOL_EN_PARSECS = Math.PI / 648_000;
 
     private static final String PREHISTORIA = "a simple vista, desde la prehistoria";
     private static final Mision VOYAGER_1_A_JUPITER = new Mision("la Voyager 1", "pasar junto a él",
@@ -64,9 +66,6 @@ public final class SistemaSolar {
 
     private SistemaSolar() {
     }
-
-    // El Sol está a 1 UA de la Tierra, y un pársec son 648.000/π UA (definición de la IAU de 2015)
-    public static final double DISTANCIA_DEL_SOL_EN_PARSECS = Math.PI / 648_000;
 
     // Con 1 UA, su posición queda prácticamente en el origen, donde está la Tierra, sea cual sea la dirección:
     // el error es de 1 UA, nada a escala de años luz. Por eso la dirección (0°, 0°) no importa

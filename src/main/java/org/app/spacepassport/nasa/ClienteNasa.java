@@ -27,8 +27,10 @@ public class ClienteNasa {
     // Las dos consultas solo cambian en el tipo de fila que devuelve la NASA: T es ese tipo.
     // La consulta va como variable de la URI para que se codifique entera (espacios, comillas, %)
     private <T> List<T> pedirFilas(String consultaAdql, Class<T[]> tipoFilas) {
+        T[] filas;
+
         try {
-            T[] filas = restClient.get()
+            filas = restClient.get()
                     .uri("?query={consulta}&format=json", consultaAdql)
                     .retrieve()
                     .body(tipoFilas);

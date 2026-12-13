@@ -62,10 +62,12 @@ public record PlanetaNasa(
 
     // La masa real es igual o mayor: un Msini o un límite inferior
     public Boolean masaMinima() {
+        boolean minimoPorElMetodo;
+
         if (procedenciaMasa == null) {
             return null;
         }
-        boolean minimoPorElMetodo = MASA_MINIMA.equals(procedenciaMasa) || MASA_MINIMA_ENTRE_SENO.equals(procedenciaMasa);
+        minimoPorElMetodo = MASA_MINIMA.equals(procedenciaMasa) || MASA_MINIMA_ENTRE_SENO.equals(procedenciaMasa);
         return (minimoPorElMetodo || es(limiteMasa, LIMITE_INFERIOR)) && !es(limiteMasa, LIMITE_SUPERIOR);
     }
 
