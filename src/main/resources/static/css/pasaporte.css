@@ -1,19 +1,5 @@
-/* Tarjeta de embarque del pasaporte (mismo diseño que la propuesta en PDF) */
-:root {
-    --pasaporte-azul: #0b1230;
-    --pasaporte-oro: #c8a24a;
-    /* Oro para texto sobre fondo claro: 5,7:1 sobre blanco y 5,4:1 sobre el talón.
-       El oro normal se queda en 2,4:1 y solo sirve para líneas o sobre el azul oscuro (7,6:1) */
-    --pasaporte-oro-texto: #7d6320;
-    --pasaporte-papel: #fffdf8;
-    --pasaporte-talon: #fbf8f0;
-    --pasaporte-tinta: #1a1f36;
-    --pasaporte-gris: #666b82;
-    --pasaporte-linea: #ddd5c2;
-    --pasaporte-sello: #c8452c;
-    --pasaporte-verde: #2f7d5b;
-    --pasaporte-titulos: "Bahnschrift", "Segoe UI", system-ui, sans-serif;
-}
+/* Tarjeta de embarque del pasaporte (mismo diseño que la propuesta en PDF).
+   Los colores y las tipografías (--pasaporte-…) están en tema.css, que se carga antes en todas las páginas */
 
 .pasaporte-etiqueta {
     font-family: var(--pasaporte-titulos);
