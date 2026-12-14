@@ -212,8 +212,10 @@
                 </div>
                 <svg class="trayecto" viewBox="0 0 300 50" preserveAspectRatio="none" aria-hidden="true">
                     <path d="M4 40 Q150 -18 296 40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="5 5"/>
-                    <circle cx="4" cy="40" r="3.5" class="punto-origen"/>
-                    <circle cx="296" cy="40" r="3.5" class="punto-destino"/>
+                    <!-- El color va también como atributo: "Guardar como PNG" no copia a la imagen
+                         los estilos de lo que hay dentro de un svg, y los puntos salían negros -->
+                    <circle cx="4" cy="40" r="3.5" class="punto-origen" fill="#0b1230"/>
+                    <circle cx="296" cy="40" r="3.5" class="punto-destino" fill="currentColor"/>
                 </svg>
                 <div class="text-end">
                     <div class="etiqueta">Destino</div>
