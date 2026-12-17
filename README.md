@@ -4,6 +4,8 @@
 
 Aplicación web y API con Spring Boot, JPA y MySQL. Proyecto de Acceso a Datos, 2.º de DAM, hecho entre dos: [quién hizo qué](#autoras).
 
+![El pasaporte de la viajera de ejemplo, con la tarjeta de embarque a TRAPPIST-1 e](docs/capturas/pasaporte.png)
+
 **La idea:** un pasaporte interestelar. Cada viajero sella exoplanetas reales de la NASA, y la aplicación calcula su edad y su peso en cada planeta, la distancia, cuánto tardaría en llegar y su ruta entre estrellas.
 
 ## Cómo arrancarlo
@@ -27,6 +29,8 @@ La base de datos `space_passport` se crea sola, y la primera vez se cargan 4 pla
 | `/planetas`, `/estrellas` | Ver, crear, editar y borrar planetas y estrellas |
 | `/estadisticas` | Gráfico de planetas descubiertos por año, con datos agrupados de NASA Exoplanet Archive |
 | `/glosario` | Qué significa cada dato de la tarjeta (zona habitable, ≈, ≥, ≤, tipos de planeta, año luz…), cada uno con su fuente |
+
+![Gráfico de planetas descubiertos por año, con 2016 como año récord](docs/capturas/estadisticas.png)
 
 El alta desde `/pasaporte/nuevo` y la gestión de viajeros usan el mismo `ViajeroService`, igual que el pasaporte, los sellos y el MCP.
 
