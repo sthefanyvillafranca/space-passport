@@ -1,6 +1,8 @@
-# springboot-space-passport
+# Space-Passport
 
-Proyecto de Spring Boot para crear una API. Usa la API de la NASA y creamos nuestro propio servicio.
+**Tu vida en otro mundo, calculada con datos reales de la NASA.**
+
+Aplicación web y API con Spring Boot, JPA y MySQL. Proyecto de Acceso a Datos, 2.º de DAM, hecho entre dos: [quién hizo qué](#autoras).
 
 **La idea:** un pasaporte interestelar. Cada viajero sella exoplanetas reales de la NASA, y la aplicación calcula su edad y su peso en cada planeta, la distancia, cuánto tardaría en llegar y su ruta entre estrellas.
 
@@ -230,3 +232,14 @@ Fuentes, consultadas el 12 de diciembre de 2026: la documentación de MCP de Cla
 ```
 
 `SpacePassportApplicationTests` necesita MySQL arrancado; el resto no. En GitHub, cada push ejecuta todas las pruebas con una base de datos MariaDB temporal.
+
+## Autoras
+
+Proyecto hecho en equipo por [Sthefany Villafranca](https://github.com/sthefanyvillafranca) y [V. Villalba Martínez](https://github.com/vvillalbamartinez1501-glitch).
+
+| Autora | Su parte |
+|---|---|
+| **Sthefany Villafranca** | Importación y búsqueda en la NASA, sellos y pasaporte, cálculos de la ficha, ruta entre estrellas, sistema solar, glosario, servidor MCP, integración continua y diseño de la web |
+| **V. Villalba Martínez** | Creación del proyecto y del modelo inicial, gestión de viajeros, API de los listados, gráfico y Wrapped de descubrimientos, colección de Postman, exportar a PNG, búsqueda por nombre y migas de pan |
+
+Esta es una copia del repositorio en el que trabajamos las dos. Conserva el historial, con la autora y la fecha de cada commit.
