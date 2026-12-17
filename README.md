@@ -247,3 +247,5 @@ Proyecto hecho en equipo por [Sthefany Villafranca](https://github.com/sthefanyv
 | **V. Villalba Martínez** | Creación del proyecto y del modelo inicial, gestión de viajeros, API de los listados, gráfico y Wrapped de descubrimientos, colección de Postman, exportar a PNG, búsqueda por nombre y migas de pan |
 
 Esta es una copia del repositorio en el que trabajamos las dos. Conserva el historial, con la autora y la fecha de cada commit.
+
+Mi parte (Sthefany) la desarrollé con apoyo de IA (Claude) como herramienta de trabajo. El diseño, las decisiones y la revisión de cada cambio son mías, y puedo explicar por qué está cada pieza.
